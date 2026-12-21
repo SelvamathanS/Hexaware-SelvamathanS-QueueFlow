@@ -1,19 +1,4 @@
-"""
-Day 1 - Set 2: Retail Banking Transaction Review
-Mavericks Segue 2026 | Python Track (Standard Library Only)
-
-Tasks:
-1. Search a sorted list of 100,000 transaction IDs using binary search; count
-   comparisons for best, average, and worst cases and compare with linear search.
-2. Sort a customer's statement by posting date using insertion sort and merge sort.
-   Demonstrate stability when two transactions share the same timestamp.
-3. Identify duplicate postings (same account, amount, and merchant within 60 seconds)
-   using a hash map keyed by (account, amount, merchant).
-4. Implement a FIFO Queue (manual-review backlog) and LIFO Stack (reverse last
-   adjustment) from scratch without library collections.
-5. Apply divide-and-conquer to find min and max transaction amount in a day's file,
-   and compare comparisons and runtime against a brute-force linear scan.
-"""
+# Day 1 - Set 2: Retail Banking Transaction Review
 
 from __future__ import annotations
 
@@ -35,15 +20,11 @@ class Transaction:
     account: str
     amount: float
     merchant: str
-    posted_at: str  # YYYY-MM-DD HH:MM:SS
-    seq_no: int = 0  # Original ledger sequence number for stability checks
+    posted_at: str
+    seq_no: int = 0
 
 
-# ---------------------------------------------------------------------------
-# Task 1: Binary Search vs Linear Search on 100,000 Transaction IDs
-# ---------------------------------------------------------------------------
 def binary_search_ids(ids: List[str], target: str) -> Tuple[int, int]:
-    """Return (index or -1, comparisons)."""
     low, high = 0, len(ids) - 1
     comparisons = 0
     while low <= high:
@@ -60,7 +41,6 @@ def binary_search_ids(ids: List[str], target: str) -> Tuple[int, int]:
 
 
 def linear_search_ids(ids: List[str], target: str) -> Tuple[int, int]:
-    """Return (index or -1, comparisons)."""
     comparisons = 0
     for idx, val in enumerate(ids):
         comparisons += 1
@@ -94,7 +74,6 @@ def run_task_1() -> None:
         print(f"  Binary Search: idx={b_idx}, comparisons={b_cmp:,}, time={b_us:,.2f} us")
         print(f"  Linear Search: idx={l_idx}, comparisons={l_cmp:,}, time={l_us:,.2f} us")
 
-    # Average case over 1,000 random hits
     rng = random.Random(SEED)
     queries = [txn_ids[rng.randrange(TXN_COUNT)] for _ in range(1_000)]
 
@@ -113,15 +92,12 @@ def run_task_1() -> None:
     print(f"  Time speedup    : Binary is {lin_ms / bin_ms:,.1f}x faster")
 
 
-# ---------------------------------------------------------------------------
-# Task 2: Stable Sorting (Insertion Sort & Merge Sort) on Customer Statement
-# ---------------------------------------------------------------------------
 def insertion_sort_by_date(txns: List[Transaction]) -> List[Transaction]:
     arr = list(txns)
     for i in range(1, len(arr)):
         current = arr[i]
         j = i - 1
-        # Strict '>' keeps equal timestamps in original relative order (STABLE)
+        # strict > keeps equal timestamps in original order
         while j >= 0 and arr[j].posted_at > current.posted_at:
             arr[j + 1] = arr[j]
             j -= 1
@@ -139,7 +115,7 @@ def merge_sort_by_date(txns: List[Transaction]) -> List[Transaction]:
     merged: List[Transaction] = []
     i = j = 0
     while i < len(left) and j < len(right):
-        # '<=' takes left element on tie, guaranteeing stability
+        # <= takes left item on ties to keep it stable
         if left[i].posted_at <= right[j].posted_at:
             merged.append(left[i])
             i += 1
@@ -186,7 +162,6 @@ def run_task_2() -> None:
     print(f"  Insertion Sort: {tie_order_ins} | match={tie_order_ins == ['TXN-102', 'TXN-103', 'TXN-105']}")
     print(f"  Merge Sort    : {tie_order_mrg} | match={tie_order_mrg == ['TXN-102', 'TXN-103', 'TXN-105']}")
 
-    # Quick benchmark on 5,000 synthetic statement lines
     rng = random.Random(SEED)
     base = datetime(2026, 10, 1, 0, 0, 0)
     bulk = [
@@ -214,15 +189,8 @@ def run_task_2() -> None:
     print(f"  Exact match (incl. stability): {r1 == r2}")
 
 
-# ---------------------------------------------------------------------------
-# Task 3: Duplicate Posting Detection (same account, amount, merchant within 60s)
-# ---------------------------------------------------------------------------
 def detect_duplicate_postings(txns: List[Transaction], window_seconds: int = 60) -> List[Tuple[Transaction, Transaction, int]]:
-    """
-    Sort chronologically first (O(n log n)) or assume stream order, then track
-    the most recent posting per (account, amount, merchant) in a hash map.
-    Handles cross-minute boundaries accurately (e.g. 10:00:50 vs 10:01:20 = 30s).
-    """
+    # sort by time first so gaps crossing minute boundaries are still caught
     ordered = sorted(txns, key=lambda t: t.posted_at)
     last_seen: Dict[Tuple[str, float, str], Tuple[datetime, Transaction]] = {}
     flagged: List[Tuple[Transaction, Transaction, int]] = []
@@ -246,13 +214,13 @@ def run_task_3() -> None:
 
     sample = [
         Transaction("TXN-201", "ACC-9001", 1499.00, "Amazon", "2026-10-14 10:00:50"),
-        Transaction("TXN-202", "ACC-9001", 1499.00, "Amazon", "2026-10-14 10:01:20"),  # 30s apart, crosses minute!
+        Transaction("TXN-202", "ACC-9001", 1499.00, "Amazon", "2026-10-14 10:01:20"),  # 30s, crosses minute
         Transaction("TXN-203", "ACC-9002", 450.00, "Swiggy", "2026-10-14 12:10:00"),
-        Transaction("TXN-204", "ACC-9002", 450.00, "Swiggy", "2026-10-14 12:11:01"),   # 61s apart -> OK
+        Transaction("TXN-204", "ACC-9002", 450.00, "Swiggy", "2026-10-14 12:11:01"),   # 61s, ok
         Transaction("TXN-205", "ACC-9003", 2200.00, "Flipkart", "2026-10-14 15:00:00"),
-        Transaction("TXN-206", "ACC-9003", 2200.00, "FLIPKART", "2026-10-14 15:00:45"), # 45s apart, case diff!
+        Transaction("TXN-206", "ACC-9003", 2200.00, "FLIPKART", "2026-10-14 15:00:45"),  # 45s, case diff
         Transaction("TXN-207", "ACC-9004", 750.00, "Uber", "2026-10-14 18:05:10"),
-        Transaction("TXN-208", "ACC-9004", 750.00, "Uber", "2026-10-14 18:06:10"),     # exactly 60s -> FLAGGED
+        Transaction("TXN-208", "ACC-9004", 750.00, "Uber", "2026-10-14 18:06:10"),     # exactly 60s, flag
     ]
 
     flagged = detect_duplicate_postings(sample, window_seconds=60)
@@ -265,9 +233,6 @@ def run_task_3() -> None:
         )
 
 
-# ---------------------------------------------------------------------------
-# Task 4: From-Scratch Queue & Stack (No library collections)
-# ---------------------------------------------------------------------------
 class _LinkNode:
     __slots__ = ("data", "next")
 
@@ -277,8 +242,6 @@ class _LinkNode:
 
 
 class ReviewQueue:
-    """FIFO Queue for manual-review backlog (linked list, O(1) ops)."""
-
     def __init__(self) -> None:
         self._front: Optional[_LinkNode] = None
         self._rear: Optional[_LinkNode] = None
@@ -311,8 +274,6 @@ class ReviewQueue:
 
 
 class AdjustmentStack:
-    """LIFO Stack for reversing the last adjustment (linked list, O(1) ops)."""
-
     def __init__(self) -> None:
         self._top: Optional[_LinkNode] = None
         self._count = 0
@@ -367,11 +328,8 @@ def run_task_4() -> None:
     print(f"  Remaining on stack     : {len(stk)}")
 
 
-# ---------------------------------------------------------------------------
-# Task 5: Divide-and-Conquer Min & Max vs Brute-Force Scan
-# ---------------------------------------------------------------------------
 def min_max_divide_and_conquer(values: List[float], lo: int, hi: int) -> Tuple[float, float, int]:
-    """Return (min_val, max_val, comparisons). ~3n/2 - 2 comparisons."""
+    # compares in pairs -> ~3n/2 - 2 comparisons when n is a power of 2
     if lo == hi:
         return values[lo], values[lo], 0
     if hi == lo + 1:
@@ -389,7 +347,6 @@ def min_max_divide_and_conquer(values: List[float], lo: int, hi: int) -> Tuple[f
 
 
 def min_max_brute_force(values: List[float]) -> Tuple[float, float, int]:
-    """Return (min_val, max_val, comparisons). Exactly 2(n - 1) comparisons."""
     mn = mx = values[0]
     comparisons = 0
     for val in values[1:]:

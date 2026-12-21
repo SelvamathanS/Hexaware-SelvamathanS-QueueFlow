@@ -1,11 +1,4 @@
-/* ============================================================================
-   Day 5 - Set 3: Hospital Patient Records and Clinical Notes
-   Target Engine: Microsoft SQL Server 2025 (T-SQL)
-   Script: schema.sql
-   Purpose: Creates HospitalRecordsDB with 3NF tables (Departments, Doctors,
-            Patients, Visits, Billing), date/amount/default constraints, and
-            demonstrates ALTER TABLE (add column, rename table, drop constraint).
-   ============================================================================ */
+-- Day 5 - Set 3: Hospital Records schema and ALTER TABLE demos
 
 IF DB_ID(N'HospitalRecordsDB') IS NULL
 BEGIN
@@ -24,7 +17,6 @@ DROP TABLE IF EXISTS dbo.Patients;
 DROP TABLE IF EXISTS dbo.Departments;
 GO
 
-/* 1. Departments */
 CREATE TABLE dbo.Departments (
     department_id   INT             IDENTITY(1, 1) NOT NULL,
     dept_name       NVARCHAR(100)   NOT NULL,
@@ -36,7 +28,6 @@ CREATE TABLE dbo.Departments (
 );
 GO
 
-/* 2. Doctors */
 CREATE TABLE dbo.Doctors (
     doctor_id       INT             IDENTITY(1, 1) NOT NULL,
     doctor_code     VARCHAR(15)     NOT NULL,
@@ -52,10 +43,9 @@ CREATE TABLE dbo.Doctors (
 );
 GO
 
-/* 3. Patients */
 CREATE TABLE dbo.Patients (
     patient_id      INT             IDENTITY(1, 1) NOT NULL,
-    mrn             VARCHAR(20)     NOT NULL, /* Medical Record Number */
+    mrn             VARCHAR(20)     NOT NULL,
     full_name       NVARCHAR(120)   NOT NULL,
     date_of_birth   DATE            NOT NULL,
     phone           VARCHAR(20)     NOT NULL,
@@ -66,7 +56,6 @@ CREATE TABLE dbo.Patients (
 );
 GO
 
-/* 4. Visits */
 CREATE TABLE dbo.Visits (
     visit_id        INT             IDENTITY(1, 1) NOT NULL,
     patient_id      INT             NOT NULL,
@@ -82,7 +71,7 @@ CREATE TABLE dbo.Visits (
         AND visit_date <= CAST(SYSUTCDATETIME() AS DATE)
     ),
     CONSTRAINT CK_Visits_Status CHECK (visit_status IN ('Open', 'Completed', 'FollowUp', 'Cancelled')),
-    /* Legacy rule kept temporarily to demonstrate ALTER TABLE ... DROP CONSTRAINT */
+    -- temporary check dropped below to demo DROP CONSTRAINT
     CONSTRAINT CK_Visits_DiagnosisMinLen CHECK (LEN(diagnosis) >= 3),
     CONSTRAINT FK_Visits_Patients FOREIGN KEY (patient_id)
         REFERENCES dbo.Patients (patient_id)
@@ -95,7 +84,7 @@ CREATE TABLE dbo.Visits (
 );
 GO
 
-/* 5. Billing (renamed to Invoices below via sp_rename) */
+-- Renamed to dbo.Invoices below
 CREATE TABLE dbo.Billing (
     bill_id         INT             IDENTITY(1, 1) NOT NULL,
     visit_id        INT             NOT NULL,
@@ -115,25 +104,18 @@ CREATE TABLE dbo.Billing (
 );
 GO
 
-/* ============================================================================
-   6. ALTER TABLE & sp_rename Demonstrations
-   ============================================================================ */
-
-/* 6a. Add nullable insurance_id column to dbo.Patients */
+-- ALTER TABLE demos
 ALTER TABLE dbo.Patients
     ADD insurance_id VARCHAR(30) NULL;
 GO
 
-/* 6b. Rename table dbo.Billing -> dbo.Invoices */
 EXEC sp_rename N'dbo.Billing', N'Invoices';
 GO
 
-/* 6c. Drop temporary CHECK constraint CK_Visits_DiagnosisMinLen */
 ALTER TABLE dbo.Visits
     DROP CONSTRAINT CK_Visits_DiagnosisMinLen;
 GO
 
-/* Verify resulting schema metadata */
 SELECT COLUMN_NAME, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, IS_NULLABLE
 FROM INFORMATION_SCHEMA.COLUMNS
 WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'Patients' AND COLUMN_NAME = 'insurance_id';

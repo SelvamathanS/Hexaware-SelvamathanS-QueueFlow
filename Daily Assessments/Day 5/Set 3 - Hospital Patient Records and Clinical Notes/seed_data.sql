@@ -1,16 +1,8 @@
-/* ============================================================================
-   Day 5 - Set 3: Hospital Patient Records and Clinical Notes
-   Target Engine: Microsoft SQL Server 2025 (T-SQL)
-   Script: seed_data.sql
-   Purpose: Seeds >= 10 rows per table (including dbo.Invoices after rename),
-            demonstrates INSERT/UPDATE/DELETE, and queries patients visited in
-            a given month and doctors in a department using WHERE and LIKE.
-   ============================================================================ */
+-- Day 5 - Set 3: seed data, DML demo, and WHERE/LIKE queries
 
 USE HospitalRecordsDB;
 GO
 
-/* 1. Seed Departments (10 rows) */
 INSERT INTO dbo.Departments (dept_name, floor_number, phone_ext) VALUES
     (N'Cardiology',        3, '301'),
     (N'Neurology',         4, '401'),
@@ -24,7 +16,6 @@ INSERT INTO dbo.Departments (dept_name, floor_number, phone_ext) VALUES
     (N'Emergency Care',    0, '001');
 GO
 
-/* 2. Seed Doctors (10 rows) */
 INSERT INTO dbo.Doctors (doctor_code, full_name, specialty, department_id) VALUES
     ('DR-101', N'Dr. Sundar Narayanan',  N'Interventional Cardiology', 1),
     ('DR-102', N'Dr. Revathi Subramanian',N'Electrophysiology',        1),
@@ -38,7 +29,6 @@ INSERT INTO dbo.Doctors (doctor_code, full_name, specialty, department_id) VALUE
     ('DR-110', N'Dr. Kavya Krishnan',    N'Respiratory Medicine',      9);
 GO
 
-/* 3. Seed Patients (10 rows; includes insurance_id added via ALTER TABLE) */
 INSERT INTO dbo.Patients (mrn, full_name, date_of_birth, phone, address, insurance_id) VALUES
     ('MRN-2026-001', N'Vignesh Kumar',     '1988-03-14', '+91-9840200001', N'10 Velachery Main Rd, Chennai',    'INS-HL-7701'),
     ('MRN-2026-002', N'Anitha Rajendran',  '1992-07-22', '+91-9840200002', N'44 Indiranagar 100ft Rd, Blr',     'INS-HL-7702'),
@@ -52,7 +42,6 @@ INSERT INTO dbo.Patients (mrn, full_name, date_of_birth, phone, address, insuran
     ('MRN-2026-010', N'Aishwarya Menon',   '1998-10-16', '+91-9847200010', N'33 Panampilly Nagar, Kochi',       NULL);
 GO
 
-/* 4. Seed Visits (12 rows) */
 INSERT INTO dbo.Visits (patient_id, doctor_id, visit_date, diagnosis, prescription, visit_status) VALUES
     (1, 1, '2026-09-03', N'Hypertension Stage 1',     N'Amlodipine 5mg OD',          'Completed'),
     (2, 3, '2026-09-07', N'Migraine with Aura',       N'Sumatriptan 50mg PRN',       'Completed'),
@@ -68,7 +57,6 @@ INSERT INTO dbo.Visits (patient_id, doctor_id, visit_date, diagnosis, prescripti
     (2, 6, '2026-10-10', N'Eczema Flare-up',          N'Ceramide moisturiser BD',    'Cancelled');
 GO
 
-/* 5. Seed Invoices (renamed from dbo.Billing; 12 rows) */
 INSERT INTO dbo.Invoices (visit_id, bill_amount, bill_status, issued_date) VALUES
     (1,  2500.00, 'Paid',             '2026-09-03'),
     (2,  3200.00, 'Paid',             '2026-09-07'),
@@ -84,7 +72,7 @@ INSERT INTO dbo.Invoices (visit_id, bill_amount, bill_status, issued_date) VALUE
     (12,    0.00, 'Waived',           '2026-10-10');
 GO
 
-/* 6. DML Demo: INSERT, UPDATE, and DELETE */
+-- DML demo: INSERT, UPDATE, DELETE
 INSERT INTO dbo.Visits (patient_id, doctor_id, visit_date, diagnosis, prescription, visit_status)
 VALUES (3, 7, '2026-10-11', N'Follow-up Check', N'Vitamin D3 weekly', 'Open');
 
@@ -92,17 +80,16 @@ DECLARE @NewVisitId INT = SCOPE_IDENTITY();
 INSERT INTO dbo.Invoices (visit_id, bill_amount, bill_status, issued_date)
 VALUES (@NewVisitId, 800.00, 'Open', '2026-10-11');
 
-/* Update bill status after payment */
 UPDATE dbo.Invoices
 SET bill_status = 'Paid'
 WHERE visit_id = 5;
 
-/* Delete the cancelled visit (cascades to its waived invoice) */
+-- cascades to the waived invoice for visit 12
 DELETE FROM dbo.Visits
 WHERE visit_status = 'Cancelled';
 GO
 
-/* 7. Query A: Retrieve patients who visited in September 2026 using WHERE */
+-- Patients who visited in September 2026
 SELECT
     p.mrn,
     p.full_name AS patient_name,
@@ -118,7 +105,7 @@ WHERE v.visit_date >= '2026-09-01'
 ORDER BY v.visit_date;
 GO
 
-/* 8. Query B: Retrieve doctors of a department using WHERE and LIKE */
+-- Doctors in Cardiology using LIKE
 SELECT
     d.doctor_code,
     d.full_name AS doctor_name,

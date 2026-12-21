@@ -1,16 +1,9 @@
-/* ============================================================================
-   Day 8 - Set 3: Retail Inventory Reservation — Ranking & MoM Report (T-SQL)
-   File: rank_report.sql
-   Tasks:
-     - CTE ranking products by sales within each category using ROW_NUMBER()
-       OVER (PARTITION BY ...) returning top 3 per category
-     - LEAD() and LAG() showing month-on-month sales change per product
-   ============================================================================ */
+-- Day 8 - Set 3: Top 3 products per category CTE and LAG/LEAD MoM report
 
 USE RetailInventoryDB;
 GO
 
-/* Task 3: Top 3 Products by Total Revenue Within Each Category (CTE + ROW_NUMBER) */
+-- Task 3: top 3 products by total revenue per category
 WITH ProductTotals AS (
     SELECT c.category_name,
            p.product_id,
@@ -42,7 +35,7 @@ WHERE rn <= 3
 ORDER BY category_name, rn;
 GO
 
-/* Task 4: Month-on-Month Sales Change per Product using LAG() and LEAD() */
+-- Task 4: month-on-month revenue change using LAG and LEAD
 SELECT p.product_name,
        ms.sales_month,
        ms.revenue,

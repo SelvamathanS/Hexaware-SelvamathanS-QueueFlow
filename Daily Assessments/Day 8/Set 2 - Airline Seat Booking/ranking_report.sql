@@ -1,15 +1,9 @@
-/* ============================================================================
-   Day 8 - Set 2: Airline Seat Booking — Ranking & Revenue Report (SQL Server)
-   File: ranking_report.sql
-   Tasks:
-     - Query 1: RANK() and DENSE_RANK() of passengers by fare per flight
-     - Query 2: CTE version adding running total of revenue per flight via SUM() OVER
-   ============================================================================ */
+-- Day 8 - Set 2: Airline fare ranking and running revenue report
 
 USE AirlineBookingDB;
 GO
 
-/* Query 1: RANK() vs DENSE_RANK() side-by-side */
+-- Query 1: RANK() vs DENSE_RANK() per flight
 SELECT f.flight_no,
        b.booking_id,
        p.full_name,
@@ -22,7 +16,7 @@ INNER JOIN dbo.Passengers AS p ON b.passenger_id = p.passenger_id
 ORDER BY f.flight_no, fare_rank, b.booking_id;
 GO
 
-/* Query 2: CTE version + Running Total Revenue per Flight */
+-- Query 2: CTE with running total revenue per flight
 WITH RankedBookings AS (
     SELECT f.flight_no,
            b.booking_id,

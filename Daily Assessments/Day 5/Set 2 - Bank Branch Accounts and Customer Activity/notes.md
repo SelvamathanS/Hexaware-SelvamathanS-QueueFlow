@@ -1,13 +1,13 @@
-# Day 5 – Set 2: Bank Branch Accounts and Customer Activity (`notes.md`)
+# Day 5 – Set 2: Bank Branch Accounts and Customer Activity
 
 ## 1. Normalisation to 3NF / BCNF
 
-Original flat sheet: `(customer, address, account_number, account_type, branch, relationship_manager, balance, last_transaction_text)`
+Original columns: `(customer, address, account_number, account_type, branch, relationship_manager, balance, last_transaction_text)`
 
-- **1NF:** Ensure each column holds atomic values and replace the free-text `last_transaction_text` with a dedicated `Transactions` table storing one row per ledger event.
-- **2NF:** Separate `Customers` and `Accounts` via the junction table `AccountHolders(account_id, customer_id)` so joint accounts do not repeat customer addresses or account balances.
-- **3NF:** Extract `Branches` and `RelationshipManagers` so branch metadata (`branch_name`, `city`, `ifsc_code`) is stored once.
-- **BCNF:** In the naive design, putting both `branch_id` and `manager_id` inside `Accounts` introduces the functional dependency `manager_id -> branch_id` where `manager_id` is **not** a superkey of `Accounts`. Moving `branch_id` solely onto `RelationshipManagers` ensures every non-trivial determinant in every table is a candidate key.
+- **1NF:** Atomic cells, and replaced `last_transaction_text` with a separate `Transactions` table (one row per transaction).
+- **2NF:** Split `Customers` and `Accounts` using `AccountHolders(account_id, customer_id)` so joint accounts don't duplicate customer addresses or balances.
+- **3NF:** Extracted `Branches` and `RelationshipManagers` so branch info is stored only once.
+- **BCNF:** If both `branch_id` and `manager_id` were in `Accounts`, `manager_id -> branch_id` would violate BCNF since `manager_id` isn't a superkey there. Keeping `branch_id` only in `RelationshipManagers` fixes this.
 
 ### Candidate & Composite Keys
 
@@ -78,19 +78,19 @@ erDiagram
     }
 ```
 
-## 3. `DROP` vs `TRUNCATE` vs `DELETE` Behaviour in SQL Server 2025
+## 3. `DROP` vs `TRUNCATE` vs `DELETE` (SQL Server 2025)
 
-Observed via `dbo.DdlDemoLog` (`IDENTITY(1,1)`) in [schema.sql](file:///C:/Users/ssmat/.gemini/antigravity/scratch/Hexaware-SelvamathanS-QueueFlow/Daily%20Assessments/Day%205/Set%202%20-%20Bank%20Branch%20Accounts%20and%20Customer%20Activity/schema.sql):
+Tested on `dbo.DdlDemoLog` (`IDENTITY(1,1)`) in [schema.sql](file:///C:/Users/ssmat/.gemini/antigravity/scratch/Hexaware-SelvamathanS-QueueFlow/Daily%20Assessments/Day%205/Set%202%20-%20Bank%20Branch%20Accounts%20and%20Customer%20Activity/schema.sql):
 
-| Command | Category | Removes | Effect on `IDENTITY` | Rollback inside `BEGIN TRAN` |
+| Command | Category | Removes | Effect on `IDENTITY` | Rollback in `BEGIN TRAN` |
 | --- | --- | --- | --- | --- |
-| `DELETE` | DML | Selected rows (or all if no `WHERE`) | **Preserves** counter (next inserted row gets `4`) | **Yes** — rows and identity restored |
-| `TRUNCATE` | DDL | All rows (cannot use `WHERE`) | **Resets** counter back to seed (`1`) | **Yes** in SQL Server — rows and identity restored |
-| `DROP TABLE` | DDL | All rows, schema, indexes, constraints | Table metadata is **destroyed** | **Yes** in SQL Server (transactional DDL) |
+| `DELETE` | DML | Selected rows (or all without `WHERE`) | Keeps counter (next row gets `4`) | Yes (rows + identity restored) |
+| `TRUNCATE` | DDL | All rows (no `WHERE`) | Resets back to seed (`1`) | Yes in SQL Server |
+| `DROP TABLE` | DDL | Data, schema, indexes, constraints | Table metadata deleted | Yes in SQL Server (transactional DDL) |
 
-## 4. Why Customer Activity Logs Fit MongoDB Better Than SQL Server
+## 4. Why Activity Logs Fit MongoDB
 
-- **Fixed-size rolling retention via capped collections:** MongoDB's capped collection automatically overwrites the oldest entries once the `size` (`1 MB`) or `max` (`500` docs) threshold is reached—no scheduled SQL `DELETE` purge jobs or table bloat.
-- **High-throughput append-only writes:** Login, balance-check, and transfer telemetry are write-heavy events that benefit from fast sequential insertion without foreign-key locking against transactional `Accounts` rows.
-- **Flexible per-event attributes:** A `FAILED` login stores `reason`, a `TRANSFER` stores `amount`, an `ATM` login stores `branch_code`, and a `STATEMENT` event stores `month`—no sparse nullable columns required.
-- **Natural recency queries:** A compound index `{ customer_code: 1, event_type: 1, event_time: -1 }` serves "last 5 logins" in milliseconds while keeping SQL Server strictly dedicated to ACID financial balances and ledgers.
+- **Rolling retention:** Capped collection (`1 MB` / `500` docs) auto-drops old logs without needing cleanup jobs.
+- **Fast inserts:** Append-only login/balance logs don't lock the transactional `Accounts` tables.
+- **Different event fields:** Failed logins store `reason`, transfers store `amount`, ATM logins store `branch_code`, and statement events store `month` without nullable columns.
+- **Recent lookups:** Index `{ customer_code: 1, event_type: 1, event_time: -1 }` makes fetching the last 5 logins fast.

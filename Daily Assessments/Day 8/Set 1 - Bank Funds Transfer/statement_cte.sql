@@ -1,14 +1,8 @@
-/* ============================================================================
-   Day 8 - Set 1: Bank Funds Transfer — Monthly Statement CTE (SQL Server 2025)
-   File: statement_cte.sql
-   Uses a CTE with ROW_NUMBER() and LAG() to show each October 2026 transaction
-   alongside the previous balance for that account.
-   ============================================================================ */
+-- Day 8 - Set 1: Monthly statement CTE with ROW_NUMBER and LAG
 
 USE BankTransferDB;
 GO
 
-/* Seed deterministic October 2026 statement history (safe re-run) */
 IF OBJECT_ID(N'dbo.MonthlyStatementDemo', N'U') IS NOT NULL
     DROP TABLE dbo.MonthlyStatementDemo;
 
@@ -32,7 +26,6 @@ INSERT INTO dbo.MonthlyStatementDemo VALUES
     (7, 'A102', '2026-10-09', 'Credit',  3500.00, 20000.00, 'Reimbursement');
 GO
 
-/* Monthly Statement Report using CTE + ROW_NUMBER() + LAG() */
 WITH MonthlyStmt AS (
     SELECT txn_id,
            account_id,

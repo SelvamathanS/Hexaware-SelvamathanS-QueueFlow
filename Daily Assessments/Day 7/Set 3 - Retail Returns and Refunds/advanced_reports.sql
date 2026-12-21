@@ -1,11 +1,4 @@
-/* ============================================================================
-   Day 7 - Set 3: Retail Returns and Refunds (SQL Server 2025 / T-SQL)
-   File: advanced_reports.sql
-   Notes:
-     - Self-contained DDL + seed script.
-     - Refunds.return_id is intentionally NULL for refund_id = 9 (goodwill credit)
-       to authentically demonstrate the classic NOT IN + NULL pitfall.
-   ============================================================================ */
+-- Day 7 - Set 3: Retail Returns and Refunds
 
 IF DB_ID(N'RetailReturnsDB') IS NULL
     CREATE DATABASE RetailReturnsDB;
@@ -14,7 +7,7 @@ GO
 USE RetailReturnsDB;
 GO
 
-/* ----------------------------- DDL (Reset) -------------------------------- */
+-- Reset tables
 IF OBJECT_ID(N'dbo.Refunds',   N'U') IS NOT NULL DROP TABLE dbo.Refunds;
 IF OBJECT_ID(N'dbo.Returns',   N'U') IS NOT NULL DROP TABLE dbo.Returns;
 IF OBJECT_ID(N'dbo.Customers', N'U') IS NOT NULL DROP TABLE dbo.Customers;
@@ -74,7 +67,6 @@ CREATE TABLE dbo.Refunds (
 );
 GO
 
-/* ------------------------------ Seed Data --------------------------------- */
 INSERT INTO dbo.Stores (store_id, store_name, region, city) VALUES
     (1, 'Flagship South', 'South', 'Bengaluru'),
     (2, 'Marina Mall',    'South', 'Chennai'),
@@ -97,7 +89,7 @@ INSERT INTO dbo.Products (product_id, product_name, category, unit_price, units_
     (12, 'Running Shoes',    'Footwear',    3200.00,  80),
     (13, 'Cotton Kurta',     'Apparel',     1200.00, 150),
     (14, 'Ceramic Mug Set',  'Home',         800.00, 200),
-    (15, 'Laptop Stand',     'Electronics', 1800.00,  60); -- Zero returns
+    (15, 'Laptop Stand',     'Electronics', 1800.00,  60); -- no returns
 
 INSERT INTO dbo.Customers (customer_id, customer_name, city, email) VALUES
     (1, 'Nikhil Verma',  'Bengaluru', 'nikhil@example.com'),
@@ -118,8 +110,8 @@ VALUES
     ( 6, 5, 13, 5, 7, '2026-10-06', 6, 'Color fade'),
     ( 7, 2, 14, 2, 6, '2026-10-07', 2, 'Cracked'),
     ( 8, 3, 12, 4, 7, '2026-10-08', 2, 'Comfort'),
-    ( 9, 6, 10, 1, 5, '2026-10-09', 1, 'Changed mind'), -- No refund yet
-    (10, 4, 13, 3, 6, '2026-10-10', 4, 'Stitching');    -- No refund yet
+    ( 9, 6, 10, 1, 5, '2026-10-09', 1, 'Changed mind'), -- unrefunded
+    (10, 4, 13, 3, 6, '2026-10-10', 4, 'Stitching');    -- unrefunded
 
 INSERT INTO dbo.Refunds
     (refund_id, return_id, refund_date, refund_amount, refund_status, approved_by)
@@ -132,14 +124,12 @@ VALUES
     (6,    6, '2026-10-07',  7200.00, 'Completed', 4),
     (7,    7, '2026-10-08',  1600.00, 'Completed', 3),
     (8,    8, '2026-10-09',  6400.00, 'Completed', 4),
-    (9, NULL, '2026-10-11',  1500.00, 'Goodwill',  1);  -- NULL return_id triggers NOT IN pitfall
+    (9, NULL, '2026-10-11',  1500.00, 'Goodwill',  1); -- NULL here breaks NOT IN
 GO
 
-/* ============================================================================
-   TASK 1: 10 BUSINESS QUESTIONS
-   ============================================================================ */
+-- Task 1: 10 join queries
 
--- Q1 [LEFT JOIN + GROUP BY/HAVING]: Products with return rate above 10%
+-- Q1: products with return rate > 10%
 SELECT p.product_id,
        p.product_name,
        p.units_sold,
@@ -151,7 +141,7 @@ GROUP BY p.product_id, p.product_name, p.units_sold
 HAVING (COALESCE(SUM(r.qty_returned), 0) * 100.0 / p.units_sold) > 10.0
 ORDER BY return_rate_pct DESC;
 
--- Q2 [LEFT JOIN anti-join]: Customers with returns that have no refund
+-- Q2: returns with no refund yet
 SELECT r.return_id,
        c.customer_name,
        p.product_name,
@@ -163,7 +153,7 @@ LEFT JOIN dbo.Refunds    AS rf ON r.return_id   = rf.return_id
 WHERE rf.refund_id IS NULL
 ORDER BY r.return_id;
 
--- Q3 [LEFT JOIN + GROUP BY]: Stores ranked by total refund value
+-- Q3: stores ranked by total refund value
 SELECT s.store_id,
        s.store_name,
        s.region,
@@ -174,7 +164,7 @@ LEFT JOIN dbo.Refunds AS rf ON r.return_id = rf.return_id
 GROUP BY s.store_id, s.store_name, s.region
 ORDER BY total_refunds DESC;
 
--- Q4 [SELF LEFT JOIN]: Employees and their managers
+-- Q4: employees and managers (LEFT keeps top manager)
 SELECT e.emp_id,
        e.emp_name,
        e.role,
@@ -183,17 +173,17 @@ FROM dbo.Employees AS e
 LEFT JOIN dbo.Employees AS m ON e.manager_id = m.emp_id
 ORDER BY e.emp_id;
 
--- Q5 [INNER JOIN + GROUP BY]: Returns count and units by region and reason
+-- Q5: returns count and units by region and reason
 SELECT s.region,
        r.reason,
-       COUNT(*)          AS return_count,
+       COUNT(*)            AS return_count,
        SUM(r.qty_returned) AS units_returned
 FROM dbo.Returns AS r
 INNER JOIN dbo.Stores AS s ON r.store_id = s.store_id
 GROUP BY s.region, r.reason
 ORDER BY s.region, units_returned DESC;
 
--- Q6 [LEFT JOIN anti-join]: Products with zero returns
+-- Q6: products with zero returns
 SELECT p.product_id,
        p.product_name,
        p.category
@@ -201,7 +191,7 @@ FROM dbo.Products AS p
 LEFT JOIN dbo.Returns AS r ON p.product_id = r.product_id
 WHERE r.return_id IS NULL;
 
--- Q7 [LEFT JOIN + GROUP BY]: Store-level refund-to-return count ratio
+-- Q7: store refund-to-return ratio (NULLIF avoids divide by zero)
 SELECT s.store_id,
        s.store_name,
        COUNT(DISTINCT r.return_id)  AS total_returns,
@@ -213,7 +203,7 @@ LEFT JOIN dbo.Refunds AS rf ON r.return_id = rf.return_id
 GROUP BY s.store_id, s.store_name
 ORDER BY s.store_id;
 
--- Q8 [SELF INNER JOIN]: Customers who made returns in different stores
+-- Q8: customers who returned items at different stores
 SELECT DISTINCT
        c.customer_id,
        c.customer_name,
@@ -226,7 +216,7 @@ INNER JOIN dbo.Returns AS r2
 INNER JOIN dbo.Customers AS c ON r1.customer_id = c.customer_id
 ORDER BY c.customer_id;
 
--- Q9 [FULL OUTER JOIN]: Full reconciliation of returns and refunds (shows goodwill refund #9 & unrefunded #9/#10)
+-- Q9: full reconciliation of returns and refunds
 SELECT r.return_id,
        r.reason,
        rf.refund_id,
@@ -236,7 +226,7 @@ FROM dbo.Returns AS r
 FULL OUTER JOIN dbo.Refunds AS rf ON r.return_id = rf.return_id
 ORDER BY COALESCE(r.return_id, 999), rf.refund_id;
 
--- Q10 [INNER JOIN + scalar subquery]: Employees who approved refunds exceeding average refund amount
+-- Q10: employees who approved refunds above average
 SELECT DISTINCT
        e.emp_id,
        e.emp_name,
@@ -250,26 +240,23 @@ WHERE rf.refund_amount > (
 ORDER BY rf.refund_amount DESC;
 GO
 
-/* ============================================================================
-   TASK 2: IN / NOT IN NULL PITFALL vs CORRECTED NOT EXISTS
-   ============================================================================ */
+-- Task 2: NOT IN NULL pitfall vs NOT EXISTS
 
--- 2A [IN]: Returns that DO have a refund (works correctly even with NULL in Refunds)
+-- 2A: IN works fine even with NULL
 SELECT r.return_id, c.customer_name
 FROM dbo.Returns AS r
 INNER JOIN dbo.Customers AS c ON r.customer_id = c.customer_id
 WHERE r.return_id IN (SELECT rf.return_id FROM dbo.Refunds AS rf)
 ORDER BY r.return_id;
 
--- 2B [NOT IN - PITFALL]: Returns 0 ROWS because refund_id = 9 has return_id = NULL!
---   r.return_id NOT IN (1,2,3,4,5,6,7,8,NULL) evaluates to UNKNOWN for every row.
+-- 2B: NOT IN pitfall -> returns 0 rows because of NULL return_id in refund 9
 SELECT r.return_id, c.customer_name
 FROM dbo.Returns AS r
 INNER JOIN dbo.Customers AS c ON r.customer_id = c.customer_id
 WHERE r.return_id NOT IN (SELECT rf.return_id FROM dbo.Refunds AS rf);
--- Expected: 0 rows!
+-- Expected: 0 rows
 
--- 2C [NOT IN - WORKAROUND]: Filtering IS NOT NULL fixes NOT IN
+-- 2C: workaround - filter out NULLs
 SELECT r.return_id, c.customer_name
 FROM dbo.Returns AS r
 INNER JOIN dbo.Customers AS c ON r.customer_id = c.customer_id
@@ -277,9 +264,9 @@ WHERE r.return_id NOT IN (
     SELECT rf.return_id FROM dbo.Refunds AS rf WHERE rf.return_id IS NOT NULL
 )
 ORDER BY r.return_id;
--- Expected: (9, 'Riya Sen'), (10, 'Lakshmi Nair')
+-- Expected: 9 (Riya Sen), 10 (Lakshmi Nair)
 
--- 2D [NOT EXISTS - RECOMMENDED FIX]: Immune to NULLs in the subquery result set
+-- 2D: NOT EXISTS fix (safe with NULLs)
 SELECT r.return_id, c.customer_name
 FROM dbo.Returns AS r
 INNER JOIN dbo.Customers AS c ON r.customer_id = c.customer_id
@@ -289,14 +276,12 @@ WHERE NOT EXISTS (
     WHERE rf.return_id = r.return_id
 )
 ORDER BY r.return_id;
--- Expected: (9, 'Riya Sen'), (10, 'Lakshmi Nair')
+-- Expected: 9 (Riya Sen), 10 (Lakshmi Nair)
 GO
 
-/* ============================================================================
-   TASK 3: ANY & ALL - COMPARE STORE REFUNDS WITH OTHER STORES IN SAME REGION
-   ============================================================================ */
+-- Task 3: ANY and ALL within same region
 
--- 3A [> ALL]: Stores whose total refunds exceed EVERY OTHER store in their region
+-- 3A: > ALL other stores in the same region
 SELECT s1.store_id,
        s1.store_name,
        s1.region,
@@ -315,9 +300,9 @@ HAVING COALESCE(SUM(rf1.refund_amount), 0.00) > ALL (
     GROUP BY s2.store_id
 )
 ORDER BY s1.region, store_refunds DESC;
--- Expected: Kochi Arcade (South, 24000.00), Delhi Galleria (North, 38400.00)
+-- Expected: Kochi Arcade (24000), Delhi Galleria (38400)
 
--- 3B [> ANY]: Stores whose total refunds exceed AT LEAST ONE other store in their region
+-- 3B: > ANY other store in the same region
 SELECT s1.store_id,
        s1.store_name,
        s1.region,
@@ -336,14 +321,12 @@ HAVING COALESCE(SUM(rf1.refund_amount), 0.00) > ANY (
     GROUP BY s2.store_id
 )
 ORDER BY s1.region, store_refunds DESC;
--- Expected: Delhi Galleria (North, 38400.00), Kochi Arcade (South, 24000.00), Flagship South (South, 22100.00)
+-- Expected: Delhi Galleria (38400), Kochi Arcade (24000), Flagship South (22100)
 GO
 
-/* ============================================================================
-   TASK 4: TWO NESTED SUBQUERIES WITH EXPECTED RESULTS
-   ============================================================================ */
+-- Task 4: two nested subqueries
 
--- Nested 1: Products whose total refund exceeds the average refund total per returned product (22,660.00)
+-- Products with total refund > avg product refund (22,660.00)
 SELECT p.product_id,
        p.product_name,
        SUM(rf.refund_amount) AS total_refund
@@ -361,11 +344,9 @@ HAVING SUM(rf.refund_amount) > (
     ) AS x
 )
 ORDER BY total_refund DESC;
--- Expected:
---   11 | Smart Watch      | 56000.00
---   10 | Wireless Earbuds | 32500.00
+-- Expected: Smart Watch (56000), Wireless Earbuds (32500)
 
--- Nested 2: Store with the highest refund value in each region
+-- Highest refund store in each region
 SELECT st.region,
        st.store_id,
        st.store_name,
@@ -386,7 +367,5 @@ HAVING SUM(rf.refund_amount) = (
     ) AS t
 )
 ORDER BY st.region;
--- Expected:
---   North | 4 | Delhi Galleria | 38400.00
---   South | 3 | Kochi Arcade   | 24000.00
+-- Expected: North -> Delhi Galleria (38400), South -> Kochi Arcade (24000)
 GO

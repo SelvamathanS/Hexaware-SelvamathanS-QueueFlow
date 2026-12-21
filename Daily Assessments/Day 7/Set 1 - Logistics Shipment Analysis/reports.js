@@ -1,9 +1,4 @@
-/* ============================================================================
-   Day 7 - Set 1: Logistics Shipment Analysis (MongoDB 8.0 / mongosh)
-   File: reports.js
-   Run with: mongosh --file reports.js
-   Note: Uses db.getSiblingDB() instead of `use` so file also passes node --check.
-   ============================================================================ */
+// Day 7 - Set 1: Logistics $lookup pipelines
 
 const ldb = db.getSiblingDB("logistics_db");
 
@@ -12,7 +7,6 @@ ldb.customers.drop();
 ldb.shipments.drop();
 ldb.delivery_events.drop();
 
-/* ----------------------------- Sample Inserts ----------------------------- */
 ldb.carriers.insertMany([
   { _id: 1, carrier_name: "FastFreight",  service_tier: "Express" },
   { _id: 2, carrier_name: "SwiftHaul",    service_tier: "Standard" },
@@ -57,7 +51,7 @@ ldb.delivery_events.insertMany([
   { _id: 8, shipment_id: 114, event_time: ISODate("2026-10-14T11:00:00Z"), event_type: "Delayed",    location: "Hyderabad" }
 ]);
 
-/* -------------------- Pipeline 1: Shipments with Delivery Events ---------- */
+// Pipeline 1: shipments with sorted delivery events
 print("=== Pipeline 1: Shipments with Delivery Events ===");
 const p1 = ldb.shipments.aggregate([
   {
@@ -82,7 +76,7 @@ const p1 = ldb.shipments.aggregate([
 ]).toArray();
 printjson(p1);
 
-/* -------------------- Pipeline 2: Customers with Their Shipments ---------- */
+// Pipeline 2: customers with shipment count and total spend
 print("=== Pipeline 2: Customers with Their Shipments ===");
 const p2 = ldb.customers.aggregate([
   {
@@ -106,7 +100,7 @@ const p2 = ldb.customers.aggregate([
 ]).toArray();
 printjson(p2);
 
-/* -------------------- Pipeline 3: Carriers with Delay Statistics ---------- */
+// Pipeline 3: carriers with delay stats
 print("=== Pipeline 3: Carriers with Delay Statistics ===");
 const p3 = ldb.carriers.aggregate([
   {

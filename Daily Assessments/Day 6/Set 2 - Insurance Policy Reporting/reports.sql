@@ -1,12 +1,4 @@
-/* ============================================================================
-   Day 6 - Set 2: Insurance Policy Reporting
-   Target Engine: Microsoft SQL Server 2025 (T-SQL)
-   Script: reports.sql
-   Purpose: Self-contained schema, seed data, 8 management queries, DATEADD,
-            DATEDIFF, CASE, string masking of policy numbers, and WHERE vs
-            HAVING comparison.
-   Reference Date: @AsOfDate = '2026-10-14'
-   ============================================================================ */
+-- Day 6 - Set 2: Insurance Policy Reporting (reference date: 2026-10-14)
 
 IF DB_ID(N'InsuranceReportDB') IS NULL
 BEGIN
@@ -72,18 +64,16 @@ CREATE TABLE dbo.claims (
 );
 GO
 
-/* Seed Customers (8 rows spanning four age bands as of 2026-10-14) */
 INSERT INTO dbo.customers (customer_id, full_name, date_of_birth, city) VALUES
-    (1, N'Kavya Raman',       '1999-05-10', N'Chennai'),    /* age 27 -> 18-29 */
-    (2, N'Nikhil Rao',        '1990-02-14', N'Bengaluru'),  /* age 36 -> 30-44 */
-    (3, N'Sonia Desai',       '1985-11-20', N'Mumbai'),     /* age 40 -> 30-44 */
-    (4, N'Rajeshwari Iyer',   '1974-08-03', N'Chennai'),    /* age 52 -> 45-59 */
-    (5, N'Harish Kulkarni',   '1969-01-25', N'Pune'),       /* age 57 -> 45-59 */
-    (6, N'Gopalakrishnan S',  '1960-06-15', N'Coimbatore'), /* age 66 -> 60+   */
-    (7, N'Aarti Joshi',       '2000-09-01', N'Hyderabad'),  /* age 26 -> 18-29 */
-    (8, N'Vivek Malhotra',    '1962-03-30', N'New Delhi');  /* age 64 -> 60+   */
+    (1, N'Kavya Raman',       '1999-05-10', N'Chennai'),
+    (2, N'Nikhil Rao',        '1990-02-14', N'Bengaluru'),
+    (3, N'Sonia Desai',       '1985-11-20', N'Mumbai'),
+    (4, N'Rajeshwari Iyer',   '1974-08-03', N'Chennai'),
+    (5, N'Harish Kulkarni',   '1969-01-25', N'Pune'),
+    (6, N'Gopalakrishnan S',  '1960-06-15', N'Coimbatore'),
+    (7, N'Aarti Joshi',       '2000-09-01', N'Hyderabad'),
+    (8, N'Vivek Malhotra',    '1962-03-30', N'New Delhi');
 
-/* Seed Agents (6 rows) */
 INSERT INTO dbo.agents (agent_id, agent_name, region) VALUES
     (1, N'Deepak Nair',     N'South'),
     (2, N'Swati Sharma',    N'West'),
@@ -92,18 +82,17 @@ INSERT INTO dbo.agents (agent_id, agent_name, region) VALUES
     (5, N'Suresh Patil',    N'West'),
     (6, N'Lakshmi Menon',   N'South');
 
-/* Seed Products (4 rows) */
 INSERT INTO dbo.products (product_id, product_name, category) VALUES
     (10, N'Term Life Shield',   N'Life'),
     (20, N'Family Health Plus', N'Health'),
     (30, N'Motor Comprehensive',N'Motor'),
     (40, N'Home Protect Max',   N'Property');
 
-/* Seed Policies (12 rows; 3 expire within 30 days after 2026-10-14) */
+-- policies 1-3 expire within 30 days of 2026-10-14
 INSERT INTO dbo.policies (policy_id, policy_number, customer_id, product_id, agent_id, start_date, end_date, annual_premium, status) VALUES
-    (1,  'POL-2025-100001', 1, 10, 1, '2025-10-25', '2026-10-25', 12000.00, 'Active'), /* expiring in 11 days */
-    (2,  'POL-2025-100002', 2, 20, 1, '2025-11-05', '2026-11-05', 24000.00, 'Active'), /* expiring in 22 days */
-    (3,  'POL-2025-100003', 3, 30, 2, '2025-11-12', '2026-11-12', 18000.00, 'Active'), /* expiring in 29 days */
+    (1,  'POL-2025-100001', 1, 10, 1, '2025-10-25', '2026-10-25', 12000.00, 'Active'),
+    (2,  'POL-2025-100002', 2, 20, 1, '2025-11-05', '2026-11-05', 24000.00, 'Active'),
+    (3,  'POL-2025-100003', 3, 30, 2, '2025-11-12', '2026-11-12', 18000.00, 'Active'),
     (4,  'POL-2026-200004', 2, 10, 2, '2026-07-10', '2027-07-10', 15000.00, 'Active'),
     (5,  'POL-2026-200005', 4, 20, 3, '2026-07-22', '2027-07-22', 30000.00, 'Active'),
     (6,  'POL-2026-200006', 5, 40, 4, '2026-08-05', '2027-08-05', 20000.00, 'Active'),
@@ -114,7 +103,6 @@ INSERT INTO dbo.policies (policy_id, policy_number, customer_id, product_id, age
     (11, 'POL-2025-100011', 3, 40, 6, '2025-09-01', '2026-09-01', 10000.00, 'Expired'),
     (12, 'POL-2026-200012', 1, 20, 5, '2026-10-08', '2027-10-08', 18000.00, 'Active');
 
-/* Seed Premiums (14 payments) */
 INSERT INTO dbo.premiums (premium_id, policy_id, paid_date, amount) VALUES
     (1,  1, '2025-10-25', 12000.00),
     (2,  2, '2025-11-05', 12000.00),
@@ -131,7 +119,6 @@ INSERT INTO dbo.premiums (premium_id, policy_id, paid_date, amount) VALUES
     (13,11, '2025-09-01', 10000.00),
     (14,12, '2026-10-08', 18000.00);
 
-/* Seed Claims (5 claims; policies 1,4,6,8,10,11,12 have NO claims) */
 INSERT INTO dbo.claims (claim_id, policy_id, claim_date, claim_amount, status) VALUES
     (1, 2, '2026-06-12', 15000.00, 'Settled'),
     (2, 3, '2026-07-04', 12000.00, 'Settled'),
@@ -142,9 +129,7 @@ GO
 
 DECLARE @AsOfDate DATE = '2026-10-14';
 
-/* ============================================================================
-   1. Policies expiring in the next 30 days
-   ============================================================================ */
+-- Q1: policies expiring in next 30 days
 SELECT
     p.policy_number,
     c.full_name AS customer_name,
@@ -158,9 +143,7 @@ WHERE p.status = 'Active'
   AND p.end_date BETWEEN @AsOfDate AND DATEADD(DAY, 30, @AsOfDate)
 ORDER BY p.end_date ASC;
 
-/* ============================================================================
-   2. Premium collected per product
-   ============================================================================ */
+-- Q2: premium collected per product
 SELECT
     pr.product_id,
     pr.product_name,
@@ -171,9 +154,7 @@ INNER JOIN dbo.premiums AS pm ON pm.policy_id = p.policy_id
 GROUP BY pr.product_id, pr.product_name
 ORDER BY total_premium_collected DESC;
 
-/* ============================================================================
-   3. Customers with more than one active policy (HAVING)
-   ============================================================================ */
+-- Q3: customers with more than one active policy
 SELECT
     c.customer_id,
     c.full_name,
@@ -186,9 +167,7 @@ GROUP BY c.customer_id, c.full_name
 HAVING COUNT(p.policy_id) > 1
 ORDER BY active_policy_count DESC, total_annual_premium DESC;
 
-/* ============================================================================
-   4. Claim ratio per product (claims / premium collected * 100)
-   ============================================================================ */
+-- Q4: claim ratio per product (claims / premium * 100)
 WITH ProdPremium AS (
     SELECT p.product_id, SUM(pm.amount) AS total_premium
     FROM dbo.policies AS p
@@ -216,9 +195,7 @@ LEFT JOIN ProdPremium AS pp ON pp.product_id = pr.product_id
 LEFT JOIN ProdClaims  AS pc ON pc.product_id = pr.product_id
 ORDER BY claim_ratio_pct DESC;
 
-/* ============================================================================
-   5. Policies without claims
-   ============================================================================ */
+-- Q5: policies without claims
 SELECT
     p.policy_number,
     c.full_name AS customer_name,
@@ -231,9 +208,7 @@ LEFT JOIN dbo.claims AS cl ON cl.policy_id = p.policy_id
 WHERE cl.claim_id IS NULL
 ORDER BY p.policy_id ASC;
 
-/* ============================================================================
-   6. Average premium by customer age band (DATEDIFF + CASE)
-   ============================================================================ */
+-- Q6: average premium by age band
 WITH PolicyAge AS (
     SELECT
         p.annual_premium,
@@ -262,9 +237,7 @@ GROUP BY
     END
 ORDER BY age_band ASC;
 
-/* ============================================================================
-   7. Monthly new policies
-   ============================================================================ */
+-- Q7: monthly new policies
 SELECT
     FORMAT(p.start_date, 'yyyy-MM') AS start_month,
     COUNT(*) AS new_policies,
@@ -273,9 +246,7 @@ FROM dbo.policies AS p
 GROUP BY FORMAT(p.start_date, 'yyyy-MM')
 ORDER BY start_month ASC;
 
-/* ============================================================================
-   8. Top-5 agents by premium collected
-   ============================================================================ */
+-- Q8: top 5 agents by premium collected
 SELECT TOP (5)
     a.agent_id,
     a.agent_name,
@@ -287,9 +258,7 @@ INNER JOIN dbo.premiums AS pm ON pm.policy_id = p.policy_id
 GROUP BY a.agent_id, a.agent_name, a.region
 ORDER BY total_premium_collected DESC, a.agent_id ASC;
 
-/* ============================================================================
-   9. Masked policy numbers and policy tenure band (DATEADD, DATEDIFF, CASE, string funcs)
-   ============================================================================ */
+-- Q9: masked policy numbers and tenure band
 SELECT
     CONCAT(LEFT(p.policy_number, 9), REPLICATE('*', 4), RIGHT(p.policy_number, 2)) AS masked_policy_number,
     c.full_name,
@@ -304,17 +273,15 @@ FROM dbo.policies AS p
 INNER JOIN dbo.customers AS c ON c.customer_id = p.customer_id
 ORDER BY p.policy_id ASC;
 
-/* ============================================================================
-   10. WHERE vs HAVING example (active policies only via WHERE, >1 policy via HAVING)
-   ============================================================================ */
+-- Q10: WHERE filters rows before grouping; HAVING filters groups after
 SELECT
     a.agent_name,
     COUNT(p.policy_id) AS active_policies_sold,
     SUM(p.annual_premium) AS active_annual_premium
 FROM dbo.agents AS a
 INNER JOIN dbo.policies AS p ON p.agent_id = a.agent_id
-WHERE p.status = 'Active'              /* Row-level filter BEFORE grouping */
+WHERE p.status = 'Active'
 GROUP BY a.agent_name
-HAVING SUM(p.annual_premium) >= 40000  /* Group-level filter AFTER grouping */
+HAVING SUM(p.annual_premium) >= 40000
 ORDER BY active_annual_premium DESC;
 GO

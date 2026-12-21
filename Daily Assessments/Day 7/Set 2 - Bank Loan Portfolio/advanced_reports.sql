@@ -1,11 +1,5 @@
-/* ============================================================================
-   Day 7 - Set 2: Bank Loan Portfolio (SQL Server 2025 / T-SQL)
-   File: advanced_reports.sql
-   Notes:
-     - Self-contained DDL + seed script.
-     - Fixed report anchor date '2026-10-14' (60 days prior = '2026-08-15') for
-       reproducible outputs. Replace with CAST(GETDATE() AS DATE) in production.
-   ============================================================================ */
+-- Day 7 - Set 2: Bank Loan Portfolio
+-- Report anchor date '2026-10-14' (60 days prior = '2026-08-15')
 
 IF DB_ID(N'BankLoanDB') IS NULL
     CREATE DATABASE BankLoanDB;
@@ -14,7 +8,7 @@ GO
 USE BankLoanDB;
 GO
 
-/* ----------------------------- DDL (Reset) -------------------------------- */
+-- Reset tables
 IF OBJECT_ID(N'dbo.LoanGuarantors', N'U') IS NOT NULL DROP TABLE dbo.LoanGuarantors;
 IF OBJECT_ID(N'dbo.Repayments',     N'U') IS NOT NULL DROP TABLE dbo.Repayments;
 IF OBJECT_ID(N'dbo.Loans',          N'U') IS NOT NULL DROP TABLE dbo.Loans;
@@ -65,13 +59,12 @@ CREATE TABLE dbo.LoanGuarantors (
 );
 GO
 
-/* ------------------------------ Seed Data --------------------------------- */
 INSERT INTO dbo.Branches (branch_id, branch_name, city, region) VALUES
     (1, 'MG Road Branch',    'Bengaluru', 'South'),
     (2, 'Anna Salai Branch', 'Chennai',   'South'),
     (3, 'Connaught Place',   'Delhi',     'North'),
     (4, 'BKC Branch',        'Mumbai',    'West'),
-    (5, 'Madurai Main',      'Madurai',   'South');   -- No loans
+    (5, 'Madurai Main',      'Madurai',   'South'); -- no loans
 
 INSERT INTO dbo.Customers (customer_id, full_name, city, credit_score) VALUES
     (1, 'Aarav Sharma',   'Bengaluru', 760),
@@ -115,11 +108,9 @@ INSERT INTO dbo.LoanGuarantors (loan_id, guarantor_customer_id, guarantee_amount
     (1009, 4, 1500000.00, 'Co-Director');
 GO
 
-/* ============================================================================
-   TASK 1: 10 BUSINESS QUESTIONS
-   ============================================================================ */
+-- Task 1: 10 join queries
 
--- Q1 [INNER JOIN]: Loans overdue by more than 3 instalments
+-- Q1: loans overdue by > 3 instalments
 SELECT l.loan_id,
        c.full_name,
        b.branch_name,
@@ -131,7 +122,7 @@ INNER JOIN dbo.Branches  AS b ON l.branch_id   = b.branch_id
 WHERE l.overdue_instalments > 3
 ORDER BY l.overdue_instalments DESC;
 
--- Q2 [INNER JOIN + GROUP BY/HAVING]: Customers with loans in more than one branch
+-- Q2: customers with loans in more than one branch
 SELECT c.customer_id,
        c.full_name,
        COUNT(DISTINCT l.branch_id) AS branch_count
@@ -140,7 +131,7 @@ INNER JOIN dbo.Loans AS l ON c.customer_id = l.customer_id
 GROUP BY c.customer_id, c.full_name
 HAVING COUNT(DISTINCT l.branch_id) > 1;
 
--- Q3 [SELF JOIN on Customers via LoanGuarantors]: Guarantors who are also borrowers
+-- Q3: guarantors who are also borrowers (self-join on Customers)
 SELECT lg.loan_id,
        g.full_name AS guarantor_name,
        b.full_name AS borrower_name,
@@ -155,7 +146,7 @@ WHERE EXISTS (
 )
 ORDER BY lg.loan_id;
 
--- Q4 [LEFT JOIN anti-join]: Branches with no loans
+-- Q4: branches with no loans
 SELECT br.branch_id,
        br.branch_name,
        br.city
@@ -163,7 +154,7 @@ FROM dbo.Branches AS br
 LEFT JOIN dbo.Loans AS l ON br.branch_id = l.branch_id
 WHERE l.loan_id IS NULL;
 
--- Q5 [LEFT JOIN + GROUP BY]: Total loan exposure per branch (includes Madurai Main = 0)
+-- Q5: total exposure per branch (includes Madurai Main = 0)
 SELECT br.branch_id,
        br.branch_name,
        COUNT(l.loan_id)                        AS loan_count,
@@ -173,7 +164,7 @@ LEFT JOIN dbo.Loans AS l ON br.branch_id = l.branch_id
 GROUP BY br.branch_id, br.branch_name
 ORDER BY total_exposure DESC;
 
--- Q6 [LEFT JOIN anti-join]: Loans with zero repayments ever recorded
+-- Q6: loans with zero repayments
 SELECT l.loan_id,
        c.full_name,
        l.principal_amount,
@@ -183,7 +174,7 @@ INNER JOIN dbo.Customers AS c ON l.customer_id = c.customer_id
 LEFT JOIN dbo.Repayments AS r ON l.loan_id     = r.loan_id
 WHERE r.repayment_id IS NULL;
 
--- Q7 [SELF INNER JOIN]: Unique pairs of customers sharing the same branch
+-- Q7: unique pairs of customers in the same branch
 SELECT DISTINCT
        l1.branch_id,
        c1.full_name AS cust_1,
@@ -196,7 +187,7 @@ INNER JOIN dbo.Customers AS c1 ON l1.customer_id = c1.customer_id
 INNER JOIN dbo.Customers AS c2 ON l2.customer_id = c2.customer_id
 ORDER BY l1.branch_id, cust_1, cust_2;
 
--- Q8 [LEFT JOIN + GROUP BY]: Repayment coverage ratio (% of principal repaid) per loan
+-- Q8: repayment coverage % per loan
 SELECT l.loan_id,
        c.full_name,
        l.principal_amount,
@@ -208,7 +199,7 @@ LEFT JOIN dbo.Repayments AS r ON l.loan_id     = r.loan_id
 GROUP BY l.loan_id, c.full_name, l.principal_amount
 ORDER BY repaid_pct DESC;
 
--- Q9 [LEFT JOIN]: Borrower + guarantor summary for every loan
+-- Q9: borrower and guarantor for each loan
 SELECT l.loan_id,
        br.branch_name,
        b.full_name AS borrower_name,
@@ -221,7 +212,7 @@ LEFT JOIN dbo.LoanGuarantors AS lg ON l.loan_id               = lg.loan_id
 LEFT JOIN dbo.Customers      AS g  ON lg.guarantor_customer_id = g.customer_id
 ORDER BY l.loan_id;
 
--- Q10 [FULL OUTER JOIN]: Full branch-to-loan reconciliation across the portfolio
+-- Q10: full branch-to-loan reconciliation
 SELECT br.branch_id,
        br.branch_name,
        l.loan_id,
@@ -232,11 +223,9 @@ FULL OUTER JOIN dbo.Loans AS l ON br.branch_id = l.branch_id
 ORDER BY br.branch_id, l.loan_id;
 GO
 
-/* ============================================================================
-   TASK 2: CORRELATED vs UNCORRELATED SUBQUERIES (EXPOSURE > BRANCH AVG)
-   ============================================================================ */
+-- Task 2: correlated vs uncorrelated subqueries
 
--- 2A [CORRELATED]: Customers whose exposure at a branch exceeds THAT branch's average loan
+-- 2A: correlated - customer exposure above that branch's avg loan
 SELECT l.branch_id,
        b.branch_name,
        c.customer_id,
@@ -249,11 +238,11 @@ GROUP BY l.branch_id, b.branch_name, c.customer_id, c.full_name
 HAVING SUM(l.principal_amount) > (
     SELECT AVG(l2.principal_amount)
     FROM dbo.Loans AS l2
-    WHERE l2.branch_id = l.branch_id   -- correlated reference
+    WHERE l2.branch_id = l.branch_id
 )
 ORDER BY l.branch_id, customer_branch_exposure DESC;
 
--- 2B [UNCORRELATED]: Customers whose total exposure exceeds bank-wide avg of branch averages (2,864,583.33)
+-- 2B: uncorrelated - total exposure above avg of branch averages (2,864,583.33)
 SELECT c.customer_id,
        c.full_name,
        SUM(l.principal_amount) AS total_exposure
@@ -271,13 +260,11 @@ HAVING SUM(l.principal_amount) > (
 ORDER BY total_exposure DESC;
 GO
 
-/* ============================================================================
-   TASK 3: EXISTS & NOT EXISTS - LOAN WITH NO REPAYMENT IN LAST 60 DAYS
-   ============================================================================ */
+-- Task 3: EXISTS / NOT EXISTS - no repayment in last 60 days
 DECLARE @ReportDate DATE = '2026-10-14';
-DECLARE @CutoffDate DATE = DATEADD(DAY, -60, @ReportDate);  -- '2026-08-15'
+DECLARE @CutoffDate DATE = DATEADD(DAY, -60, @ReportDate); -- '2026-08-15'
 
--- Customer-level: has at least one loan AND no repayment on any loan in last 60 days
+-- Customer-level
 SELECT c.customer_id,
        c.full_name
 FROM dbo.Customers AS c
@@ -294,9 +281,9 @@ AND NOT EXISTS (
       AND r.payment_date >= @CutoffDate
 )
 ORDER BY c.customer_id;
--- Expected: (5, 'Ritesh Gupta')
+-- Expected: Ritesh Gupta
 
--- Optional Loan-level check (also catches delinquent loans 1002 & 1004):
+-- Loan-level (also picks up loans 1002 and 1004)
 SELECT l.loan_id,
        c.full_name,
        l.status
@@ -309,12 +296,10 @@ WHERE NOT EXISTS (
       AND r.payment_date >= @CutoffDate
 )
 ORDER BY l.loan_id;
--- Expected: loans 1002, 1004, 1007
+-- Expected: 1002, 1004, 1007
 GO
 
-/* ============================================================================
-   TASK 4: NESTED SUBQUERY - BRANCHES WHOSE HIGHEST LOAN > AVG OF BRANCH MAXES
-   ============================================================================ */
+-- Task 4: nested subquery - branches whose max loan > avg of branch maximums (4,550,000.00)
 SELECT b.branch_id,
        b.branch_name,
        MAX(l.principal_amount) AS max_loan
@@ -330,6 +315,5 @@ HAVING MAX(l.principal_amount) > (
     ) AS bm
 )
 ORDER BY max_loan DESC;
--- Avg of branch maximums = (5000000 + 2500000 + 4200000 + 6500000) / 4 = 4,550,000.00
--- Expected: BKC Branch (6,500,000.00), MG Road Branch (5,000,000.00)
+-- Expected: BKC Branch (6,500,000), MG Road Branch (5,000,000)
 GO

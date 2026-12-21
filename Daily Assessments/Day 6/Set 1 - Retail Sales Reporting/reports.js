@@ -1,13 +1,4 @@
-/* ============================================================================
-   Day 6 - Set 1: Retail Sales Reporting
-   Target Engine: MongoDB 8.0 (mongosh)
-   Script: reports.js
-   Purpose: Loads retail order documents mirroring reports.sql and executes
-            three aggregation pipelines using $match, $group, and $sort for:
-              1) Month-wise sales
-              2) Top products by revenue
-              3) Average basket value per city
-   ============================================================================ */
+// Day 6 - Set 1: Retail sales aggregation pipelines
 
 const dbRef = db.getSiblingDB("retail_sales_report_db");
 
@@ -30,7 +21,7 @@ dbRef.orders.insertMany([
   { order_id: 1014, city: "Hyderabad", order_date: new Date("2026-10-10T00:00:00Z"), order_status: "PendingPayment", paid: false, items: [{ product_id: 105, product_name: "Cotton Polo T-Shirt", qty: 2, unit_price: 800 }] }
 ]);
 
-/* Pipeline 1: Month-wise sales (paid orders) */
+// 1) Month-wise sales (paid orders)
 print("\n--- Pipeline 1: Month-wise Sales ---");
 dbRef.orders.aggregate([
   { $match: { paid: true } },
@@ -54,7 +45,7 @@ dbRef.orders.aggregate([
   { $sort: { _id: 1 } }
 ]).forEach((doc) => printjson(doc));
 
-/* Pipeline 2: Top 5 products by revenue (paid orders) */
+// 2) Top 5 products by revenue
 print("\n--- Pipeline 2: Top 5 Products by Revenue ---");
 dbRef.orders.aggregate([
   { $match: { paid: true } },
@@ -70,7 +61,7 @@ dbRef.orders.aggregate([
   { $limit: 5 }
 ]).forEach((doc) => printjson(doc));
 
-/* Pipeline 3: Average basket value per city (paid orders) */
+// 3) Average basket value per city
 print("\n--- Pipeline 3: Average Basket Value per City ---");
 dbRef.orders.aggregate([
   { $match: { paid: true } },

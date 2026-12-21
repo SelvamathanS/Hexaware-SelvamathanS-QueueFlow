@@ -1,11 +1,4 @@
-/* ============================================================================
-   Day 8 - Set 3: Retail Inventory Reservation (MongoDB 8.0 / mongosh)
-   File: stock_update.js
-   Demonstrates:
-     - Single-document atomic stock decrement using $inc + conditional filter
-       { sku, stock_qty: { $gte: qty } } — NO multi-document transaction needed!
-   Run with: mongosh --file stock_update.js
-   ============================================================================ */
+// Day 8 - Set 3: Single-document atomic stock update
 
 const invDb = db.getSiblingDB("retail_inventory_db");
 
@@ -16,8 +9,7 @@ invDb.products.insertMany([
 ]);
 
 function reserveSingleSkuAtomic(sku, qty) {
-  // Single-document operations in MongoDB are ALWAYS atomic at the document level
-  // (even on a standalone server, with no replica-set transaction overhead).
+  // atomic check + decrement (no multi-doc txn needed for one doc)
   const res = invDb.products.updateOne(
     { sku: sku, stock_qty: { $gte: qty } },
     { $inc: { stock_qty: -qty } }
@@ -32,22 +24,11 @@ function reserveSingleSkuAtomic(sku, qty) {
   }
 }
 
-// 1. Valid atomic reservation (SKU-101: 10 -> 8)
-reserveSingleSkuAtomic("SKU-101", 2);
-
-// 2. Oversell attempt (SKU-102 only has 4, requesting 10) -> atomically rejected!
-reserveSingleSkuAtomic("SKU-102", 10);
+reserveSingleSkuAtomic("SKU-101", 2);  // 10 -> 8
+reserveSingleSkuAtomic("SKU-102", 10); // rejected (only 4 left)
 
 print("--- Final Product Stock ---");
 printjson(invDb.products.find({}, { _id: 0 }).sort({ sku: 1 }).toArray());
 
-/* ----------------------------------------------------------------------------
-   CONTRAST WITH MULTI-DOCUMENT TRANSACTIONS:
-   When reserving MULTIPLE SKUs (e.g. SKU-101 AND SKU-102) together with inserting
-   an `orders` document, a single-document $inc cannot guarantee all-or-nothing
-   across collections. In that case, wrap all writes inside:
-       const session = db.getMongo().startSession();
-       session.startTransaction();
-       ... decrement SKU-101, decrement SKU-102, insert order ...
-       session.commitTransaction(); // or abortTransaction() if any step fails
-   ---------------------------------------------------------------------------- */
+// For multi-SKU updates or writing to an orders collection together,
+// wrap the writes in session.startTransaction() / commitTransaction().

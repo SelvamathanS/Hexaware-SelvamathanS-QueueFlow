@@ -1,8 +1,4 @@
-/* ============================================================================
-   Day 7 - Set 3: Retail Returns and Refunds (MongoDB 8.0 / mongosh)
-   File: reports.js
-   Run with: mongosh --file reports.js
-   ============================================================================ */
+// Day 7 - Set 3: Retail Returns $lookup pipelines
 
 const rdb = db.getSiblingDB("retail_returns_db");
 
@@ -10,7 +6,6 @@ rdb.products.drop();
 rdb.returns.drop();
 rdb.returns_feedback.drop();
 
-/* ----------------------------- Sample Inserts ----------------------------- */
 rdb.products.insertMany([
   { _id: 10, product_name: "Wireless Earbuds", category: "Electronics", unit_price: 2500 },
   { _id: 11, product_name: "Smart Watch",      category: "Electronics", unit_price: 8000 },
@@ -37,7 +32,7 @@ rdb.returns_feedback.insertMany([
   { _id: "FB-6", return_id: 9, rating: 2, sentiment: "Negative", comment: "Still waiting for refund update." }
 ]);
 
-/* -------------------- Pipeline 1: Feedback Joined with Returns ------------ */
+// Pipeline 1: feedback joined with returns
 print("=== Pipeline 1: returns_feedback joined with returns ===");
 const p1 = rdb.returns_feedback.aggregate([
   {
@@ -64,7 +59,7 @@ const p1 = rdb.returns_feedback.aggregate([
 ]).toArray();
 printjson(p1);
 
-/* -------------------- Pipeline 2: Multi-$lookup (Feedback -> Returns -> Products) */
+// Pipeline 2: chained $lookup (feedback -> returns -> products)
 print("=== Pipeline 2: returns_feedback -> returns -> products ===");
 const p2 = rdb.returns_feedback.aggregate([
   {
@@ -99,7 +94,7 @@ const p2 = rdb.returns_feedback.aggregate([
 ]).toArray();
 printjson(p2);
 
-/* -------------------- Pipeline 3: Pending Refund Feedback Alert ----------- */
+// Pipeline 3: negative feedback where refund is still null
 print("=== Pipeline 3: Negative feedback with pending (null) refunds ===");
 const p3 = rdb.returns_feedback.aggregate([
   { $match: { sentiment: "Negative" } },

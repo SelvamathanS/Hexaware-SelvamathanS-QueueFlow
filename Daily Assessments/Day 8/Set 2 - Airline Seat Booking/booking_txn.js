@@ -1,9 +1,5 @@
-/* ============================================================================
-   Day 8 - Set 2: Airline Seat Booking (MongoDB 8.0 / mongosh)
-   File: booking_txn.js
-   Requires a replica set or sharded cluster for multi-document transactions.
-   Run with: mongosh --file booking_txn.js
-   ============================================================================ */
+// Day 8 - Set 2: Airline seat booking multi-doc transaction
+// replica set required for multi-doc txns
 
 const airDb = db.getSiblingDB("airline_booking_db");
 
@@ -25,7 +21,7 @@ function bookSeatAtomic(bookingId, seatId, passengerName, farePaid) {
       writeConcern: { w: "majority" }
     });
 
-    // Conditional update acts as atomic check-and-reserve inside the transaction
+    // conditional update checks availability and books atomically
     const seatUpdate = sdb.seats.updateOne(
       { _id: seatId, status: "Available" },
       { $set: { status: "Booked", booked_by: passengerName, booked_at: new Date() } }
@@ -56,10 +52,8 @@ function bookSeatAtomic(bookingId, seatId, passengerName, farePaid) {
   }
 }
 
-// 1. First passenger reserves AI101-12C -> succeeds
 bookSeatAtomic(105, "AI101-12C", "Farhan", 5500.00);
-
-// 2. Second passenger attempts the SAME seat AI101-12C -> cleanly aborted
+// second booking on same seat gets aborted
 bookSeatAtomic(106, "AI101-12C", "Gita", 5500.00);
 
 print("--- Final Seat State ---");

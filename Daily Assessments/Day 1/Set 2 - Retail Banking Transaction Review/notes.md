@@ -1,38 +1,38 @@
-# Day 1 – Set 2: Retail Banking Transaction Review (Complexity & Justification)
+# Day 1 - Set 2: Retail Banking Transaction Review Notes
 
-**Source:** [set2_retail_banking.py](set2_retail_banking.py) | **Output:** [output.txt](output.txt)
+Script: [set2_retail_banking.py](set2_retail_banking.py) | Output: [output.txt](output.txt)
 
 ## Complexity Table
 
-| Task | Algorithm / Data Structure | Best Case | Average Case | Worst Case | Space | Justification |
+| Task | Algorithm / DS | Best | Avg | Worst | Space | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| **1. Transaction Lookup** | Binary Search (sorted `list`) | `O(1)` (`1` cmp) | `O(log n)` (`15.66` cmp) | `O(log n)` (`17` cmp) | `O(1)` | Transaction IDs are sorted; binary search halves 100,000 IDs per step (**817.6x faster** than linear search over 1,000 lookups). |
-| **1. Transaction Lookup** | Linear Search (`list`) | `O(1)` (`1` cmp) | `O(n)` (`50,677.3` cmp) | `O(n)` (`100,000` cmp) | `O(1)` | Baseline comparison; unacceptable for interactive auditor lookups at 100k+ daily volume. |
-| **2. Statement Sort** | Insertion Sort (stable) | `O(n)` | `O(n^2)` | `O(n^2)` | `O(1)` | Stable and in-place; efficient for small or nearly chronological statements (`2,026.45 ms` on 5,000 rows). |
-| **2. Statement Sort** | Merge Sort (stable) | `O(n log n)` | `O(n log n)` | `O(n log n)` | `O(n)` | Predictable `O(n log n)` runtime (`27.00 ms` on 5,000 rows — **75x faster** than insertion sort) while preserving tie order. |
-| **3. Duplicate Postings (60s)** | Sort + Hash Map `(account, amount, merchant) -> (ts, txn)` | `O(n log n)` | `O(n log n)` | `O(n log n)` | `O(n)` | Exact timestamp delta check catches cross-minute duplicates (`10:00:50` → `10:01:20` = 30s) and ignores gaps `> 60s`. *(If input arrives strictly in timestamp order, sorting is skipped for `O(n)`.)* |
-| **4. Review Queue & Reversal Stack** | Custom Singly Linked List (`Node` head/tail) | `O(1)` | `O(1)` | `O(1)` | `O(n)` | Built without library collections: FIFO guarantees fair chronological review; LIFO naturally reverses the most recent adjustment first. |
-| **5. Daily Min & Max** | Divide-and-Conquer (recursive) | `O(n)` | `O(n)` | `O(n)` | `O(log n)` stack | Compares elements in pairs to cut comparisons (`165,534` vs `199,998`, **17.2% fewer**). Recursion depth for 100,000 rows is only `17`. |
-| **5. Daily Min & Max** | Brute-Force Scan | `O(n)` | `O(n)` | `O(n)` | `O(1)` | `2(n - 1)` comparisons, zero recursion overhead. In CPython, iterative scan (`15.77 ms`) beat recursive D&C (`50.73 ms`) due to function-call/tuple overhead — illustrating why asymptotic comparison count and Python runtime constant factors both matter. |
+| 1. Txn Lookup | Binary search (`list`) | `O(1)` (`1` cmp) | `O(log n)` (`15.66` cmp) | `O(log n)` (`17` cmp) | `O(1)` | IDs are already sorted. **817.6x faster** than linear for 1k lookups. |
+| 1. Txn Lookup | Linear search (`list`) | `O(1)` (`1` cmp) | `O(n)` (`50,677.3` cmp) | `O(n)` (`100,000` cmp) | `O(1)` | Too slow at 100k+ records. |
+| 2. Statement Sort | Insertion sort (stable) | `O(n)` | `O(n^2)` | `O(n^2)` | `O(1)` | `2,026.45 ms` on 5k rows; good only for tiny/almost sorted data. |
+| 2. Statement Sort | Merge sort (stable) | `O(n log n)` | `O(n log n)` | `O(n log n)` | `O(n)` | `27.00 ms` on 5k rows (**75x faster**) and keeps tie order. |
+| 3. Duplicate Postings | Sort + `dict` `(account, amount, merchant) -> (ts, txn)` | `O(n log n)` | `O(n log n)` | `O(n log n)` | `O(n)` | Catches exact `<= 60s` gaps even across minute boundaries (or `O(n)` if already sorted). |
+| 4. Queue & Stack | Custom singly linked list | `O(1)` | `O(1)` | `O(1)` | `O(n)` | FIFO for fair review order, LIFO to undo the latest adjustment. |
+| 5. Daily Min/Max | Divide-and-conquer (recursive) | `O(n)` | `O(n)` | `O(n)` | `O(log n)` | `165,534` cmp vs `199,998` (**17.2% fewer**). |
+| 5. Daily Min/Max | Brute-force scan | `O(n)` | `O(n)` | `O(n)` | `O(1)` | More comparisons (`2(n-1)`), but faster in Python (`15.77 ms` vs `50.73 ms`) because no recursion overhead. |
 
 ## Why Stability Matters (Task 2)
 
-A sort is **stable** if records with equal keys retain their original relative order. In banking statements, related postings frequently share the exact same timestamp:
+Some transactions share the same timestamp:
 
 ```text
-Original ledger order (same timestamp 2026-10-14 10:15:00):
+2026-10-14 10:15:00
   seq=2 | TXN-102 | ATM-Cash     | 500.00
   seq=3 | TXN-103 | ATM-Fee      |  25.00
   seq=5 | TXN-105 | SMS-AlertFee |  10.00
 ```
 
-- Using `>` in **Insertion Sort** and `<=` in **Merge Sort** guarantees the output preserves `['TXN-102', 'TXN-103', 'TXN-105']` so the withdrawal always appears **before** its associated fee and alert charge.
-- An unstable sort (or accidentally writing `<` instead of `<=` in merge sort) can reorder `ATM-Fee` before `ATM-Cash`, making running balances and audit trails look incorrect.
+- Using `>` in insertion sort and `<=` in merge sort keeps `['TXN-102', 'TXN-103', 'TXN-105']` in original order.
+- An unstable sort (or using `<` instead of `<=`) could put the fee before the ATM withdrawal.
 
-## Note on Task 3 Data Structure Choice
+## Task 3 DS Note
 
-A plain `set` of `(account, amount, minute_bucket)` misses duplicates that straddle a minute boundary (e.g., `10:00:50` and `10:01:20`). Storing the latest `(timestamp, transaction)` in a `dict` keyed by `(account, round(amount, 2), merchant.strip().upper())` resolves lookups in `O(1)` average time, handles merchant casing differences (`Flipkart` vs `FLIPKART`), and accurately enforces the exact `0 <= delta <= 60` second rule.
+A `set` with minute buckets misses pairs like `10:00:50` and `10:01:20`. Using a `dict` keyed by `(account, round(amount, 2), merchant.strip().upper())` to store the latest `(timestamp, txn)` handles case differences and checks the exact `0 <= delta <= 60` seconds.
 
-## Note on Task 5 Comparison Count vs Theoretical Formula
+## Task 5 Comparison Count
 
-For powers of two ($n = 2^k$), pair-wise D&C performs exactly $\frac{3n}{2} - 2$ comparisons. Because $n = 100{,}000$ is not a power of two, recursive halving produces occasional odd-sized leaves (1-element base cases instead of 2-element base cases), giving `165,534` comparisons — still **34,464 fewer** than brute-force's `199,998`.
+Pairwise divide-and-conquer gives exactly $\frac{3n}{2} - 2$ comparisons when $n$ is a power of 2. Since `100,000` isn't a power of 2, some branches hit 1-element leaves, giving `165,534` comparisons — still **34,464 fewer** than brute force's `199,998`.

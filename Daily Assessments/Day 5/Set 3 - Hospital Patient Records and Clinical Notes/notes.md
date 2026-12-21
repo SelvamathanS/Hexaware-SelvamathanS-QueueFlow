@@ -1,14 +1,14 @@
-# Day 5 – Set 3: Hospital Patient Records and Clinical Notes (`notes.md`)
+# Day 5 – Set 3: Hospital Patient Records and Clinical Notes
 
-## 1. Step-by-Step Normalisation to 3NF
+## 1. Normalisation to 3NF
 
-Original wide sheet: `(patient, address, doctor, department, visit_date, diagnosis, prescription, bill_amount, notes)`
+Original columns: `(patient, address, doctor, department, visit_date, diagnosis, prescription, bill_amount, notes)`
 
-1. **Step 1 – Separate `Patients`:** Patient name and home address repeat on every visit. Moving them into `Patients(patient_id, mrn, full_name, date_of_birth, phone, address)` eliminates update anomalies when a patient moves house.
-2. **Step 2 – Separate `Departments` and `Doctors`:** A doctor belongs to one department (`doctor_id -> department_id -> dept_name, floor_number`). Splitting them into two tables removes the transitive dependency and stops department info from being duplicated across doctors and visits.
-3. **Step 3 – Create `Visits`:** Holds the atomic outpatient/inpatient encounter (`patient_id`, `doctor_id`, `visit_date`, `diagnosis`, `prescription`, `visit_status`).
-4. **Step 4 – Separate `Billing` (renamed to `Invoices`):** Billing lifecycle (`bill_amount`, `bill_status`, `issued_date`) evolves independently of clinical visit completion (e.g., `Open` -> `InsurancePending` -> `Paid`). Giving `Invoices` a `UNIQUE` FK `visit_id` models a clean 1:1 relationship with `Visits`.
-5. **Step 5 – Offload `notes` to MongoDB:** Unstructured clinical notes vary wildly between outpatient SOAP narratives and inpatient discharge summaries, so they move into the `clinical_notes` MongoDB collection instead of wide nullable SQL columns.
+1. **Separate `Patients`:** Name and address repeat on every visit, so store them once in `Patients`.
+2. **Separate `Departments` and `Doctors`:** Removes the transitive dependency `doctor_id -> department_id -> dept_name, floor_number`.
+3. **Create `Visits`:** Tracks each visit (`patient_id`, `doctor_id`, `visit_date`, `diagnosis`, `prescription`, `visit_status`).
+4. **Separate `Billing` (renamed to `Invoices`):** Billing status changes separately from the visit. A `UNIQUE` FK on `visit_id` keeps it 1:1.
+5. **Move `notes` to MongoDB:** Outpatient SOAP notes and discharge summaries have different structures, so they fit `clinical_notes` better than nullable SQL columns.
 
 ## 2. ER Diagram
 
@@ -59,16 +59,16 @@ erDiagram
     }
 ```
 
-## 3. Documented Effect of Each `ALTER TABLE` / `sp_rename` Operation
+## 3. Effect of `ALTER TABLE` / `sp_rename`
 
-| Statement in `schema.sql` | Effect on Schema & Data |
+| Statement | Effect |
 | --- | --- |
-| `ALTER TABLE dbo.Patients ADD insurance_id VARCHAR(30) NULL;` | Appends a nullable `insurance_id` column to `dbo.Patients`; existing rows (if any) receive `NULL` with zero downtime. |
-| `EXEC sp_rename N'dbo.Billing', N'Invoices';` | Renames table metadata from `dbo.Billing` to `dbo.Invoices` while keeping all existing columns, keys, constraints, and row data intact. Subsequent DML must reference `dbo.Invoices`. |
-| `ALTER TABLE dbo.Visits DROP CONSTRAINT CK_Visits_DiagnosisMinLen;` | Removes only the temporary `CHECK (LEN(diagnosis) >= 3)` rule; all other constraints (`CK_Visits_ValidDate`, `CK_Visits_Status`, FKs) remain enforced. |
+| `ALTER TABLE dbo.Patients ADD insurance_id VARCHAR(30) NULL;` | Adds nullable `insurance_id` column; existing rows get `NULL`. |
+| `EXEC sp_rename N'dbo.Billing', N'Invoices';` | Renames table to `dbo.Invoices` keeping all rows, keys, and constraints. |
+| `ALTER TABLE dbo.Visits DROP CONSTRAINT CK_Visits_DiagnosisMinLen;` | Removes only the diagnosis length check; other checks and FKs stay active. |
 
-## 4. Three Assumptions Made
+## 4. Assumptions
 
-1. **One primary doctor per visit:** Each `Visits` row records a single attending `doctor_id`; multi-specialist referrals are represented as separate visits.
-2. **One invoice per visit:** Each visit generates at most one consolidated invoice (`UQ_Billing_VisitId` enforces 1:1 between `Visits` and `Invoices`).
-3. **Single home department per doctor:** Every doctor is permanently assigned to one primary department; cross-department clinics are outside this schema's scope.
+1. **One primary doctor per visit:** Multi-doctor referrals are logged as separate visits.
+2. **One invoice per visit:** `UQ_Billing_VisitId` enforces a 1:1 link between `Visits` and `Invoices`.
+3. **One department per doctor:** Each doctor belongs to a single home department.

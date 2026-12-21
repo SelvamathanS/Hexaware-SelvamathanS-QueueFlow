@@ -1,12 +1,4 @@
-/* ============================================================================
-   Day 6 - Set 1: Retail Sales Reporting
-   Target Engine: Microsoft SQL Server 2025 (T-SQL)
-   Script: reports.sql
-   Purpose: Self-contained schema, seed data, 8 reporting queries, formatted
-            customer-friendly output (UPPER, CONCAT, DATEDIFF, FORMAT, ROUND),
-            and NULL behaviour demonstration (COUNT(*), COUNT(col), AVG).
-   Reference Date: @AsOfDate = '2026-10-14' (replace with CAST(SYSUTCDATETIME() AS DATE) for live runs)
-   ============================================================================ */
+-- Day 6 - Set 1: Retail Sales Reporting (reference date: 2026-10-14)
 
 IF DB_ID(N'RetailSalesReportDB') IS NULL
 BEGIN
@@ -29,7 +21,7 @@ CREATE TABLE dbo.customers (
     full_name       NVARCHAR(100)   NOT NULL,
     city            NVARCHAR(60)    NOT NULL,
     joined_date     DATE            NOT NULL,
-    loyalty_points  INT             NULL  /* Intentionally nullable for NULL demo */
+    loyalty_points  INT             NULL  -- nullable for NULL demo below
 );
 
 CREATE TABLE dbo.products (
@@ -63,7 +55,7 @@ CREATE TABLE dbo.payments (
 );
 GO
 
-/* Seed Customers (8 rows; customer 8 has no orders; customers 6 & 8 have NULL loyalty_points) */
+-- customer 8 has no orders; 6 and 8 have NULL loyalty_points
 INSERT INTO dbo.customers (customer_id, full_name, city, joined_date, loyalty_points) VALUES
     (1, N'Arjun Menon',      N'Chennai',   '2025-03-10', 1200),
     (2, N'Priya Nair',       N'Bengaluru', '2025-06-15',  800),
@@ -74,7 +66,6 @@ INSERT INTO dbo.customers (customer_id, full_name, city, joined_date, loyalty_po
     (7, N'Meera Patel',      N'Hyderabad', '2026-05-22',  100),
     (8, N'Sneha Reddy',      N'Hyderabad', '2026-08-30', NULL);
 
-/* Seed Products (7 rows across 4 categories) */
 INSERT INTO dbo.products (product_id, product_name, category, unit_price) VALUES
     (101, N'Noise-Cancelling Headphones', N'Electronics', 4000.00),
     (102, N'USB-C Fast Charger 65W',      N'Accessories', 1500.00),
@@ -84,7 +75,7 @@ INSERT INTO dbo.products (product_id, product_name, category, unit_price) VALUES
     (106, N'Smart Fitness Band',          N'Electronics', 2500.00),
     (107, N'Laptop Sleeve 15-inch',       N'Accessories', 1000.00);
 
-/* Seed Orders (14 rows across Jul-Oct 2026; orders 1009 & 1014 have NO payment) */
+-- orders 1009 and 1014 are unpaid
 INSERT INTO dbo.orders (order_id, customer_id, order_date, order_status) VALUES
     (1001, 1, '2026-07-05', 'Completed'),
     (1002, 2, '2026-07-12', 'Completed'),
@@ -101,7 +92,6 @@ INSERT INTO dbo.orders (order_id, customer_id, order_date, order_status) VALUES
     (1013, 2, '2026-10-04', 'Completed'),
     (1014, 7, '2026-10-10', 'PendingPayment');
 
-/* Seed Order Items (20 rows) */
 INSERT INTO dbo.order_items (order_item_id, order_id, product_id, quantity, unit_price) VALUES
     ( 1, 1001, 101, 1, 4000.00),
     ( 2, 1001, 102, 2, 1500.00),
@@ -124,7 +114,6 @@ INSERT INTO dbo.order_items (order_item_id, order_id, product_id, quantity, unit
     (19, 1013, 104, 1, 1800.00),
     (20, 1014, 105, 2,  800.00);
 
-/* Seed Payments (12 rows; orders 1009 & 1014 intentionally unpaid) */
 INSERT INTO dbo.payments (payment_id, order_id, payment_date, payment_method, paid_amount) VALUES
     (501, 1001, '2026-07-05', 'UPI',         7000.00),
     (502, 1002, '2026-07-12', 'Card',        3500.00),
@@ -140,9 +129,7 @@ INSERT INTO dbo.payments (payment_id, order_id, payment_date, payment_method, pa
     (512, 1013, '2026-10-04', 'Card',        1800.00);
 GO
 
-/* ============================================================================
-   1. Top-5 products by revenue (completed/paid orders)
-   ============================================================================ */
+-- Q1: top 5 products by revenue (paid orders)
 SELECT TOP (5)
     p.product_id,
     p.product_name,
@@ -156,9 +143,7 @@ INNER JOIN dbo.products AS p ON p.product_id = oi.product_id
 GROUP BY p.product_id, p.product_name, p.category
 ORDER BY revenue DESC, p.product_id ASC;
 
-/* ============================================================================
-   2. Month-wise sales (paid orders)
-   ============================================================================ */
+-- Q2: month-wise sales (paid orders)
 SELECT
     FORMAT(o.order_date, 'yyyy-MM') AS sales_month,
     COUNT(DISTINCT o.order_id) AS paid_orders,
@@ -169,9 +154,7 @@ INNER JOIN dbo.order_items AS oi ON oi.order_id = o.order_id
 GROUP BY FORMAT(o.order_date, 'yyyy-MM')
 ORDER BY sales_month ASC;
 
-/* ============================================================================
-   3. Customers with more than three orders (HAVING)
-   ============================================================================ */
+-- Q3: customers with more than 3 orders
 SELECT
     c.customer_id,
     c.full_name,
@@ -183,9 +166,7 @@ GROUP BY c.customer_id, c.full_name, c.city
 HAVING COUNT(o.order_id) > 3
 ORDER BY order_count DESC, c.customer_id ASC;
 
-/* ============================================================================
-   4. Average basket value per city (paid orders)
-   ============================================================================ */
+-- Q4: average basket value per city
 WITH OrderTotals AS (
     SELECT
         o.order_id,
@@ -205,9 +186,7 @@ FROM OrderTotals
 GROUP BY city
 ORDER BY avg_basket_value DESC;
 
-/* ============================================================================
-   5. Orders without payment (LEFT JOIN)
-   ============================================================================ */
+-- Q5: orders without payment
 SELECT
     o.order_id,
     c.full_name AS customer_name,
@@ -222,9 +201,7 @@ WHERE py.payment_id IS NULL
 GROUP BY o.order_id, c.full_name, o.order_date, o.order_status
 ORDER BY o.order_date ASC;
 
-/* ============================================================================
-   6. Customers with no orders
-   ============================================================================ */
+-- Q6: customers with no orders
 SELECT
     c.customer_id,
     c.full_name,
@@ -235,9 +212,7 @@ LEFT JOIN dbo.orders AS o ON o.customer_id = c.customer_id
 WHERE o.order_id IS NULL
 ORDER BY c.customer_id ASC;
 
-/* ============================================================================
-   7. Product-category revenue share (paid orders)
-   ============================================================================ */
+-- Q7: category revenue share %
 SELECT
     p.category,
     SUM(oi.quantity * oi.unit_price) AS category_revenue,
@@ -253,9 +228,7 @@ INNER JOIN dbo.products AS p ON p.product_id = oi.product_id
 GROUP BY p.category
 ORDER BY category_revenue DESC;
 
-/* ============================================================================
-   8. Day with the highest sales (paid orders)
-   ============================================================================ */
+-- Q8: day with highest sales
 SELECT TOP (1) WITH TIES
     o.order_date,
     COUNT(DISTINCT o.order_id) AS orders_count,
@@ -266,9 +239,7 @@ INNER JOIN dbo.order_items AS oi ON oi.order_id = o.order_id
 GROUP BY o.order_date
 ORDER BY daily_sales DESC;
 
-/* ============================================================================
-   9. Customer-friendly summary using UPPER, CONCAT, DATEDIFF, FORMAT, ROUND
-   ============================================================================ */
+-- Q9: formatted customer summary
 DECLARE @AsOfDate DATE = '2026-10-14';
 
 SELECT
@@ -284,10 +255,7 @@ INNER JOIN dbo.order_items AS oi ON oi.order_id = o.order_id
 GROUP BY c.customer_id, c.full_name, c.city, c.joined_date
 ORDER BY total_spend DESC;
 
-/* ============================================================================
-   10. NULL Behaviour Demo: COUNT(*), COUNT(col), and AVG
-       Customers 6 (Amit Verma) and 8 (Sneha Reddy) have NULL loyalty_points.
-   ============================================================================ */
+-- Q10: NULL demo (AVG skips NULLs; COALESCE treats them as 0)
 SELECT
     COUNT(*) AS total_customers,
     COUNT(loyalty_points) AS non_null_loyalty_count,

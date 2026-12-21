@@ -1,18 +1,9 @@
-/* ============================================================================
-   Day 5 - Set 3: Hospital Patient Records and Clinical Notes
-   Target Engine: MongoDB 8.0 (mongosh)
-   Script: collections.js
-   Purpose: Creates the `clinical_notes` collection with flexible $jsonSchema
-            validation, inserts documents of TWO distinct shapes (outpatient
-            SOAP note vs inpatient discharge summary), and queries by diagnosis.
-   ============================================================================ */
+// Day 5 - Set 3: clinical_notes collection (two doc shapes)
 
 const dbRef = db.getSiblingDB("hospital_records_db");
 
-/* Reset collection for idempotent reruns */
 dbRef.clinical_notes.drop();
 
-/* 1. Create `clinical_notes` with moderate validation allowing variable shapes */
 dbRef.createCollection("clinical_notes", {
   validator: {
     $jsonSchema: {
@@ -25,7 +16,7 @@ dbRef.createCollection("clinical_notes", {
         note_type: { enum: ["OUTPATIENT_SOAP", "DISCHARGE_SUMMARY", "DIAGNOSTIC_REPORT"] },
         diagnosis: { bsonType: "string", minLength: 3 },
         recorded_at: { bsonType: "date" },
-        /* Optional nested sections vary by note_type */
+        // optional blocks depend on note_type
         soap: {
           bsonType: "object",
           properties: {
@@ -54,9 +45,8 @@ dbRef.createCollection("clinical_notes", {
 
 dbRef.clinical_notes.createIndex({ diagnosis: 1, recorded_at: -1 });
 
-/* 2. Insert documents with two distinctly different shapes */
 dbRef.clinical_notes.insertMany([
-  /* Shape A: Outpatient SOAP note with embedded vitals */
+  // Shape 1: outpatient SOAP note
   {
     visit_id: NumberInt(1),
     mrn: "MRN-2026-001",
@@ -87,7 +77,7 @@ dbRef.clinical_notes.insertMany([
       plan: "Sumatriptan 50mg PRN and headache diary."
     }
   },
-  /* Shape B: Inpatient Discharge Summary with ward, stay duration & medications */
+  // Shape 2: inpatient discharge summary
   {
     visit_id: NumberInt(5),
     mrn: "MRN-2026-005",
@@ -119,7 +109,6 @@ dbRef.clinical_notes.insertMany([
   }
 ]);
 
-/* 3. Query clinical notes by diagnosis (case-insensitive exact match via regex) */
 print("\n--- Clinical notes for diagnosis: Hypertension Stage 1 ---");
 dbRef.clinical_notes
   .find(

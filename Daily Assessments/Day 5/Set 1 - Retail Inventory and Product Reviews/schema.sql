@@ -1,10 +1,4 @@
-/* ============================================================================
-   Day 5 - Set 1: Retail Inventory and Product Reviews
-   Target Engine: Microsoft SQL Server 2025 (T-SQL)
-   Script: schema.sql
-   Purpose: Creates the RetailInventoryDB database and 3NF relational tables
-            with PK, FK, UNIQUE, CHECK, DEFAULT, and referential actions.
-   ============================================================================ */
+-- Day 5 - Set 1: Retail Inventory schema
 
 IF DB_ID(N'RetailInventoryDB') IS NULL
 BEGIN
@@ -15,7 +9,6 @@ GO
 USE RetailInventoryDB;
 GO
 
-/* Drop child tables first if re-running from scratch */
 DROP TABLE IF EXISTS dbo.Inventory;
 DROP TABLE IF EXISTS dbo.Products;
 DROP TABLE IF EXISTS dbo.Warehouses;
@@ -23,7 +16,6 @@ DROP TABLE IF EXISTS dbo.Suppliers;
 DROP TABLE IF EXISTS dbo.Categories;
 GO
 
-/* 1. Categories: eliminates repeating category metadata across SKUs */
 CREATE TABLE dbo.Categories (
     category_id     INT             IDENTITY(1,1) NOT NULL,
     category_name   NVARCHAR(80)    NOT NULL,
@@ -35,7 +27,6 @@ CREATE TABLE dbo.Categories (
 );
 GO
 
-/* 2. Suppliers: stores supplier phone once to eliminate update anomalies */
 CREATE TABLE dbo.Suppliers (
     supplier_id     INT             IDENTITY(1,1) NOT NULL,
     supplier_name   NVARCHAR(120)   NOT NULL,
@@ -51,7 +42,6 @@ CREATE TABLE dbo.Suppliers (
 );
 GO
 
-/* 3. Warehouses: stores warehouse attributes independently of stock lines */
 CREATE TABLE dbo.Warehouses (
     warehouse_id    INT             IDENTITY(1,1) NOT NULL,
     warehouse_code  VARCHAR(20)     NOT NULL,
@@ -65,7 +55,6 @@ CREATE TABLE dbo.Warehouses (
 );
 GO
 
-/* 4. Products: one row per SKU, linked to Categories and Suppliers */
 CREATE TABLE dbo.Products (
     sku             VARCHAR(20)     NOT NULL,
     product_name    NVARCHAR(150)   NOT NULL,
@@ -89,7 +78,7 @@ CREATE TABLE dbo.Products (
 );
 GO
 
-/* 5. Inventory: junction table keyed by composite PK (warehouse_id, sku) */
+-- Composite PK tracks stock per warehouse and SKU
 CREATE TABLE dbo.Inventory (
     warehouse_id    INT             NOT NULL,
     sku             VARCHAR(20)     NOT NULL,
@@ -113,7 +102,6 @@ CREATE TABLE dbo.Inventory (
 );
 GO
 
-/* Helpful secondary indexes for common lookups */
 CREATE NONCLUSTERED INDEX IX_Products_CategoryId ON dbo.Products (category_id);
 CREATE NONCLUSTERED INDEX IX_Products_SupplierId ON dbo.Products (supplier_id);
 CREATE NONCLUSTERED INDEX IX_Inventory_Sku       ON dbo.Inventory (sku);

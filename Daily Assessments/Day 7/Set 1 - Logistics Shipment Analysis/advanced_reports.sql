@@ -1,12 +1,4 @@
-/* ============================================================================
-   Day 7 - Set 1: Logistics Shipment Analysis (SQL Server 2025 / T-SQL)
-   File: advanced_reports.sql
-   Notes:
-     - Self-contained DDL + seed script for repeatable execution.
-     - Uses CAST(... AS DECIMAL(10,2)) before AVG() to avoid T-SQL integer
-       division truncation.
-     - Tested logically via equivalent SQLite 3.45.1 queries (see notes.md).
-   ============================================================================ */
+-- Day 7 - Set 1: Logistics Shipment Analysis
 
 IF DB_ID(N'LogisticsDB') IS NULL
     CREATE DATABASE LogisticsDB;
@@ -15,7 +7,7 @@ GO
 USE LogisticsDB;
 GO
 
-/* ----------------------------- DDL (Reset) -------------------------------- */
+-- Reset tables
 IF OBJECT_ID(N'dbo.DeliveryEvents', N'U') IS NOT NULL DROP TABLE dbo.DeliveryEvents;
 IF OBJECT_ID(N'dbo.Shipments',      N'U') IS NOT NULL DROP TABLE dbo.Shipments;
 IF OBJECT_ID(N'dbo.Employees',      N'U') IS NOT NULL DROP TABLE dbo.Employees;
@@ -76,27 +68,26 @@ CREATE TABLE dbo.DeliveryEvents (
 );
 GO
 
-/* ------------------------------ Seed Data --------------------------------- */
 INSERT INTO dbo.Hubs (hub_id, hub_name, city, region) VALUES
     (1, 'Mumbai Central', 'Mumbai',    'West'),
     (2, 'Delhi North',    'Delhi',     'North'),
     (3, 'Bengaluru Tech', 'Bengaluru', 'South'),
     (4, 'Chennai Port',   'Chennai',   'South'),
-    (5, 'Kochi Coastal',  'Kochi',     'South');   -- No outbound shipments
+    (5, 'Kochi Coastal',  'Kochi',     'South'); -- no outbound shipments
 
 INSERT INTO dbo.Carriers (carrier_id, carrier_name, service_tier) VALUES
     (1, 'FastFreight',  'Express'),
     (2, 'SwiftHaul',    'Standard'),
     (3, 'MetroExpress', 'Express'),
     (4, 'CoastalLine',  'Economy'),
-    (5, 'ReserveAir',   'Express');                -- Unused carrier (FULL JOIN demo)
+    (5, 'ReserveAir',   'Express'); -- unused carrier
 
 INSERT INTO dbo.Customers (customer_id, customer_name, tier, city) VALUES
-    (1, 'Apex Retail',   'Enterprise', 'Mumbai'),  -- Ships to ALL 5 destination hubs
+    (1, 'Apex Retail',   'Enterprise', 'Mumbai'), -- shipped to all 5 hubs
     (2, 'Nova Pharma',   'Enterprise', 'Delhi'),
     (3, 'GreenMart',     'SMB',        'Bengaluru'),
     (4, 'Zenith Auto',   'Enterprise', 'Chennai'),
-    (5, 'Quiet Traders', 'SMB',        'Pune');    -- Zero shipments (LEFT JOIN demo)
+    (5, 'Quiet Traders', 'SMB',        'Pune');   -- no shipments
 
 INSERT INTO dbo.Employees (emp_id, emp_name, role, hub_id, manager_id) VALUES
     (1, 'Arjun Mehta',   'VP Operations', 1, NULL),
@@ -123,7 +114,7 @@ VALUES
     (110, 4, 2,    4, 1, 3, 6, 3600.00, '2026-10-08', 'Delivered',  4),
     (111, 4, 4,    4, 3, 3, 6, 2100.00, '2026-10-09', 'Delivered',  7),
     (112, 4, 3,    4, 2, 2, 2, 4400.00, '2026-10-10', 'In Transit', 2),
-    (113, 2, NULL, 1, 5, 3, 3, 3100.00, '2026-10-11', 'Pending',    5), -- Unassigned carrier
+    (113, 2, NULL, 1, 5, 3, 3, 3100.00, '2026-10-11', 'Pending',    5), -- unassigned carrier
     (114, 3, 1,    2, 4, 2, 5, 4600.00, '2026-10-12', 'Delayed',    6);
 
 INSERT INTO dbo.DeliveryEvents
@@ -139,11 +130,9 @@ VALUES
     (8, 114, '2026-10-14T11:00:00', 'Delayed',    'Hyderabad',      'Vehicle breakdown');
 GO
 
-/* ============================================================================
-   TASK 1: 10 BUSINESS QUESTIONS (INNER, LEFT, FULL, SELF JOINS)
-   ============================================================================ */
+-- Task 1: 10 join queries
 
--- Q1 [INNER JOIN]: Shipments delayed by more than 2 days with carrier & customer names
+-- Q1: delayed shipments > 2 days
 SELECT s.shipment_id,
        c.carrier_name,
        cu.customer_name,
@@ -155,7 +144,7 @@ INNER JOIN dbo.Customers AS cu ON s.customer_id = cu.customer_id
 WHERE (s.actual_days - s.expected_days) > 2
 ORDER BY delay_days DESC, s.shipment_id;
 
--- Q2 [LEFT JOIN - Anti-join]: Hubs with no outbound shipments
+-- Q2: hubs with no outbound shipments
 SELECT h.hub_id,
        h.hub_name,
        h.city
@@ -163,7 +152,7 @@ FROM dbo.Hubs AS h
 LEFT JOIN dbo.Shipments AS s ON h.hub_id = s.origin_hub_id
 WHERE s.shipment_id IS NULL;
 
--- Q3 [FULL OUTER JOIN]: Reconcile all carriers against all shipments (shows ReserveAir & shipment 113)
+-- Q3: all carriers vs all shipments (shows ReserveAir and shipment 113)
 SELECT c.carrier_id,
        c.carrier_name,
        s.shipment_id,
@@ -172,7 +161,7 @@ FROM dbo.Carriers AS c
 FULL OUTER JOIN dbo.Shipments AS s ON c.carrier_id = s.carrier_id
 ORDER BY c.carrier_id, s.shipment_id;
 
--- Q4 [SELF LEFT JOIN]: Employees with their supervisors (preserves top-level VP)
+-- Q4: employees with supervisors (LEFT keeps VP)
 SELECT e.emp_id,
        e.emp_name,
        e.role,
@@ -181,7 +170,7 @@ FROM dbo.Employees AS e
 LEFT JOIN dbo.Employees AS m ON e.manager_id = m.emp_id
 ORDER BY e.emp_id;
 
--- Q5 [LEFT JOIN + GROUP BY]: Customers and total shipping spend including customers with 0 shipments
+-- Q5: customer total spend (includes 0 shipments)
 SELECT cu.customer_id,
        cu.customer_name,
        COUNT(s.shipment_id)                  AS shipment_count,
@@ -191,7 +180,7 @@ LEFT JOIN dbo.Shipments AS s ON cu.customer_id = s.customer_id
 GROUP BY cu.customer_id, cu.customer_name
 ORDER BY total_spend DESC;
 
--- Q6 [INNER JOIN]: Delivery event timeline for In Transit or Delayed shipments
+-- Q6: delivery events for In Transit or Delayed shipments
 SELECT s.shipment_id,
        c.carrier_name,
        de.event_time,
@@ -203,7 +192,7 @@ INNER JOIN dbo.Carriers       AS c  ON s.carrier_id  = c.carrier_id
 WHERE s.status IN ('In Transit', 'Delayed')
 ORDER BY s.shipment_id, de.event_time;
 
--- Q7 [SELF INNER JOIN]: Unique pairs of shipments sharing the same origin hub and carrier
+-- Q7: unique shipment pairs with same origin hub and carrier
 SELECT s1.shipment_id AS ship_1,
        s2.shipment_id AS ship_2,
        s1.origin_hub_id,
@@ -215,7 +204,7 @@ INNER JOIN dbo.Shipments AS s2
    AND s1.shipment_id   < s2.shipment_id
 ORDER BY s1.shipment_id, s2.shipment_id;
 
--- Q8 [INNER JOIN x2 on Hubs]: Route summary with origin city, destination city, and avg delay
+-- Q8: route summary (cast to avoid integer division)
 SELECT oh.city AS origin_city,
        dh.city AS dest_city,
        COUNT(*) AS shipment_count,
@@ -226,7 +215,7 @@ INNER JOIN dbo.Hubs AS dh ON s.dest_hub_id   = dh.hub_id
 GROUP BY oh.city, dh.city
 ORDER BY origin_city, dest_city;
 
--- Q9 [INNER JOIN + SELF JOIN]: Shipments handled by employees whose supervisor is at a different hub
+-- Q9: shipments handled by employees whose manager is at a different hub
 SELECT s.shipment_id,
        e.emp_name AS handler,
        e.hub_id   AS handler_hub,
@@ -238,7 +227,7 @@ INNER JOIN dbo.Employees AS m ON e.manager_id = m.emp_id
 WHERE e.hub_id <> m.hub_id
 ORDER BY s.shipment_id;
 
--- Q10 [FULL OUTER JOIN + GROUP BY]: Full reconciliation of hubs vs outbound shipment counts
+-- Q10: hubs vs outbound shipment counts
 SELECT h.hub_id,
        h.hub_name,
        COUNT(s.shipment_id) AS outbound_shipments
@@ -248,11 +237,9 @@ GROUP BY h.hub_id, h.hub_name
 ORDER BY h.hub_id;
 GO
 
-/* ============================================================================
-   TASK 2: SUBQUERIES (IN, EXISTS, ANY, ALL + RELATIONAL DIVISION)
-   ============================================================================ */
+-- Task 2: subqueries
 
--- 2A [IN]: Shipments destined for hubs in the South region
+-- 2A: IN - shipments going to South region hubs
 SELECT s.shipment_id,
        s.dest_hub_id,
        s.shipping_cost
@@ -264,7 +251,7 @@ WHERE s.dest_hub_id IN (
 )
 ORDER BY s.shipment_id;
 
--- 2B [EXISTS]: Customers who have at least one shipment delayed > 2 days
+-- 2B: EXISTS - customers with at least one shipment delayed > 2 days
 SELECT cu.customer_id,
        cu.customer_name
 FROM dbo.Customers AS cu
@@ -276,7 +263,7 @@ WHERE EXISTS (
 )
 ORDER BY cu.customer_id;
 
--- 2C [RELATIONAL DIVISION via double NOT EXISTS]: Customers who shipped to EVERY hub
+-- 2C: relational division (double NOT EXISTS) - customers who shipped to every hub
 SELECT cu.customer_id,
        cu.customer_name
 FROM dbo.Customers AS cu
@@ -290,9 +277,9 @@ WHERE NOT EXISTS (
           AND s.dest_hub_id = h.hub_id
     )
 );
--- Expected: (1, 'Apex Retail')
+-- Expected: Apex Retail
 
--- 2D [SCALAR SUBQUERY in HAVING]: Carriers whose average delay is above the overall average (1.92)
+-- 2D: carriers with avg delay above overall avg (1.92)
 SELECT c.carrier_id,
        c.carrier_name,
        CAST(AVG(CAST(s.actual_days - s.expected_days AS DECIMAL(10,2))) AS DECIMAL(10,2)) AS avg_delay
@@ -307,7 +294,7 @@ HAVING AVG(CAST(s.actual_days - s.expected_days AS DECIMAL(10,2))) > (
 ORDER BY avg_delay DESC;
 -- Expected: CoastalLine (3.67), FastFreight (2.25)
 
--- 2E [ANY]: Shipments costing more than AT LEAST ONE Economy-tier carrier shipment (> 2100.00)
+-- 2E: > ANY Economy shipment (> 2100.00)
 SELECT s.shipment_id,
        s.shipping_cost
 FROM dbo.Shipments AS s
@@ -318,9 +305,8 @@ WHERE s.shipping_cost > ANY (
     WHERE c2.service_tier = 'Economy'
 )
 ORDER BY s.shipping_cost;
--- Expected: 13 rows (all shipments except #111 at 2100.00)
 
--- 2F [ALL]: Shipments costing more than EVERY Economy-tier carrier shipment (> 2900.00)
+-- 2F: > ALL Economy shipments (> 2900.00)
 SELECT s.shipment_id,
        s.shipping_cost
 FROM dbo.Shipments AS s
@@ -331,14 +317,11 @@ WHERE s.shipping_cost > ALL (
     WHERE c2.service_tier = 'Economy'
 )
 ORDER BY s.shipping_cost;
--- Expected: 11 rows (3100.00 through 5100.00)
 GO
 
-/* ============================================================================
-   TASK 3: TWO SUBQUERIES REWRITTEN AS JOINS
-   ============================================================================ */
+-- Task 3: subquery rewrites as joins
 
--- Rewrite A: Query 2A (IN -> INNER JOIN)
+-- Rewrite A: 2A using INNER JOIN
 SELECT s.shipment_id,
        s.dest_hub_id,
        s.shipping_cost
@@ -347,7 +330,7 @@ INNER JOIN dbo.Hubs AS h ON s.dest_hub_id = h.hub_id
 WHERE h.region = 'South'
 ORDER BY s.shipment_id;
 
--- Rewrite B: Query 2B (EXISTS -> INNER JOIN + DISTINCT)
+-- Rewrite B: 2B using INNER JOIN + DISTINCT
 SELECT DISTINCT
        cu.customer_id,
        cu.customer_name
@@ -357,9 +340,7 @@ WHERE (s.actual_days - s.expected_days) > 2
 ORDER BY cu.customer_id;
 GO
 
-/* ============================================================================
-   TASK 4: NESTED SUBQUERY - 2ND-HIGHEST SHIPPING COST PER ORIGIN HUB
-   ============================================================================ */
+-- Task 4: nested subquery - 2nd-highest shipping cost per origin hub
 SELECT h.hub_id,
        h.hub_name,
        s.shipment_id,
@@ -377,9 +358,5 @@ WHERE s.shipping_cost = (
       )
 )
 ORDER BY h.hub_id;
--- Expected:
---   Hub 1 (Mumbai Central): shipment 103, 4200.00 (max is 4500.00)
---   Hub 2 (Delhi North):    shipment 114, 4600.00 (max is 5100.00)
---   Hub 3 (Bengaluru Tech): shipment 109, 3900.00 (max is 4900.00)
---   Hub 4 (Chennai Port):   shipment 110, 3600.00 (max is 4400.00)
+-- Expected: Hub 1 -> 103 (4200), Hub 2 -> 114 (4600), Hub 3 -> 109 (3900), Hub 4 -> 110 (3600)
 GO

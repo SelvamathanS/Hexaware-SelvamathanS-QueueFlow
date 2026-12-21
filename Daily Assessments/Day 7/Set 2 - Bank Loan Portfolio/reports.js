@@ -1,8 +1,4 @@
-/* ============================================================================
-   Day 7 - Set 2: Bank Loan Portfolio (MongoDB 8.0 / mongosh)
-   File: reports.js
-   Run with: mongosh --file reports.js
-   ============================================================================ */
+// Day 7 - Set 2: Bank Loan $lookup pipelines
 
 const bdb = db.getSiblingDB("bank_loan_db");
 
@@ -10,7 +6,6 @@ bdb.customers.drop();
 bdb.loans.drop();
 bdb.repayments.drop();
 
-/* ----------------------------- Sample Inserts ----------------------------- */
 bdb.customers.insertMany([
   { _id: 1, full_name: "Aarav Sharma",   city: "Bengaluru", credit_score: 760 },
   { _id: 2, full_name: "Diya Krishnan",  city: "Chennai",   credit_score: 710 },
@@ -45,7 +40,7 @@ bdb.repayments.insertMany([
   { _id: 9, loan_id: 1009, payment_date: ISODate("2026-09-12"), amount_paid: 62000, payment_mode: "RTGS" }
 ]);
 
-/* -------------------- Pipeline 1: Loans with Customer Details ------------- */
+// Pipeline 1: loans with customer info
 print("=== Pipeline 1: Loans with Customer Details ===");
 const p1 = bdb.loans.aggregate([
   {
@@ -72,7 +67,7 @@ const p1 = bdb.loans.aggregate([
 ]).toArray();
 printjson(p1);
 
-/* -------------------- Pipeline 2: Loans with Full Repayment History ------- */
+// Pipeline 2: loans with full repayment history
 print("=== Pipeline 2: Loans with Customer & Repayment History ===");
 const p2 = bdb.loans.aggregate([
   {
@@ -106,7 +101,7 @@ const p2 = bdb.loans.aggregate([
 ]).toArray();
 printjson(p2);
 
-/* -------------------- Pipeline 3: Loans with Last Repayment Only ---------- */
+// Pipeline 3: loans with most recent repayment only (preserveNullAndEmptyArrays keeps loan 1007)
 print("=== Pipeline 3: Loans with Last (Most Recent) Repayment ===");
 const p3 = bdb.loans.aggregate([
   {

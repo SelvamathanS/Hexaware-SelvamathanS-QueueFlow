@@ -1,18 +1,18 @@
-# Day 2 – Set 1: E-Commerce Catalogue and Traffic Analysis (Decision Table)
+# Day 2 - Set 1: E-Commerce Catalogue and Traffic Analysis Notes
 
-**Source:** [set1_ecommerce.py](set1_ecommerce.py) | **Output:** [output.txt](output.txt)
+Script: [set1_ecommerce.py](set1_ecommerce.py) | Output: [output.txt](output.txt)
 
 ## Decision Table
 
-| Problem | Data Structure / Pattern | Reason | Time & Space Complexity | Observed Result |
+| Problem | DS / Pattern | Why | Time & Space | Result |
 | --- | --- | --- | --- | --- |
-| **1. Product category browsing (15 categories)** | Binary Search Tree (`CategoryBST`) | Maintains categories ordered hierarchically: `inorder` returns alphabetically sorted catalogue automatically, `preorder` aids serialization/cloning, and `postorder` supports bottom-up subtree deletion. | Insert/Search: `O(h)` (`O(log n)` avg, `O(n)` worst skewed); Traversal: `O(n)` time, `O(h)` stack | 15 categories sorted in `inorder`; `Kitchen`/`Watches` found, `Drones` not found. |
-| **2. Instant SKU lookup (100,000 SKUs)** | Separate-Chaining Hash Table → Built-in `dict` | Key-to-bucket hashing gives average `O(1)` lookup independent of catalogue size. Small table (`cap=5`) explicitly demonstrates collision resolution via chaining (`SKU-101` & `SKU-106` both hash to `bucket[4]`). Built-in `dict` uses C-level open addressing with perturbation probing, eliminating Python loop/list-node overhead. | Insert/Lookup: `O(1)` avg, `O(n)` worst; Space: `O(n)` | `ChainingHashTable (cap=131,071)`: build `426.68 ms`, lookup `48.16 ms` (`22,656` collisions). Built-in `dict`: build `97.47 ms`, lookup `24.54 ms` (**2.0x faster**). |
-| **3. Microservice deployment order & cycle check** | Directed Graph + Kahn's BFS Topological Sort + 3-Color DFS | Edge direction `dependency -> dependent` captures deployment precedence directly. Kahn's BFS iteratively emits zero-indegree services (and flags cycles if `len(order) < |V|`). 3-color DFS (unvisited/visiting/done) both emits a valid reverse-postorder deployment sequence and extracts the exact cycle path when circular dependencies exist. | `O(V + E)` time, `O(V + E)` space | Valid BFS & DFS orders produced; adding `inventory` depends on `cart` triggers cycle detection: `cart -> inventory -> pricing -> cart`. |
-| **4. Busiest continuous 3-hour traffic window** | Fixed-Size Sliding Window (`k = 180`) | Recomputing each 180-minute sum from scratch wastes work overlapping `179` minutes. Sliding adds the incoming minute and subtracts the outgoing minute in `O(1)` per step. | `O(n)` time, `O(1)` auxiliary space | Peak window: **`18:00 to 21:00`**, total `118,706` requests, avg `659.48` RPM (verified against brute force). |
-| **5. Order pairs summing to gift-card value** | Converging Two Pointers (on sorted list) | Because values are sorted, if `sum < target` only advancing `left` can increase it; if `sum > target` only retreating `right` can decrease it. Skipping duplicate values yields unique pairs cleanly. | `O(n)` time, `O(1)` auxiliary space | Target `1000` → unique pairs `[(200, 800), (300, 700), (400, 600)]` (verified against brute force). |
+| 1. Category browsing (15 items) | Binary Search Tree (`CategoryBST`) | `inorder` gives alphabetical order directly; `preorder`/`postorder` are useful for copying or deleting subtrees. | Insert/Search `O(h)` (`O(log n)` avg, `O(n)` worst); Traversal `O(n)` time, `O(h)` stack | 15 categories sorted in `inorder`; `Kitchen`/`Watches` found, `Drones` missing. |
+| 2. SKU lookup (100k SKUs) | Chaining Hash Table vs `dict` | Hashing gives `O(1)` avg lookup. Small table (`cap=5`) shows chaining collision (`SKU-101` & `SKU-106` -> `bucket[4]`). Built-in `dict` runs in C so it's faster. | `O(1)` avg, `O(n)` worst; `O(n)` space | Custom: build `426.68 ms`, lookup `48.16 ms` (`22,656` collisions). `dict`: build `97.47 ms`, lookup `24.54 ms` (**2.0x faster**). |
+| 3. Deploy order & cycle check | Directed graph + Kahn's BFS + 3-color DFS | Edge `depends_on -> service` models deploy order. Kahn's BFS catches cycles if `len(order) < |V|`; 3-color DFS returns the exact cycle path. | `O(V + E)` time, `O(V + E)` space | Valid BFS & DFS orders; adding `inventory` depends on `cart` catches `cart -> inventory -> pricing -> cart`. |
+| 4. Busiest 3-hour window | Fixed sliding window (`k = 180`) | Updates sum in `O(1)` per step (add right, drop left) instead of re-summing 180 items. | `O(n)` time, `O(1)` space | Peak: **`18:00 to 21:00`**, total `118,706`, avg `659.48` RPM. |
+| 5. Gift-card pair sum | Two pointers (sorted list) | Move `left` right if sum is too small, move `right` left if too big. Skip dup values for unique pairs. | `O(n)` time, `O(1)` space | Target `1000` -> `[(200, 800), (300, 700), (400, 600)]`. |
 
-## Notes on Collision & Production Trade-offs
+## Collision & Practical Notes
 
-- **Chaining demo (`capacity=5`):** Polynomial rolling hash `h = (h * 31 + ord(ch)) % 5` maps both `'SKU-101'` and `'SKU-106'` to `bucket[4]`. Chaining stores both `(key, value)` pairs in that bucket list, and `get('SKU-106')` scans only `bucket[4]` to return `799.0`.
-- **Production recommendation:** Always prefer Python's `dict` over custom Python hash tables (faster, memory-efficient, automatic resizing at ~2/3 load factor, SipHash-protected against hash-flooding DoS). For Task 1 category trees at scale, prefer a self-balancing tree (AVL / Red-Black / B-Tree) so sorted insertions cannot degrade lookup to `O(n)`.
+- **Chaining demo (`cap=5`):** Rolling hash `h = (h * 31 + ord(ch)) % 5` maps both `SKU-101` and `SKU-106` to `bucket[4]`. `get('SKU-106')` just checks that bucket list and returns `799.0`.
+- **In real code:** Always use Python's `dict` instead of a custom hash table (faster, less memory, auto-resizes). For a large category BST, use a balanced tree (AVL / Red-Black) so sorted inserts don't slow lookups down to `O(n)`.

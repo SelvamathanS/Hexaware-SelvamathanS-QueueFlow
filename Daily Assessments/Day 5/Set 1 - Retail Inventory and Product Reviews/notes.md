@@ -1,27 +1,22 @@
-# Day 5 – Set 1: Retail Inventory and Product Reviews (`notes.md`)
+# Day 5 – Set 1: Retail Inventory and Product Reviews
 
-## 1. Anomalies Found in the Original Flat Spreadsheet
+## 1. Anomalies in the Flat Spreadsheet
 
 Original columns: `(SKU, product_name, category, supplier_name, supplier_phone, warehouse, quantity, reorder_level)`
 
-| Anomaly Type | Concrete Example in the Spreadsheet |
+| Anomaly | Example |
 | --- | --- |
-| **Insert Anomaly** | A new supplier or a newly leased warehouse cannot be recorded until at least one product SKU is stocked there. |
-| **Update Anomaly** | Changing `supplier_phone` for `VoltEdge Distributors` requires editing every single row that carries a product from that supplier; missing one row creates conflicting phone numbers. |
-| **Delete Anomaly** | Deleting the last discontinued SKU stocked in `WH-CBE-01` accidentally erases the warehouse record and the supplier's contact details. |
+| **Insert** | Cannot add a new supplier or warehouse until a product SKU is stocked there. |
+| **Update** | Changing `VoltEdge Distributors`'s phone number means editing every row for their products; missing one leaves mismatched data. |
+| **Delete** | Deleting the last SKU in `WH-CBE-01` also loses the warehouse and supplier details. |
 
 ## 2. Normalisation to 3NF
 
-1. **1NF (Atomic values & primary key):** Every cell contains a single atomic value (one warehouse per row, one phone number per cell). Composite key candidate for the flat sheet is `(sku, warehouse)`.
-2. **2NF (Remove partial dependencies):**
-   - `product_name`, `category`, `supplier_name`, and `supplier_phone` depend only on `sku`, not on `(sku, warehouse)`.
-   - Split into `Products(sku, ...)` and `Inventory(warehouse_id, sku, quantity, reorder_level)`.
-3. **3NF (Remove transitive dependencies):**
-   - `sku -> supplier_id -> (supplier_name, supplier_phone, contact_email, city)` is transitive, so extract `Suppliers`.
-   - `sku -> category_id -> (category_name, description)` is transitive, so extract `Categories`.
-   - `warehouse_id -> (warehouse_code, warehouse_name, city, capacity_units)` is extracted into `Warehouses` so stock rows only store foreign keys and metrics.
+1. **1NF:** Atomic values in every cell. Composite key for the flat sheet is `(sku, warehouse)`.
+2. **2NF:** `product_name`, `category`, `supplier_name`, and `supplier_phone` depend only on `sku`, not `(sku, warehouse)`. Split into `Products` and `Inventory(warehouse_id, sku, quantity, reorder_level)`.
+3. **3NF:** Remove transitive dependencies by pulling out `Suppliers` (`sku -> supplier_id -> supplier info`), `Categories` (`sku -> category_id -> category info`), and `Warehouses` (`warehouse_id -> warehouse info`).
 
-Final tables in [schema.sql](file:///C:/Users/ssmat/.gemini/antigravity/scratch/Hexaware-SelvamathanS-QueueFlow/Daily%20Assessments/Day%205/Set%201%20-%20Retail%20Inventory%20and%20Product%20Reviews/schema.sql): `Categories`, `Suppliers`, `Warehouses`, `Products`, `Inventory`.
+Tables in [schema.sql](file:///C:/Users/ssmat/.gemini/antigravity/scratch/Hexaware-SelvamathanS-QueueFlow/Daily%20Assessments/Day%205/Set%201%20-%20Retail%20Inventory%20and%20Product%20Reviews/schema.sql): `Categories`, `Suppliers`, `Warehouses`, `Products`, `Inventory`.
 
 ## 3. ER Diagram
 
@@ -71,20 +66,20 @@ erDiagram
     }
 ```
 
-## 4. SQL Server vs MongoDB Placement Justification
+## 4. SQL Server vs MongoDB Placement
 
-- **`reviews` (MongoDB):** Free-text customer reviews vary in optional metadata (title, tags, media, helpfulness votes) and are read per SKU without needing multi-table relational joins.
-- **`search_activity` (MongoDB):** High-volume, write-heavy clickstream searches carry nested filter objects and variable clicked-SKU arrays that fit self-contained JSON documents better than rigid normalised tables.
-- **`Categories`, `Suppliers`, `Warehouses`, `Products`, `Inventory` (SQL Server):** Core inventory requires strict ACID transactions, foreign-key integrity, and `CHECK (quantity >= 0)` guarantees to prevent overselling.
+- **`reviews` (MongoDB):** Free-text reviews have optional fields (title, tags, votes) and are usually fetched by SKU without joins.
+- **`search_activity` (MongoDB):** Write-heavy search logs with nested `filters` and `clicked_skus` arrays fit JSON docs better than extra tables.
+- **Core inventory tables (SQL Server):** Need ACID transactions, foreign keys, and `CHECK (quantity >= 0)` so stock can't go negative.
 
-## 5. Comparison of SQL Server and MongoDB Operations Used
+## 5. SQL Server vs MongoDB Operations
 
 | Operation | SQL Server 2025 (T-SQL) | MongoDB 8.0 (`mongosh`) |
 | --- | --- | --- |
 | Create container | `CREATE TABLE dbo.Products (...)` | `dbRef.createCollection("reviews", { validator: { $jsonSchema: ... } })` |
-| Schema enforcement | Column types, `NOT NULL`, `CHECK`, `UNIQUE`, `FOREIGN KEY` | `$jsonSchema` validator (`validationLevel: "strict"`) |
-| Insert multiple rows/docs | `INSERT INTO dbo.Products (...) VALUES (...), (...);` | `dbRef.reviews.insertMany([ ... ])` |
-| Retrieve with filter & sort | `SELECT ... FROM ... WHERE ... ORDER BY ...` | `dbRef.reviews.find({ ... }, { ... }).sort({ ... })` |
-| Update single record | `UPDATE dbo.Suppliers SET ... WHERE ...;` | `dbRef.reviews.updateOne({ ... }, { $inc: ..., $addToSet: ... })` |
-| Delete record(s) | `DELETE FROM dbo.Products WHERE is_discontinued = 1;` | `dbRef.reviews.deleteOne({ sku: "SKU-EL-199", ... })` |
-| Error / integrity handling | `TRY...CATCH` catches PK, FK, `CHECK`, and `NOT NULL` errors | Validator rejects non-matching documents with write error |
+| Schema rules | Column types, `NOT NULL`, `CHECK`, `UNIQUE`, `FOREIGN KEY` | `$jsonSchema` validator (`validationLevel: "strict"`) |
+| Insert many | `INSERT INTO dbo.Products (...) VALUES (...), (...);` | `dbRef.reviews.insertMany([ ... ])` |
+| Read with filter/sort | `SELECT ... FROM ... WHERE ... ORDER BY ...` | `dbRef.reviews.find({ ... }, { ... }).sort({ ... })` |
+| Update one | `UPDATE dbo.Suppliers SET ... WHERE ...;` | `dbRef.reviews.updateOne({ ... }, { $inc: ..., $addToSet: ... })` |
+| Delete | `DELETE FROM dbo.Products WHERE is_discontinued = 1;` | `dbRef.reviews.deleteOne({ sku: "SKU-EL-199", ... })` |
+| Error handling | `TRY...CATCH` catches PK, FK, `CHECK`, `NOT NULL` errors | Validator rejects invalid docs with a write error |

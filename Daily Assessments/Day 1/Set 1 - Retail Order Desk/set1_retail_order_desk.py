@@ -1,21 +1,4 @@
-"""
-Day 1 - Set 1: Retail Order Desk
-Mavericks Segue 2026 | Python Track (Standard Library Only)
-
-Tasks:
-1. Load orders.csv (50,000 rows; auto-generated deterministically in a temp file
-   if orders.csv is not present in this directory). Implement linear search and
-   binary search by orderId, benchmark both on all 50,000 records.
-2. Implement one O(n^2) sort (Insertion Sort) and one O(n log n) sort (Merge Sort)
-   to rank orders by amount (descending). Print first 3 passes on a small sample
-   and benchmark both against Python's built-in sorted() on 10,000 records.
-3. Detect duplicate orders (same customerId and amount within the same minute)
-   using a hash-based structure.
-4. Build custom Stack (undo last order edit) and custom Queue (dispatch line)
-   from scratch, then compare against Python built-in list and collections.deque.
-5. Compute minimum notes/coins for a refund using Greedy; show a denomination set
-   where Greedy fails and solve it with Dynamic Programming.
-"""
+# Day 1 - Set 1: Retail Order Desk
 
 from __future__ import annotations
 
@@ -44,14 +27,10 @@ class Order:
     order_id: str
     customer_id: str
     amount: float
-    created_at: str  # ISO-like format: YYYY-MM-DD HH:MM:SS
+    created_at: str
 
 
-# ---------------------------------------------------------------------------
-# Dataset generation and loading (Task 1 prerequisite)
-# ---------------------------------------------------------------------------
 def generate_orders_csv(path: Path, count: int = TOTAL_ORDERS, seed: int = SEED) -> None:
-    """Write a deterministic orders.csv with realistic customer/amount duplicates."""
     rng = random.Random(seed)
     base_time = datetime(2026, 10, 14, 8, 0, 0)
     rows: List[Tuple[str, str, str, str]] = []
@@ -63,7 +42,7 @@ def generate_orders_csv(path: Path, count: int = TOTAL_ORDERS, seed: int = SEED)
         ts = base_time + timedelta(seconds=rng.randint(0, 86_399))
         rows.append((order_id, customer_id, amount, ts.strftime("%Y-%m-%d %H:%M:%S")))
 
-    # Inject 5 deliberate same-customer, same-amount, same-minute duplicate submissions
+    # inject 5 duplicate pairs (same customer, amount, minute)
     injected_cases = [
         (49_991, "CUST-00101", "1499.00", "2026-10-14 09:15:12"),
         (49_992, "CUST-00101", "1499.00", "2026-10-14 09:15:48"),
@@ -102,9 +81,6 @@ def load_orders_csv(path: Path) -> List[Order]:
     return orders
 
 
-# ---------------------------------------------------------------------------
-# Task 1: Linear Search vs Binary Search
-# ---------------------------------------------------------------------------
 def linear_search_order(orders: List[Order], target_id: str) -> Tuple[Optional[Order], int]:
     comparisons = 0
     for order in orders:
@@ -136,7 +112,7 @@ def run_task_1(orders: List[Order]) -> None:
     print("=" * 72)
     print(f"Loaded {len(orders):,} orders (sample first: {orders[0].order_id}, last: {orders[-1].order_id})")
 
-    # Orders are already sorted by orderId (ORD-000001 .. ORD-050000)
+    # already sorted by orderId
     targets = {
         "Best-case (index 0 for linear / mid for binary)": ("ORD-000001", "ORD-025000"),
         "Typical hit (ORD-037421)": ("ORD-037421", "ORD-037421"),
@@ -155,7 +131,6 @@ def run_task_1(orders: List[Order]) -> None:
         print(f"  Linear ({lin_t}): found={lin_res is not None}, comparisons={lin_cmp:,}, time={lin_us:,.2f} us")
         print(f"  Binary ({bin_t}): found={bin_res is not None}, comparisons={bin_cmp:,}, time={bin_us:,.2f} us")
 
-    # Repeated random lookup benchmark (500 lookups)
     rng = random.Random(SEED)
     query_ids = [f"ORD-{rng.randint(1, len(orders)):06d}" for _ in range(500)]
 
@@ -174,9 +149,6 @@ def run_task_1(orders: List[Order]) -> None:
     print(f"  Speedup       : Binary Search is {speedup:,.1f}x faster")
 
 
-# ---------------------------------------------------------------------------
-# Task 2: O(n^2) Insertion Sort vs O(n log n) Merge Sort vs Built-in sorted()
-# ---------------------------------------------------------------------------
 def insertion_sort_desc(orders: List[Order], trace_passes: int = 0) -> List[Order]:
     arr = list(orders)
     n = len(arr)
@@ -203,7 +175,7 @@ def merge_sort_desc(orders: List[Order], trace_events: Optional[List[str]] = Non
     merged: List[Order] = []
     i = j = 0
     while i < len(left) and j < len(right):
-        if left[i].amount >= right[j].amount:  # >= preserves stability
+        if left[i].amount >= right[j].amount:  # keep original order on ties
             merged.append(left[i])
             i += 1
         else:
@@ -225,7 +197,6 @@ def run_task_2(orders: List[Order]) -> None:
     print("TASK 2: Insertion Sort O(n^2) vs Merge Sort O(n log n) vs Built-in Sort")
     print("=" * 72)
 
-    # First 3 passes trace on an 8-order sample
     sample = [
         Order("O1", "C1", 450.0, "2026-10-14 09:00:00"),
         Order("O2", "C2", 1200.0, "2026-10-14 09:01:00"),
@@ -248,7 +219,6 @@ def run_task_2(orders: List[Order]) -> None:
         print(f"  Merge Step {idx}: {ev}")
     print("  Final sorted :", [f"{o.order_id}:{o.amount:.0f}" for o in mrg_sample])
 
-    # Benchmark on 10,000 orders
     subset = orders[:BENCH_SORT_SIZE]
 
     t0 = time.perf_counter()
@@ -274,9 +244,6 @@ def run_task_2(orders: List[Order]) -> None:
     print(f"  Top 3 highest orders        : {[(o.order_id, o.amount) for o in res_tim[:3]]}")
 
 
-# ---------------------------------------------------------------------------
-# Task 3: Duplicate Order Detection (same customerId, amount, same minute)
-# ---------------------------------------------------------------------------
 def detect_duplicate_orders(orders: List[Order]) -> List[Tuple[Order, Order]]:
     seen: Dict[Tuple[str, float, str], Order] = {}
     duplicates: List[Tuple[Order, Order]] = []
@@ -309,9 +276,6 @@ def run_task_3(orders: List[Order]) -> None:
         )
 
 
-# ---------------------------------------------------------------------------
-# Task 4: Custom Stack & Queue vs Built-in list & collections.deque
-# ---------------------------------------------------------------------------
 class _Node:
     __slots__ = ("value", "next")
 
@@ -321,8 +285,6 @@ class _Node:
 
 
 class CustomStack:
-    """Linked-list LIFO stack for 'undo last order edit'."""
-
     def __init__(self) -> None:
         self._top: Optional[_Node] = None
         self._size = 0
@@ -349,8 +311,6 @@ class CustomStack:
 
 
 class CustomQueue:
-    """Linked-list FIFO queue for order dispatch line."""
-
     def __init__(self) -> None:
         self._head: Optional[_Node] = None
         self._tail: Optional[_Node] = None
@@ -384,7 +344,6 @@ def run_task_4() -> None:
     print("TASK 4: Custom Stack & Queue vs Built-in list & collections.deque")
     print("=" * 72)
 
-    # Functional demo - Stack (Undo order edits)
     edit_stack = CustomStack()
     for action in [
         "Change address to Bengaluru",
@@ -398,7 +357,6 @@ def run_task_4() -> None:
     print(f"  Undo 2        : {edit_stack.pop()}")
     print(f"  Remaining     : {len(edit_stack)}")
 
-    # Functional demo - Queue (Dispatch line)
     dispatch_q = CustomQueue()
     for oid in ["ORD-000101", "ORD-000102", "ORD-000103"]:
         dispatch_q.enqueue(oid)
@@ -407,7 +365,6 @@ def run_task_4() -> None:
     print(f"  Dispatch 2    : {dispatch_q.dequeue()}")
     print(f"  Waiting       : {len(dispatch_q)}")
 
-    # Performance comparison (50,000 push/pop and enqueue/dequeue ops)
     ops = 50_000
 
     t0 = time.perf_counter()
@@ -449,9 +406,6 @@ def run_task_4() -> None:
     print(f"  Built-in collections.deque  : {bq_ms:7.2f} ms")
 
 
-# ---------------------------------------------------------------------------
-# Task 5: Minimum Coins/Notes for Refund (Greedy vs Dynamic Programming)
-# ---------------------------------------------------------------------------
 def coin_change_greedy(amount: int, denominations: List[int]) -> Tuple[int, List[int]]:
     remaining = amount
     chosen: List[int] = []
@@ -501,7 +455,7 @@ def run_task_5() -> None:
     print(f"  Greedy : {g_cnt} notes/coins -> {g_coins}")
     print(f"  DP     : {d_cnt} notes/coins -> {d_coins}")
 
-    # Non-canonical denomination set where Greedy FAILS
+    # coin sets where greedy doesn't give minimum coins
     bad_denoms = [1, 3, 4]
     amount = 6
     g_cnt, g_coins = coin_change_greedy(amount, bad_denoms)

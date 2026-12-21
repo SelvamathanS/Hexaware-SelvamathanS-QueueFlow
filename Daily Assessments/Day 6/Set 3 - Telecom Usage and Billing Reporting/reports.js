@@ -1,12 +1,4 @@
-/* ============================================================================
-   Day 6 - Set 3: Telecom Usage and Billing Reporting
-   Target Engine: MongoDB 8.0 (mongosh)
-   Script: reports.js
-   Purpose: Populates `usage_events` and runs three aggregation pipelines:
-              1) Hourly usage (total data MB & event count per UTC hour)
-              2) Average session length (seconds)
-              3) Busiest cell tower (by event count & data MB)
-   ============================================================================ */
+// Day 6 - Set 3: Telecom usage_events aggregation pipelines
 
 const dbRef = db.getSiblingDB("telecom_report_db");
 
@@ -27,7 +19,7 @@ dbRef.usage_events.insertMany([
   { msisdn: "9840100002", tower_id: "TWR-DEL-01", event_type: "DATA",  data_mb:  90, session_sec: 240, event_time: new Date("2026-10-14T10:55:00Z") }
 ]);
 
-/* Pipeline 1: Hourly usage (UTC hour) */
+// 1) Hourly usage (UTC)
 print("\n--- Pipeline 1: Hourly Usage ---");
 dbRef.usage_events.aggregate([
   {
@@ -41,7 +33,7 @@ dbRef.usage_events.aggregate([
   { $sort: { _id: 1 } }
 ]).forEach((doc) => printjson(doc));
 
-/* Pipeline 2: Average session length (overall and by event_type) */
+// 2) Average session length by event type
 print("\n--- Pipeline 2: Average Session Length (Seconds) ---");
 dbRef.usage_events.aggregate([
   {
@@ -62,7 +54,7 @@ dbRef.usage_events.aggregate([
   { $sort: { avg_session_sec: -1 } }
 ]).forEach((doc) => printjson(doc));
 
-/* Pipeline 3: Busiest cell tower */
+// 3) Busiest cell tower
 print("\n--- Pipeline 3: Busiest Cell Tower ---");
 dbRef.usage_events.aggregate([
   {

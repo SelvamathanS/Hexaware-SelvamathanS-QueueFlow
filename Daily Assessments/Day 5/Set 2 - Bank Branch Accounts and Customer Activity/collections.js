@@ -1,28 +1,18 @@
-/* ============================================================================
-   Day 5 - Set 2: Bank Branch Accounts and Customer Activity
-   Target Engine: MongoDB 8.0 (mongosh)
-   Script: collections.js
-   Purpose: Creates a capped collection `customer_activity_logs`, inserts 20
-            activity documents, and queries the last 5 login events for one
-            customer.
-   ============================================================================ */
+// Day 5 - Set 2: capped customer_activity_logs collection
 
 const dbRef = db.getSiblingDB("bank_branch_db");
 
-/* Reset capped collection for idempotent reruns */
 dbRef.customer_activity_logs.drop();
 
-/* 1. Create capped collection (1 MB max size, max 500 documents) */
+// Capped at 1 MB or 500 docs (oldest overwritten automatically)
 dbRef.createCollection("customer_activity_logs", {
   capped: true,
   size: 1048576,
   max: 500
 });
 
-/* Index to support fast per-customer, per-event-type reverse-chronological lookup */
 dbRef.customer_activity_logs.createIndex({ customer_code: 1, event_type: 1, event_time: -1 });
 
-/* 2. Insert 20 activity log documents across multiple customers & event types */
 dbRef.customer_activity_logs.insertMany([
   { customer_code: "C-5001", event_type: "LOGIN",    channel: "Mobile", ip: "103.21.45.10", status: "SUCCESS", event_time: new Date("2026-10-01T08:05:00Z") },
   { customer_code: "C-5001", event_type: "BALANCE",  channel: "Mobile", ip: "103.21.45.10", status: "SUCCESS", event_time: new Date("2026-10-01T08:06:15Z") },
@@ -48,7 +38,7 @@ dbRef.customer_activity_logs.insertMany([
 
 print("Total documents in capped collection:", dbRef.customer_activity_logs.countDocuments());
 
-/* 3. Query the last 5 login events for customer C-5001 */
+// Last 5 LOGIN events for C-5001
 print("\n--- Last 5 LOGIN events for C-5001 ---");
 dbRef.customer_activity_logs
   .find(

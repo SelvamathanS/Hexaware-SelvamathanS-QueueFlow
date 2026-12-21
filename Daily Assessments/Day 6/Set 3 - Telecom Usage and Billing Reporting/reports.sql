@@ -1,11 +1,4 @@
-/* ============================================================================
-   Day 6 - Set 3: Telecom Usage and Billing Reporting
-   Target Engine: Microsoft SQL Server 2025 (T-SQL)
-   Script: reports.sql
-   Purpose: Self-contained schema, seed data, 8 telecom queries, invoice string
-            and due-date status formatting, and NULL effect demo on SUM & AVG.
-   Reference Date: @AsOfDate = '2026-10-14'
-   ============================================================================ */
+-- Day 6 - Set 3: Telecom Usage and Billing Reporting (reference date: 2026-10-14)
 
 IF DB_ID(N'TelecomReportDB') IS NULL
 BEGIN
@@ -57,14 +50,13 @@ CREATE TABLE dbo.invoices (
 );
 GO
 
-/* Seed Plans (4 rows) */
 INSERT INTO dbo.plans (plan_id, plan_name, monthly_fee, data_limit_gb, voice_minutes_limit) VALUES
     (1, N'Basic 299',      299.00,  20.00,  300),
     (2, N'Value 499',      499.00,  50.00,  800),
     (3, N'Unlimited 799',  799.00, 100.00, 2000),
     (4, N'Enterprise 1299',1299.00,200.00, 5000);
 
-/* Seed Subscribers (12 rows across South, West, North; subscribers 11 & 12 have NO usage rows) */
+-- subscribers 11 and 12 have no usage rows
 INSERT INTO dbo.subscribers (subscriber_id, msisdn, full_name, circle, plan_id, activated_date) VALUES
     ( 1, '9840100001', N'Arun Prakash',     N'South', 1, '2026-01-15'),
     ( 2, '9840100002', N'Deepa Krishnan',   N'South', 2, '2026-02-10'),
@@ -76,50 +68,48 @@ INSERT INTO dbo.subscribers (subscriber_id, msisdn, full_name, circle, plan_id, 
     ( 8, '9820100008', N'Pooja Mehta',      N'West',  1, '2026-06-11'),
     ( 9, '9811100009', N'Amit Singh',       N'North', 3, '2026-02-22'),
     (10, '9811100010', N'Ritu Sharma',      N'North', 2, '2026-04-30'),
-    (11, '9811100011', N'Manish Kapoor',    N'North', 1, '2026-09-20'), /* No usage */
-    (12, '9840100012', N'Shruti Nair',      N'South', 1, '2026-09-25'); /* No usage */
+    (11, '9811100011', N'Manish Kapoor',    N'North', 1, '2026-09-20'),
+    (12, '9840100012', N'Shruti Nair',      N'South', 1, '2026-09-25');
 
-/* Seed Call/Usage Records (14 rows; subscribers 1, 2, 8 exceed data limits; 11 & 12 have NO rows) */
+-- subscribers 1, 2, and 8 exceed their plan data limits
 INSERT INTO dbo.call_records (record_id, subscriber_id, call_date, duration_minutes, data_used_gb) VALUES
     ( 1,  1, '2026-09-05', 140,  14.00),
-    ( 2,  1, '2026-09-18', 110,  11.00), /* total 25.00 GB > 20.00 limit */
+    ( 2,  1, '2026-09-18', 110,  11.00),
     ( 3,  2, '2026-09-08', 220,  32.00),
-    ( 4,  2, '2026-09-22', 190,  28.00), /* total 60.00 GB > 50.00 limit */
+    ( 4,  2, '2026-09-22', 190,  28.00),
     ( 5,  3, '2026-09-10', 480,  75.00),
     ( 6,  4, '2026-09-12', 160,  30.00),
     ( 7,  5, '2026-09-14', 210,  42.00),
     ( 8,  6, '2026-09-16', 390,  88.00),
     ( 9,  7, '2026-09-19', 620, 145.00),
     (10,  8, '2026-09-21',  95,  15.00),
-    (11,  8, '2026-09-27',  85,  12.00), /* total 27.00 GB > 20.00 limit */
+    (11,  8, '2026-09-27',  85,  12.00),
     (12,  9, '2026-09-25', 510,  92.00),
     (13, 10, '2026-09-28', 175,  38.00),
-    (14,  7, '2026-09-29', 180,  35.00); /* sub 7 total 180.00 GB <= 200.00 limit */
+    (14,  7, '2026-09-29', 180,  35.00);
 
-/* Seed Invoices (15 rows; 3 unpaid invoices overdue > 15 days as of 2026-10-14) */
+-- invoices 4, 6, 11 are overdue > 15 days; 14 is not due yet
 INSERT INTO dbo.invoices (invoice_id, subscriber_id, billing_month, due_date, amount, paid_date) VALUES
     ( 1,  1, '2026-08-01', '2026-08-20',  299.00, '2026-08-18'),
     ( 2,  2, '2026-08-01', '2026-08-20',  499.00, '2026-08-19'),
     ( 3,  3, '2026-08-01', '2026-08-20',  799.00, '2026-08-22'),
-    ( 4,  5, '2026-08-01', '2026-08-20',  499.00, NULL),         /* overdue 55 days */
+    ( 4,  5, '2026-08-01', '2026-08-20',  499.00, NULL),
     ( 5,  6, '2026-08-01', '2026-08-20',  799.00, '2026-08-17'),
-    ( 6,  1, '2026-09-01', '2026-09-20',  349.00, NULL),         /* overdue 24 days (overage) */
+    ( 6,  1, '2026-09-01', '2026-09-20',  349.00, NULL),
     ( 7,  2, '2026-09-01', '2026-09-20',  599.00, '2026-09-19'),
     ( 8,  3, '2026-09-01', '2026-09-20',  799.00, '2026-09-20'),
     ( 9,  4, '2026-09-01', '2026-09-20',  499.00, '2026-09-15'),
     (10,  7, '2026-09-01', '2026-09-20', 1299.00, '2026-09-18'),
-    (11,  8, '2026-09-01', '2026-09-20',  399.00, NULL),         /* overdue 24 days (overage) */
+    (11,  8, '2026-09-01', '2026-09-20',  399.00, NULL),
     (12,  9, '2026-09-01', '2026-09-20',  799.00, '2026-09-17'),
     (13, 10, '2026-09-01', '2026-09-20',  499.00, '2026-09-19'),
-    (14, 11, '2026-10-01', '2026-10-20',  299.00, NULL),         /* not yet due */
+    (14, 11, '2026-10-01', '2026-10-20',  299.00, NULL),
     (15, 12, '2026-10-01', '2026-10-20',  299.00, '2026-10-10');
 GO
 
 DECLARE @AsOfDate DATE = '2026-10-14';
 
-/* ============================================================================
-   1. Total call minutes per plan
-   ============================================================================ */
+-- Q1: total call minutes per plan
 SELECT
     pl.plan_name,
     COALESCE(SUM(cr.duration_minutes), 0) AS total_call_minutes
@@ -129,9 +119,7 @@ LEFT JOIN dbo.call_records AS cr ON cr.subscriber_id = s.subscriber_id
 GROUP BY pl.plan_id, pl.plan_name
 ORDER BY total_call_minutes DESC;
 
-/* ============================================================================
-   2. Subscribers exceeding their data limit
-   ============================================================================ */
+-- Q2: subscribers exceeding data limit
 SELECT
     s.subscriber_id,
     s.full_name,
@@ -146,9 +134,7 @@ GROUP BY s.subscriber_id, s.full_name, pl.plan_name, pl.data_limit_gb
 HAVING SUM(cr.data_used_gb) > pl.data_limit_gb
 ORDER BY overage_gb DESC;
 
-/* ============================================================================
-   3. Month-wise revenue (billed vs collected)
-   ============================================================================ */
+-- Q3: month-wise billed vs collected revenue
 SELECT
     FORMAT(billing_month, 'yyyy-MM') AS bill_month,
     SUM(amount) AS billed_revenue,
@@ -157,9 +143,7 @@ FROM dbo.invoices
 GROUP BY FORMAT(billing_month, 'yyyy-MM')
 ORDER BY bill_month ASC;
 
-/* ============================================================================
-   4. Invoices overdue by more than 15 days
-   ============================================================================ */
+-- Q4: invoices overdue > 15 days
 SELECT
     i.invoice_id,
     s.full_name AS subscriber_name,
@@ -172,9 +156,7 @@ WHERE i.paid_date IS NULL
   AND DATEDIFF(DAY, i.due_date, @AsOfDate) > 15
 ORDER BY days_overdue DESC, i.invoice_id ASC;
 
-/* ============================================================================
-   5. Subscribers with no usage records
-   ============================================================================ */
+-- Q5: subscribers with no usage
 SELECT
     s.subscriber_id,
     s.msisdn,
@@ -186,9 +168,7 @@ LEFT JOIN dbo.call_records AS cr ON cr.subscriber_id = s.subscriber_id
 WHERE cr.record_id IS NULL
 ORDER BY s.subscriber_id ASC;
 
-/* ============================================================================
-   6. Average revenue per user (ARPU) by circle (based on billed invoices)
-   ============================================================================ */
+-- Q6: ARPU by circle
 SELECT
     s.circle,
     COUNT(DISTINCT s.subscriber_id) AS subscriber_count,
@@ -202,9 +182,7 @@ LEFT JOIN dbo.invoices AS i ON i.subscriber_id = s.subscriber_id
 GROUP BY s.circle
 ORDER BY arpu DESC;
 
-/* ============================================================================
-   7. Plan popularity
-   ============================================================================ */
+-- Q7: plan popularity
 SELECT
     pl.plan_name,
     COUNT(s.subscriber_id) AS subscriber_count,
@@ -217,9 +195,7 @@ LEFT JOIN dbo.subscribers AS s ON s.plan_id = pl.plan_id
 GROUP BY pl.plan_id, pl.plan_name
 ORDER BY subscriber_count DESC, pl.plan_name ASC;
 
-/* ============================================================================
-   8. Top-10 data consumers
-   ============================================================================ */
+-- Q8: top 10 data consumers
 SELECT TOP (10)
     s.subscriber_id,
     s.full_name,
@@ -230,9 +206,7 @@ INNER JOIN dbo.call_records AS cr ON cr.subscriber_id = s.subscriber_id
 GROUP BY s.subscriber_id, s.full_name, s.circle
 ORDER BY total_data_gb DESC, s.subscriber_id ASC;
 
-/* ============================================================================
-   9. Formatted invoice numbers and due-date status
-   ============================================================================ */
+-- Q9: formatted invoice numbers and due status
 SELECT
     CONCAT('INV-', FORMAT(i.billing_month, 'yyyyMM'), '-', RIGHT('0000' + CAST(i.invoice_id AS VARCHAR(4)), 4)) AS formatted_invoice_no,
     UPPER(s.circle) AS circle_code,
@@ -248,14 +222,12 @@ FROM dbo.invoices AS i
 INNER JOIN dbo.subscribers AS s ON s.subscriber_id = i.subscriber_id
 ORDER BY i.invoice_id ASC;
 
-/* ============================================================================
-   10. NULL Effect Demo on SUM and AVG using subscribers with missing usage
-   ============================================================================ */
+-- Q10: NULL effect on SUM and AVG (subscribers 11 & 12 have NULL usage)
 WITH SubUsage AS (
     SELECT
         s.subscriber_id,
         s.full_name,
-        SUM(cr.duration_minutes) AS raw_total_minutes  /* NULL for subscribers 11 & 12 */
+        SUM(cr.duration_minutes) AS raw_total_minutes
     FROM dbo.subscribers AS s
     LEFT JOIN dbo.call_records AS cr ON cr.subscriber_id = s.subscriber_id
     GROUP BY s.subscriber_id, s.full_name

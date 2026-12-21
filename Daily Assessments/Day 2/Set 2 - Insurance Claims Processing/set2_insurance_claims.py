@@ -1,19 +1,4 @@
-"""
-Day 2 - Set 2: Insurance Claims Processing
-Mavericks Segue 2026 | Python Track (Standard Library Only)
-
-Tasks:
-1. Create a BST of claim IDs with insert and search; show inorder, preorder,
-   and postorder traversals and explain which gives sorted order.
-2. Use hashing to detect duplicate or near-duplicate claims (same policy number
-   and incident date, differing only in letter case or spacing).
-3. Model claim approval stages as a directed graph; find shortest path between
-   two stages using BFS, and detect loops using DFS.
-4. Find the longest run of consecutive days on which claims exceeded 100 using
-   a sliding window.
-5. Using two pointers, merge two sorted claim lists (from two regional offices)
-   into a single sorted list without extra sorting.
-"""
+# Day 2 - Set 2: Insurance Claims Processing
 
 from __future__ import annotations
 
@@ -24,9 +9,6 @@ from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 
 
-# ---------------------------------------------------------------------------
-# Task 1: BST of Claim IDs (Insert, Search, Traversals)
-# ---------------------------------------------------------------------------
 class ClaimNode:
     __slots__ = ("claim_id", "left", "right")
 
@@ -57,7 +39,7 @@ class ClaimBST:
                     return
                 cur = cur.right
             else:
-                return  # Duplicate ignored
+                return  # ignore duplicates
 
     def search(self, claim_id: str) -> bool:
         cur = self.root
@@ -109,7 +91,6 @@ def run_task_1() -> None:
     print("TASK 1: BST of Claim IDs (Insert, Search, 3 Traversals)")
     print("=" * 72)
 
-    # Edge case: empty BST
     empty_bst = ClaimBST()
     assert empty_bst.inorder() == [] and not empty_bst.search("CLM-000")
     print("Empty BST test passed: inorder=[], search('CLM-000')=False")
@@ -127,9 +108,6 @@ def run_task_1() -> None:
         print(f"  search('{q}') -> {bst.search(q)}")
 
 
-# ---------------------------------------------------------------------------
-# Task 2: Duplicate & Near-Duplicate Claim Detection via Hashing
-# ---------------------------------------------------------------------------
 @dataclass(frozen=True)
 class ClaimRecord:
     claim_id: str
@@ -139,21 +117,13 @@ class ClaimRecord:
 
 
 def normalize_claim_key(policy_no: str, incident_date: str) -> Tuple[str, str]:
-    """
-    Canonicalize policy number & date so case/spacing differences collapse:
-      '  pol - 1001 ' -> 'POL-1001'
-      '2026 - 10 - 05' -> '2026-10-05'
-    """
+    # strip all spaces and uppercase so case/spacing variants hash to the same key
     norm_policy = re.sub(r"\s+", "", policy_no).upper()
     norm_date = re.sub(r"\s+", "", incident_date).upper()
     return (norm_policy, norm_date)
 
 
 def detect_duplicate_claims(claims: List[ClaimRecord]) -> List[Tuple[ClaimRecord, ClaimRecord, str]]:
-    """
-    Hash map keyed by canonical (policy_no, incident_date).
-    Returns list of (original_claim, duplicate_claim, match_type).
-    """
     seen: Dict[Tuple[str, str], ClaimRecord] = {}
     duplicates: List[Tuple[ClaimRecord, ClaimRecord, str]] = []
     for claim in claims:
@@ -173,23 +143,20 @@ def run_task_2() -> None:
     print("TASK 2: Duplicate / Near-Duplicate Claim Detection (Hashing)")
     print("=" * 72)
 
-    # Edge case 1: empty input
     assert detect_duplicate_claims([]) == []
     print("Test 1 (empty input)      : passed (0 duplicates)")
 
-    # Edge case 2: single claim
     assert detect_duplicate_claims([ClaimRecord("C1", "POL-1", "2026-10-01", 5000)]) == []
     print("Test 2 (single claim)     : passed (0 duplicates)")
 
-    # Mixed exact + near-duplicates + unique claims
     claims = [
         ClaimRecord("CLM-01", "POL-1001", "2026-10-05", 15000.0),
-        ClaimRecord("CLM-02", "POL-1001", "2026-10-05", 15000.0),       # exact duplicate
-        ClaimRecord("CLM-03", "  pol-1001  ", "2026-10-05", 15200.0),   # near-dup (case & leading/trailing spaces)
+        ClaimRecord("CLM-02", "POL-1001", "2026-10-05", 15000.0),       # exact
+        ClaimRecord("CLM-03", "  pol-1001  ", "2026-10-05", 15200.0),   # case + outer spaces
         ClaimRecord("CLM-04", "POL - 1002", "2026-10-08", 8000.0),
-        ClaimRecord("CLM-05", "pol-1002", "2026 - 10 - 08", 8000.0),    # near-dup (internal spacing + case)
-        ClaimRecord("CLM-06", "POL-1001", "2026-10-09", 4000.0),        # same policy, different date -> OK
-        ClaimRecord("CLM-07", "POL-1003", "2026-10-05", 12000.0),       # different policy, same date -> OK
+        ClaimRecord("CLM-05", "pol-1002", "2026 - 10 - 08", 8000.0),    # case + inner spaces
+        ClaimRecord("CLM-06", "POL-1001", "2026-10-09", 4000.0),        # diff date, ok
+        ClaimRecord("CLM-07", "POL-1003", "2026-10-05", 12000.0),       # diff policy, ok
     ]
     dups = detect_duplicate_claims(claims)
     print(f"Test 3 (mixed {len(claims)} claims)  : flagged {len(dups)} duplicate(s)")
@@ -200,9 +167,6 @@ def run_task_2() -> None:
         )
 
 
-# ---------------------------------------------------------------------------
-# Task 3: Claim Approval Stage Graph (BFS Shortest Path & DFS Cycle Detection)
-# ---------------------------------------------------------------------------
 def bfs_shortest_path(graph: Dict[str, List[str]], start: str, goal: str) -> Optional[List[str]]:
     if start not in graph or goal not in graph:
         return None
@@ -229,8 +193,7 @@ def bfs_shortest_path(graph: Dict[str, List[str]], start: str, goal: str) -> Opt
 
 
 def dfs_find_cycle(graph: Dict[str, List[str]]) -> Optional[List[str]]:
-    """3-color DFS returns the first directed cycle found, or None if acyclic."""
-    color: Dict[str, int] = {node: 0 for node in graph}
+    color: Dict[str, int] = {node: 0 for node in graph}  # 0=unvisited, 1=visiting, 2=done
     path_stack: List[str] = []
 
     def _dfs(u: str) -> Optional[List[str]]:
@@ -279,7 +242,7 @@ def run_task_3() -> None:
         print(f"  BFS shortest({src} -> {dst}): {sp} (hops={len(sp) - 1 if sp else 'unreachable'})")
     print(f"  DFS cycle check on DAG: {dfs_find_cycle(dag)}")
 
-    # Graph with a rework loop: surveyor sends claim back to assessment
+    # add rework loop: surveyor -> assessment
     cyclic_graph = {k: list(v) for k, v in dag.items()}
     cyclic_graph["surveyor"].append("assessment")
     cyc = dfs_find_cycle(cyclic_graph)
@@ -287,14 +250,7 @@ def run_task_3() -> None:
     print(f"  DFS detected loop: {' -> '.join(cyc) if cyc else None}")
 
 
-# ---------------------------------------------------------------------------
-# Task 4: Longest Consecutive Days with Claims > 100 (Sliding Window)
-# ---------------------------------------------------------------------------
 def longest_spike_streak(daily_claims: List[int], threshold: int = 100) -> Tuple[int, int, int]:
-    """
-    Return (max_length, start_index, end_index_inclusive).
-    If no day exceeds threshold, return (0, -1, -1).
-    """
     left = 0
     best_len = 0
     best_range = (-1, -1)
@@ -329,11 +285,7 @@ def run_task_4() -> None:
         print(f"    longest_run={length}, day_indices=({s}..{e}), values={window}")
 
 
-# ---------------------------------------------------------------------------
-# Task 5: Two-Pointer Merge of Two Sorted Claim Lists
-# ---------------------------------------------------------------------------
 def merge_sorted_claims(north: List[str], south: List[str]) -> List[str]:
-    """Merge two ascending claim ID lists in O(n + m) using two pointers."""
     i = j = 0
     merged: List[str] = []
     while i < len(north) and j < len(south):

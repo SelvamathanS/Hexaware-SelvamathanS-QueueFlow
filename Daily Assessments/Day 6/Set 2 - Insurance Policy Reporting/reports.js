@@ -1,12 +1,4 @@
-/* ============================================================================
-   Day 6 - Set 2: Insurance Policy Reporting
-   Target Engine: MongoDB 8.0 (mongosh)
-   Script: reports.js
-   Purpose: Populates `claims_notes` and runs three aggregation pipelines:
-              1) Claims per status
-              2) Average settlement time (days)
-              3) Top 3 damage categories
-   ============================================================================ */
+// Day 6 - Set 2: Insurance claims_notes aggregation pipelines
 
 const dbRef = db.getSiblingDB("insurance_report_db");
 
@@ -24,7 +16,7 @@ dbRef.claims_notes.insertMany([
   { claim_id: 9, policy_number: "POL-2026-200010", status: "Settled",     damage_category: "Hospitalisation", filed_date: new Date("2026-09-01T00:00:00Z"), settled_date: new Date("2026-09-09T00:00:00Z"), notes: "Day-care surgery reimbursed." }
 ]);
 
-/* Pipeline 1: Claims per status */
+// 1) Claims per status
 print("\n--- Pipeline 1: Claims per Status ---");
 dbRef.claims_notes.aggregate([
   {
@@ -36,7 +28,7 @@ dbRef.claims_notes.aggregate([
   { $sort: { claim_count: -1, _id: 1 } }
 ]).forEach((doc) => printjson(doc));
 
-/* Pipeline 2: Average settlement time (days) for settled claims */
+// 2) Average settlement time in days
 print("\n--- Pipeline 2: Average Settlement Time (Days) ---");
 dbRef.claims_notes.aggregate([
   { $match: { status: "Settled", settled_date: { $ne: null } } },
@@ -64,7 +56,7 @@ dbRef.claims_notes.aggregate([
   }
 ]).forEach((doc) => printjson(doc));
 
-/* Pipeline 3: Top 3 damage categories */
+// 3) Top 3 damage categories
 print("\n--- Pipeline 3: Top 3 Damage Categories ---");
 dbRef.claims_notes.aggregate([
   {

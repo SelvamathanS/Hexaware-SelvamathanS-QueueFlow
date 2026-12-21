@@ -1,17 +1,14 @@
-# Day 8 — Set 3: Retail Inventory Reservation (Notes)
+# Day 8 - Set 3: Retail Inventory Reservation Notes
 
-> **Target runtimes:** SQL Server 2025 (T-SQL) and MongoDB 8.0 (`mongosh`).  
-> Rollback math, correlated subquery, Top-3 CTE, and `LAG`/`LEAD` outputs were verified locally via Python 3.11 + SQLite 3.45.1.
-
-## 1. Rollback Proof Table (`reservation.sql`)
+## 1. Rollback Proof (`reservation.sql`)
 
 | Test Case | Operation | `SKU-101` (`Laptop Air`) | `SKU-102` (`Headphones`) | `SKU-201` (`Air Fryer`) | `Orders` Count | Outcome |
 |-----------|-----------|--------------------------|--------------------------|-------------------------|----------------|---------|
 | Initial Seed | Baseline | `10` | `4` | `6` | `0` | Ready |
-| Test 1 | Valid reserve (`SKU-101 × 2`, `SKU-201 × 1`) | **`8`** | `4` | **`5`** | **`1`** | `COMMIT` |
-| Test 2 | Reserve (`SKU-101 × 1` OK, `SKU-102 × 10` fails!) | **`8`** *(restored!)* | **`4`** | **`5`** | **`1`** *(no order 2)* | Full `ROLLBACK` |
+| Test 1 | Valid reserve (`SKU-101 x 2`, `SKU-201 x 1`) | **`8`** | `4` | **`5`** | **`1`** | `COMMIT` |
+| Test 2 | Reserve (`SKU-101 x 1` OK, `SKU-102 x 10` fails) | **`8`** *(restored)* | **`4`** | **`5`** | **`1`** *(no order 2)* | Full `ROLLBACK` |
 
-## 2. Correlated Subquery Output (Post-Reservation: Stock Below Category Average)
+## 2. Correlated Subquery Output (Stock Below Category Average)
 
 | product_id | category_name | product_name | stock_qty | category_avg_stock |
 |------------|---------------|--------------|-----------|--------------------|
@@ -23,7 +20,7 @@
 | 5 | Home | Air Fryer | 5 | 15.75 |
 | 8 | Home | Coffee Press | 10 | 15.75 |
 
-## 3. Top 3 Products per Category by Total Revenue (`rank_report.sql`)
+## 3. Top 3 Products per Category by Revenue (`rank_report.sql`)
 
 | category_name | rn | product_id | product_name | total_revenue |
 |---------------|----|------------|--------------|---------------|
@@ -37,7 +34,7 @@
 | Home | 2 | 6 | Blender Pro | 202,500.00 |
 | Home | 3 | 7 | Desk Lamp | 139,500.00 |
 
-*(Excluded 4th-ranked items: `Wool Scarf` in Apparel, `Webcam HD` in Electronics, `Coffee Press` in Home.)*
+*(4th place excluded: `Wool Scarf`, `Webcam HD`, `Coffee Press`.)*
 
 ## 4. Sample `LAG` / `LEAD` Month-on-Month Change (`rank_report.sql`)
 
@@ -53,11 +50,11 @@
 | Air Fryer | 2026-09 | 165,000.00 | 135,000.00 | `+30,000.00` | 180,000.00 | `+15,000.00` |
 | Air Fryer | 2026-10 | 180,000.00 | 165,000.00 | `+15,000.00` | `NULL` | `NULL` |
 
-## 5. MongoDB: Single-Document Atomic Update vs Multi-Document Transaction
+## 5. Single-Document `$inc` vs Multi-Document Transaction
 
-| Requirement | Single-Document Atomic (`$inc` + filter) | Multi-Document Transaction (`session.startTransaction()`) |
-|-------------|------------------------------------------|-----------------------------------------------------------|
-| Reserve **one SKU** stock only | **Preferred** — atomic, lock-free on standalone or replica set, minimal latency (`stock_update.js`). | Overkill — adds oplog/snapshot overhead for no benefit. |
-| Reserve **multiple SKUs** atomically (all-or-nothing) | Cannot guarantee rollback of SKU-1 if SKU-2 fails. | **Required** — guarantees all SKUs decrement or none do. |
-| Decrement stock **and** insert `orders` + `payments` doc together | Cannot span collections atomically. | **Required** (unless using a saga / compensation pattern). |
-| Release stock on payment failure (separate request later) | Safe atomic `updateOne({ sku }, { $inc: { stock_qty: +qty } })` with idempotency key. | Only needed if order status + payment status + stock must change in one atomic commit. |
+| Case | Single-Doc Atomic (`$inc` + filter) | Multi-Doc Transaction (`startTransaction()`) |
+|------|-------------------------------------|----------------------------------------------|
+| Reserve **one SKU** stock | Best choice — atomic even on standalone, low latency (`stock_update.js`). | Extra overhead for no gain. |
+| Reserve **multiple SKUs** all-or-nothing | Can't roll back SKU-1 if SKU-2 fails. | Needed so all SKUs succeed or fail together. |
+| Update stock **and** insert `orders`/`payments` | Can't span multiple collections atomically. | Needed to commit across collections together. |
+| Release stock on later payment failure | Safe with `updateOne({ sku }, { $inc: { stock_qty: +qty } })` and an idempotency key. | Only needed if order, payment, and stock must update in one commit. |

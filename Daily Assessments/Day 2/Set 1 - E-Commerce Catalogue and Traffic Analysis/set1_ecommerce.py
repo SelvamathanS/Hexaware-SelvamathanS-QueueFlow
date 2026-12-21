@@ -1,21 +1,4 @@
-"""
-Day 2 - Set 1: E-Commerce Catalogue and Traffic Analysis
-Mavericks Segue 2026 | Python Track (Standard Library Only)
-
-Tasks:
-1. Build a Binary Search Tree of product categories (insert, search) and print
-   inorder, preorder, and postorder traversals for 15 sample categories.
-2. Implement a small hash table with chaining for SKU look-up, demonstrate one
-   collision, then solve SKU lookup for 100,000 SKUs with built-in dict and
-   compare look-up time.
-3. Model microservice deployment dependencies as a directed graph; produce a
-   valid deployment order with BFS (Kahn's) and DFS topological sort, and detect
-   a circular dependency.
-4. Given requests-per-minute for 24 hours (1,440 mins), find the busiest
-   continuous 3-hour (180-min) window using a sliding window.
-5. Given a sorted list of order values, use two pointers to find all pairs that
-   add up to a gift-card value.
-"""
+# Day 2 - Set 1: E-Commerce Catalogue and Traffic Analysis
 
 from __future__ import annotations
 
@@ -31,9 +14,6 @@ SKU_COUNT = 100_000
 SKU_LOOKUP_COUNT = 10_000
 
 
-# ---------------------------------------------------------------------------
-# Task 1: Binary Search Tree of Product Categories (15 samples)
-# ---------------------------------------------------------------------------
 class CategoryNode:
     __slots__ = ("key", "left", "right")
 
@@ -64,7 +44,7 @@ class CategoryBST:
                     return
                 cur = cur.right
             else:
-                return  # Ignore duplicate category
+                return  # ignore duplicates
 
     def search(self, key: str) -> bool:
         cur = self.root
@@ -137,12 +117,7 @@ def run_task_1() -> None:
         print(f"  search('{query}') -> {bst.search(query)}")
 
 
-# ---------------------------------------------------------------------------
-# Task 2: Chaining Hash Table vs Built-in dict (100,000 SKUs)
-# ---------------------------------------------------------------------------
 class ChainingHashTable:
-    """Simple educational hash table using separate chaining."""
-
     def __init__(self, capacity: int = 8) -> None:
         self.capacity = capacity
         self.buckets: List[List[Tuple[str, float]]] = [[] for _ in range(capacity)]
@@ -150,7 +125,7 @@ class ChainingHashTable:
         self.collisions = 0
 
     def _hash(self, key: str) -> int:
-        # Deterministic polynomial rolling hash so collisions are reproducible
+        # simple rolling hash so collisions are easy to reproduce
         h = 0
         for ch in key:
             h = (h * 31 + ord(ch)) % self.capacity
@@ -182,11 +157,10 @@ def run_task_2() -> None:
     print("TASK 2: Chaining Hash Table (Collision Demo) vs Built-in dict (100k SKUs)")
     print("=" * 72)
 
-    # Small table to demonstrate collision clearly
     small_ht = ChainingHashTable(capacity=5)
     demo_skus = [
         ("SKU-101", 499.0),
-        ("SKU-106", 799.0),  # Collides with SKU-101 mod 5 (same trailing digit mod 5)
+        ("SKU-106", 799.0),  # collides with SKU-101 mod 5
         ("SKU-202", 1299.0),
         ("SKU-303", 249.0),
         ("SKU-404", 1999.0),
@@ -202,12 +176,10 @@ def run_task_2() -> None:
             print(f"  bucket[{i}] -> {bucket}")
     print(f"Lookup colliding key 'SKU-106' -> {small_ht.get('SKU-106')}")
 
-    # 100,000 SKUs benchmark
     rng = random.Random(SEED)
     skus = [(f"SKU-{i:06d}", round(rng.uniform(49.0, 9999.0), 2)) for i in range(SKU_COUNT)]
     queries = [f"SKU-{rng.randrange(SKU_COUNT):06d}" for _ in range(SKU_LOOKUP_COUNT)]
 
-    # Built-in dict
     builtin_map: Dict[str, float] = {}
     t0 = time.perf_counter()
     for k, v in skus:
@@ -218,7 +190,7 @@ def run_task_2() -> None:
     dict_hits = sum(1 for q in queries if builtin_map.get(q) is not None)
     dict_lookup_ms = (time.perf_counter() - t0) * 1000
 
-    # Properly sized chaining hash table (capacity ~1.3x n)
+    # size ~1.3x n to keep chains short
     custom_ht = ChainingHashTable(capacity=131_071)
     t0 = time.perf_counter()
     for k, v in skus:
@@ -235,14 +207,8 @@ def run_task_2() -> None:
     print(f"  Lookup speedup                 : dict is {custom_lookup_ms / dict_lookup_ms:,.1f}x faster")
 
 
-# ---------------------------------------------------------------------------
-# Task 3: Microservice Deployment Dependencies (Topological Sort & Cycle Check)
-# ---------------------------------------------------------------------------
 def build_deploy_graph(services: List[str], deps: List[Tuple[str, str]]) -> Dict[str, List[str]]:
-    """
-    Edge direction: (service, depends_on) means 'depends_on -> service'
-    (depends_on MUST be deployed before service).
-    """
+    # edge direction: depends_on -> service (deploy dependency first)
     adj: Dict[str, List[str]] = {s: [] for s in services}
     for svc, req in deps:
         adj[req].append(svc)
@@ -252,7 +218,6 @@ def build_deploy_graph(services: List[str], deps: List[Tuple[str, str]]) -> Dict
 
 
 def topo_sort_bfs_kahn(adj: Dict[str, List[str]]) -> Tuple[Optional[List[str]], bool]:
-    """Return (valid_order or None, has_cycle)."""
     indegree = {u: 0 for u in adj}
     for u in adj:
         for v in adj[u]:
@@ -274,7 +239,6 @@ def topo_sort_bfs_kahn(adj: Dict[str, List[str]]) -> Tuple[Optional[List[str]], 
 
 
 def topo_sort_dfs_and_cycle(adj: Dict[str, List[str]]) -> Tuple[Optional[List[str]], Optional[List[str]]]:
-    """3-color DFS: returns (topological_order, cycle_path)."""
     color: Dict[str, int] = {u: 0 for u in adj}  # 0=unvisited, 1=visiting, 2=done
     postorder: List[str] = []
     stack_path: List[str] = []
@@ -311,7 +275,6 @@ def run_task_3() -> None:
     print("=" * 72)
 
     services = ["inventory", "pricing", "cart", "auth", "payment", "fraud_check", "checkout", "notification"]
-    # (service, depends_on) e.g. cart depends on pricing, pricing depends on inventory
     dependencies = [
         ("cart", "pricing"),
         ("pricing", "inventory"),
@@ -331,7 +294,7 @@ def run_task_3() -> None:
     print(f"\nValid deployment order (BFS Kahn's) : {bfs_order} | cycle={bfs_cyc}")
     print(f"Valid deployment order (DFS)        : {dfs_order} | cycle={dfs_cyc is not None}")
 
-    # Cyclic graph test: inventory depends on cart (cart -> pricing -> inventory -> cart)
+    # creates cycle: cart -> pricing -> inventory -> cart
     cyclic_deps = dependencies + [("inventory", "cart")]
     cyc_graph = build_deploy_graph(services, cyclic_deps)
     _, has_cyc_bfs = topo_sort_bfs_kahn(cyc_graph)
@@ -341,11 +304,7 @@ def run_task_3() -> None:
     print(f"  DFS detected cycle path   : {' -> '.join(found_cycle) if found_cycle else None}")
 
 
-# ---------------------------------------------------------------------------
-# Task 4: Busiest Continuous 3-Hour Window (Sliding Window over 1,440 minutes)
-# ---------------------------------------------------------------------------
 def busiest_window_sliding(rpm: List[int], window_size: int = 180) -> Tuple[int, int, int]:
-    """Return (start_minute, end_minute_exclusive, max_requests) in O(n)."""
     if window_size <= 0 or window_size > len(rpm):
         raise ValueError("Invalid window size")
     cur_sum = sum(rpm[:window_size])
@@ -372,16 +331,15 @@ def run_task_4() -> None:
     for m in range(1_440):
         hour = m // 60
         base = 120
-        if 18 <= hour < 21:      # Evening flash-sale peak: 18:00-21:00
+        if 18 <= hour < 21:      # evening peak
             base = 650
-        elif 10 <= hour < 14:    # Midday bump
+        elif 10 <= hour < 14:    # midday bump
             base = 380
-        elif 0 <= hour < 6:      # Quiet overnight
+        elif 0 <= hour < 6:      # quiet hours
             base = 45
         rpm.append(base + rng.randint(-20, 40))
 
     start, end, total_req = busiest_window_sliding(rpm, window_size=180)
-    # Cross-verify against brute-force
     bf_max = max(sum(rpm[i : i + 180]) for i in range(len(rpm) - 180 + 1))
 
     print(f"Total minutes analyzed : {len(rpm):,} (24 hours)")
@@ -392,11 +350,7 @@ def run_task_4() -> None:
     print(f"Matches brute-force    : {total_req == bf_max}")
 
 
-# ---------------------------------------------------------------------------
-# Task 5: Two-Pointer Pair Sum for Gift-Card Value
-# ---------------------------------------------------------------------------
 def find_pairs_two_pointer(sorted_vals: List[int], target: int) -> List[Tuple[int, int]]:
-    """Find all unique value pairs (a, b) with a + b == target in O(n)."""
     left, right = 0, len(sorted_vals) - 1
     pairs: List[Tuple[int, int]] = []
     while left < right:
@@ -423,7 +377,6 @@ def run_task_5() -> None:
     gift_card = 1000
     pairs = find_pairs_two_pointer(order_values, gift_card)
 
-    # Brute-force verification
     bf_pairs = sorted({
         (order_values[i], order_values[j])
         for i in range(len(order_values))

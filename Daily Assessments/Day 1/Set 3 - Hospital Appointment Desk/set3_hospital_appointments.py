@@ -1,21 +1,4 @@
-"""
-Day 1 - Set 3: Hospital Appointment Desk
-Mavericks Segue 2026 | Python Track (Standard Library Only)
-
-Tasks:
-1. Implement linear and binary search over 20,000 patient records keyed by
-   patient ID; measure time for 1,000 look-ups and explain the result.
-2. Sort appointments by (urgency_level, arrival_time) using selection sort and
-   quick sort; compare number of swaps and running time (plus step trace).
-3. Detect double-booked slots (same patient and slot) with a hash-based structure
-   and benchmark against an O(n^2) list scan.
-4. Model walk-in token line with a Queue and 'recent patients viewed' history
-   with a Stack, each implemented from scratch.
-5. Use Dynamic Programming to find the maximum number of non-overlapping
-   appointments a doctor can attend in a shift given overlapping slots with
-   different durations, and compare with greedy strategies (including a bonus
-   weighted/total-duration variant showing why DP generalizes better).
-"""
+# Day 1 - Set 3: Hospital Appointment Desk
 
 from __future__ import annotations
 
@@ -44,8 +27,8 @@ class Patient:
 class Appointment:
     appt_id: str
     patient_id: str
-    urgency: int       # 1 = Critical, 2 = High, 3 = Medium, 4 = Routine
-    arrival_min: int   # Minutes since midnight (e.g., 540 = 09:00)
+    urgency: int       # 1=Critical, 2=High, 3=Medium, 4=Routine
+    arrival_min: int   # minutes since midnight
 
     @property
     def sort_key(self) -> Tuple[int, int]:
@@ -63,9 +46,6 @@ class Slot:
         return self.end_min - self.start_min
 
 
-# ---------------------------------------------------------------------------
-# Task 1: Linear vs Binary Search over 20,000 Patient Records (1,000 lookups)
-# ---------------------------------------------------------------------------
 def linear_search_patient(patients: List[Patient], target_id: str) -> Tuple[Optional[Patient], int]:
     cmps = 0
     for p in patients:
@@ -126,9 +106,6 @@ def run_task_1() -> None:
     print(f"  Speedup       : Binary Search is {lin_ms / bin_ms:,.1f}x faster")
 
 
-# ---------------------------------------------------------------------------
-# Task 2: Selection Sort vs Quick Sort by (urgency, arrival_time)
-# ---------------------------------------------------------------------------
 def selection_sort_appts(appts: List[Appointment], trace: bool = False) -> Tuple[List[Appointment], int]:
     arr = list(appts)
     n = len(arr)
@@ -217,7 +194,6 @@ def run_task_2() -> None:
         print(f"  {line}")
     print(f"  Swaps: {q_demo_swaps}")
 
-    # Benchmark on 2,000 appointments
     rng = random.Random(SEED)
     bulk = [
         Appointment(f"A-{i:04d}", f"PAT-{rng.randint(1, 5000):05d}", rng.randint(1, 4), rng.randint(480, 1080))
@@ -241,11 +217,7 @@ def run_task_2() -> None:
     print("        performs far fewer comparisons (O(n log n) vs O(n^2)) and runs much faster.")
 
 
-# ---------------------------------------------------------------------------
-# Task 3: Double-Booked Slot Detection (Hash Map vs O(n^2) List Scan)
-# ---------------------------------------------------------------------------
 def detect_double_bookings_hash(bookings: List[Tuple[str, str, str]]) -> List[Tuple[str, str, str, str]]:
-    """bookings: (appt_id, patient_id, slot_str). O(n) average."""
     seen: Dict[Tuple[str, str], str] = {}
     conflicts: List[Tuple[str, str, str, str]] = []
     for appt_id, patient_id, slot_str in bookings:
@@ -258,7 +230,6 @@ def detect_double_bookings_hash(bookings: List[Tuple[str, str, str]]) -> List[Tu
 
 
 def detect_double_bookings_list_scan(bookings: List[Tuple[str, str, str]]) -> List[Tuple[str, str, str, str]]:
-    """Naive O(n^2) nested list scan for benchmark comparison."""
     conflicts: List[Tuple[str, str, str, str]] = []
     seen_list: List[Tuple[str, str, str]] = []
     for appt_id, patient_id, slot_str in bookings:
@@ -284,7 +255,7 @@ def run_task_3() -> None:
         (f"BK-{i:05d}", f"PAT-{rng.randint(1, 5000):05d}", rng.choice(slots))
         for i in range(1, 4_996)
     ]
-    # Inject 5 deterministic double-bookings
+    # add a few known double-bookings
     bookings.extend([
         ("BK-04996", "PAT-00010", "2026-10-14 10:15"),
         ("BK-04997", "PAT-00010", "2026-10-14 10:15"),
@@ -311,9 +282,6 @@ def run_task_3() -> None:
         print(f"    DOUBLE-BOOKED: {pat_id} at {slot} ({first_id} & {second_id})")
 
 
-# ---------------------------------------------------------------------------
-# Task 4: From-Scratch Walk-in Token Queue & Recent Patients Stack
-# ---------------------------------------------------------------------------
 class _Node:
     __slots__ = ("value", "next")
 
@@ -323,8 +291,6 @@ class _Node:
 
 
 class TokenQueue:
-    """FIFO linked-list queue for walk-in tokens."""
-
     def __init__(self) -> None:
         self._head: Optional[_Node] = None
         self._tail: Optional[_Node] = None
@@ -354,8 +320,6 @@ class TokenQueue:
 
 
 class RecentPatientsStack:
-    """LIFO linked-list stack for 'recent patients viewed' history."""
-
     def __init__(self) -> None:
         self._top: Optional[_Node] = None
         self._size = 0
@@ -404,15 +368,7 @@ def run_task_4() -> None:
     print(f"  Remaining          : {len(history)}")
 
 
-# ---------------------------------------------------------------------------
-# Task 5: Interval Scheduling (DP vs Greedy)
-# ---------------------------------------------------------------------------
 def dp_max_appointments(slots: List[Slot], weighted_by_duration: bool = False) -> Tuple[int, List[Slot]]:
-    """
-    DP interval scheduling in O(n log n):
-      - weighted_by_duration=False: maximizes appointment COUNT.
-      - weighted_by_duration=True : maximizes total attended MINUTES.
-    """
     if not slots:
         return 0, []
     ordered = sorted(slots, key=lambda s: (s.end_min, s.start_min))
@@ -425,7 +381,7 @@ def dp_max_appointments(slots: List[Slot], weighted_by_duration: bool = False) -
 
     for i in range(1, n + 1):
         s = ordered[i - 1]
-        # Latest compatible slot index (1-based in dp) where end_min <= s.start_min
+        # latest non-overlapping slot ending at or before s.start_min
         p = bisect.bisect_right(ends, s.start_min, 0, i - 1)
         prev_idx[i - 1] = p
         val = s.duration if weighted_by_duration else 1
@@ -435,7 +391,6 @@ def dp_max_appointments(slots: List[Slot], weighted_by_duration: bool = False) -
         else:
             dp[i] = dp[i - 1]
 
-    # Reconstruct chosen schedule
     chosen: List[Slot] = []
     i = n
     while i > 0:
@@ -460,7 +415,7 @@ def greedy_schedule(slots: List[Slot], mode: str) -> List[Slot]:
 
     chosen: List[Slot] = []
     for s in ordered:
-        # Conflict check against already chosen intervals (needed for shortest_duration)
+        # check overlap against already picked slots (needed for shortest_duration)
         if all(s.end_min <= c.start_min or s.start_min >= c.end_min for c in chosen):
             chosen.append(s)
     return sorted(chosen, key=lambda s: s.start_min)
@@ -475,11 +430,10 @@ def run_task_5() -> None:
     print("TASK 5: Max Appointments in a Shift (Dynamic Programming vs Greedy)")
     print("=" * 72)
 
-    # Shift slots designed to expose failures of earliest-start and shortest-duration greedy
     shift_slots = [
-        Slot("S1", 540, 720),  # 09:00-12:00 (180m) - long early slot blocks 3 shorter ones
+        Slot("S1", 540, 720),  # 09:00-12:00 (180m) - blocks 3 shorter slots
         Slot("S2", 555, 600),  # 09:15-10:00 (45m)
-        Slot("S3", 590, 620),  # 09:50-10:20 (30m) - shortest bridges S2 and S4!
+        Slot("S3", 590, 620),  # 09:50-10:20 (30m) - shortest bridges S2 and S4
         Slot("S4", 615, 675),  # 10:15-11:15 (60m)
         Slot("S5", 675, 720),  # 11:15-12:00 (45m)
         Slot("S6", 720, 780),  # 12:00-13:00 (60m)
@@ -501,7 +455,7 @@ def run_task_5() -> None:
     print(f"  Greedy (shortest duration) : {len(g_short)} -> {[s.name for s in g_short]}")
     print(f"  Greedy (earliest finish)   : {len(g_finish)} -> {[s.name for s in g_finish]}")
 
-    # Bonus comparison: Maximize total consultation minutes (even earliest-finish greedy fails!)
+    # weighted case where even earliest-finish greedy misses the longer slot
     weighted_slots = [
         Slot("W1", 540, 600),  # 09:00-10:00 (60m)
         Slot("W2", 570, 750),  # 09:30-12:30 (180m)

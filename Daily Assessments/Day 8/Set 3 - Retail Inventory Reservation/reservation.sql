@@ -1,11 +1,4 @@
-/* ============================================================================
-   Day 8 - Set 3: Retail Inventory Reservation (SQL Server 2025 / T-SQL)
-   File: reservation.sql
-   Demonstrates:
-     - Atomic order reservation (stock decrement + Orders + OrderLines insert)
-     - Deliberate insufficient-stock test proving full ROLLBACK
-     - Correlated subquery listing products with stock below category average
-   ============================================================================ */
+-- Day 8 - Set 3: Retail inventory reservation and rollback test
 
 IF DB_ID(N'RetailInventoryDB') IS NULL
     CREATE DATABASE RetailInventoryDB;
@@ -14,7 +7,7 @@ GO
 USE RetailInventoryDB;
 GO
 
-/* ----------------------------- DDL (Reset) -------------------------------- */
+-- Reset objects
 IF OBJECT_ID(N'dbo.usp_ReserveOrder2Items', N'P') IS NOT NULL DROP PROCEDURE dbo.usp_ReserveOrder2Items;
 IF OBJECT_ID(N'dbo.MonthlySales',           N'U') IS NOT NULL DROP TABLE dbo.MonthlySales;
 IF OBJECT_ID(N'dbo.OrderLines',             N'U') IS NOT NULL DROP TABLE dbo.OrderLines;
@@ -56,13 +49,12 @@ CREATE TABLE dbo.OrderLines (
 CREATE TABLE dbo.MonthlySales (
     sale_id     INT           NOT NULL PRIMARY KEY,
     product_id  INT           NOT NULL FOREIGN KEY REFERENCES dbo.Products(product_id),
-    sales_month CHAR(7)       NOT NULL,   -- 'YYYY-MM'
+    sales_month CHAR(7)       NOT NULL, -- 'YYYY-MM'
     units_sold  INT           NOT NULL,
     revenue     DECIMAL(12,2) NOT NULL
 );
 GO
 
-/* ------------------------------ Seed Data --------------------------------- */
 INSERT INTO dbo.Categories (category_id, category_name) VALUES
     (1, 'Electronics'),
     (2, 'Home'),
@@ -97,7 +89,6 @@ INSERT INTO dbo.MonthlySales (sale_id, product_id, sales_month, units_sold, reve
     (34, 12, '2026-08', 15,  16500.00), (35, 12, '2026-09', 12,  13200.00), (36, 12, '2026-10', 18,  19800.00);
 GO
 
-/* ------------------- Stored Procedure: Reserve Inventory ------------------ */
 CREATE PROCEDURE dbo.usp_ReserveOrder2Items
     @OrderId      INT,
     @CustomerName VARCHAR(60),
@@ -117,7 +108,7 @@ BEGIN
     BEGIN TRY
         BEGIN TRANSACTION;
 
-        -- Conditional atomic stock decrement for line 1
+        -- atomic check + decrement for item 1
         UPDATE dbo.Products WITH (UPDLOCK, ROWLOCK)
         SET stock_qty = stock_qty - @Qty1
         WHERE product_id = @Prod1Id
@@ -126,7 +117,7 @@ BEGIN
         IF @@ROWCOUNT <> 1
             THROW 52001, 'Insufficient stock for line 1 product.', 1;
 
-        -- Conditional atomic stock decrement for line 2
+        -- atomic check + decrement for item 2
         UPDATE dbo.Products WITH (UPDLOCK, ROWLOCK)
         SET stock_qty = stock_qty - @Qty2
         WHERE product_id = @Prod2Id
@@ -158,11 +149,9 @@ BEGIN
 END;
 GO
 
-/* ============================================================================
-   TASK 1: VALID RESERVATION + INSUFFICIENT-STOCK ROLLBACK PROOF
-   ============================================================================ */
+-- Task 1: valid reservation + rollback test
 
--- Test 1: Valid order (SKU-101 qty 2: 10->8, SKU-201 qty 1: 6->5)
+-- Test 1: valid order (SKU-101: 10->8, SKU-201: 6->5)
 EXEC dbo.usp_ReserveOrder2Items
     @OrderId = 1, @CustomerName = 'Rohan Mehta',
     @Prod1Id = 1, @Qty1 = 2,
@@ -171,25 +160,23 @@ EXEC dbo.usp_ReserveOrder2Items
 SELECT product_id, sku, stock_qty FROM dbo.Products WHERE product_id IN (1, 2, 5) ORDER BY product_id;
 -- Expected: 1 -> 8, 2 -> 4, 5 -> 5
 
--- Test 2: Insufficient stock on line 2 (SKU-101 qty 1 succeeds temporarily, SKU-102 qty 10 FAILS!)
+-- Test 2: insufficient stock on item 2 -> full rollback
 BEGIN TRY
     EXEC dbo.usp_ReserveOrder2Items
         @OrderId = 2, @CustomerName = 'Priya Kapoor',
         @Prod1Id = 1, @Qty1 = 1,
-        @Prod2Id = 2, @Qty2 = 10;   -- Only 4 available!
+        @Prod2Id = 2, @Qty2 = 10; -- only 4 left
 END TRY
 BEGIN CATCH
     PRINT 'Caught expected error: ' + ERROR_MESSAGE();
 END CATCH;
 
 SELECT product_id, sku, stock_qty FROM dbo.Products WHERE product_id IN (1, 2, 5) ORDER BY product_id;
--- Expected: UNCHANGED (1 -> 8, 2 -> 4, 5 -> 5) and NO order_id = 2 row in Orders!
+-- Expected: unchanged (1 -> 8, 2 -> 4, 5 -> 5), no order 2
 SELECT * FROM dbo.Orders;
 GO
 
-/* ============================================================================
-   TASK 2: CORRELATED SUBQUERY - STOCK BELOW CATEGORY AVERAGE
-   ============================================================================ */
+-- Task 2: correlated subquery - stock below category average
 SELECT p.product_id,
        c.category_name,
        p.product_name,
