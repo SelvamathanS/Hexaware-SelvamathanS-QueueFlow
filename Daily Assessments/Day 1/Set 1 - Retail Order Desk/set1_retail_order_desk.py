@@ -1,513 +1,262 @@
-# Day 1 - Set 1: Retail Order Desk
-
-from __future__ import annotations
-
 import csv
+import os
 import random
-import sys
-import tempfile
 import time
 from collections import deque
-from dataclasses import dataclass
 from datetime import datetime, timedelta
-from pathlib import Path
-from typing import Dict, List, Optional, Tuple
-
 
 SEED = 42
-TOTAL_ORDERS = 50_000
-BENCH_SORT_SIZE = 10_000
-SCRIPT_DIR = Path(__file__).resolve().parent
-LOCAL_ORDERS_CSV = SCRIPT_DIR / "orders.csv"
-SAMPLE_CSV = SCRIPT_DIR / "orders_sample.csv"
+TOTAL_ORDERS = 50000
+SORT_SIZE = 10000
 
-
-@dataclass(frozen=True)
-class Order:
-    order_id: str
-    customer_id: str
-    amount: float
-    created_at: str
-
-
-def generate_orders_csv(path: Path, count: int = TOTAL_ORDERS, seed: int = SEED) -> None:
-    rng = random.Random(seed)
-    base_time = datetime(2026, 10, 14, 8, 0, 0)
-    rows: List[Tuple[str, str, str, str]] = []
-
+def generate_orders_csv(path, count=TOTAL_ORDERS):
+    rng = random.Random(SEED)
+    base = datetime(2026, 10, 14, 8, 0, 0)
+    prices = [199, 249, 499, 750, 999, 1250, 1499, 2499, 3999, 4999]
+    rows = []
     for i in range(1, count + 1):
-        order_id = f"ORD-{i:06d}"
-        customer_id = f"CUST-{rng.randint(1, 12_000):05d}"
-        amount = f"{rng.choice([199, 249, 499, 750, 999, 1250, 1499, 2499, 3999, 4999]) + rng.randint(0, 99) * 0.5:.2f}"
-        ts = base_time + timedelta(seconds=rng.randint(0, 86_399))
-        rows.append((order_id, customer_id, amount, ts.strftime("%Y-%m-%d %H:%M:%S")))
-
-    # inject 5 duplicate pairs (same customer, amount, minute)
-    injected_cases = [
-        (49_991, "CUST-00101", "1499.00", "2026-10-14 09:15:12"),
-        (49_992, "CUST-00101", "1499.00", "2026-10-14 09:15:48"),
-        (49_993, "CUST-00202", "2500.50", "2026-10-14 11:42:05"),
-        (49_994, "CUST-00202", "2500.50", "2026-10-14 11:42:51"),
-        (49_995, "CUST-00303", "799.00", "2026-10-14 16:08:10"),
-        (49_996, "CUST-00303", "799.00", "2026-10-14 16:08:44"),
-        (49_997, "CUST-00404", "4999.00", "2026-10-14 19:22:01"),
-        (49_998, "CUST-00404", "4999.00", "2026-10-14 19:22:39"),
-        (49_999, "CUST-00505", "350.00", "2026-10-14 21:05:17"),
-        (50_000, "CUST-00505", "350.00", "2026-10-14 21:05:59"),
+        amt = f"{rng.choice(prices) + rng.randint(0, 99) * 0.5:.2f}"
+        ts = (base + timedelta(seconds=rng.randint(0, 86399))).strftime("%Y-%m-%d %H:%M:%S")
+        rows.append((f"ORD-{i:06d}", f"CUST-{rng.randint(1, 12000):05d}", amt, ts))
+    # Inject 5 duplicate pairs (same customer, amount, and minute)
+    dups = [
+        (49991, "CUST-00101", "1499.00", "2026-10-14 09:15:12"), (49992, "CUST-00101", "1499.00", "2026-10-14 09:15:48"),
+        (49993, "CUST-00202", "2500.50", "2026-10-14 11:42:05"), (49994, "CUST-00202", "2500.50", "2026-10-14 11:42:51"),
+        (49995, "CUST-00303", "799.00", "2026-10-14 16:08:10"), (49996, "CUST-00303", "799.00", "2026-10-14 16:08:44"),
+        (49997, "CUST-00404", "4999.00", "2026-10-14 19:22:01"), (49998, "CUST-00404", "4999.00", "2026-10-14 19:22:39"),
+        (49999, "CUST-00505", "350.00", "2026-10-14 21:05:17"), (50000, "CUST-00505", "350.00", "2026-10-14 21:05:59"),
     ]
-    for idx, cid, amt, ts_str in injected_cases:
+    for idx, cid, amt, ts in dups:
         if idx <= count:
-            rows[idx - 1] = (f"ORD-{idx:06d}", cid, amt, ts_str)
-
-    with path.open("w", newline="", encoding="utf-8") as fh:
-        writer = csv.writer(fh)
+            rows[idx - 1] = (f"ORD-{idx:06d}", cid, amt, ts)
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
         writer.writerow(["orderId", "customerId", "amount", "createdAt"])
         writer.writerows(rows)
 
+def load_orders(path):
+    with open(path, "r", newline="", encoding="utf-8") as f:
+        return [{"order_id": r["orderId"], "customer_id": r["customerId"], "amount": float(r["amount"]), "created_at": r["createdAt"]} for r in csv.DictReader(f)]
 
-def load_orders_csv(path: Path) -> List[Order]:
-    orders: List[Order] = []
-    with path.open("r", newline="", encoding="utf-8") as fh:
-        reader = csv.DictReader(fh)
-        for row in reader:
-            orders.append(
-                Order(
-                    order_id=row["orderId"],
-                    customer_id=row["customerId"],
-                    amount=float(row["amount"]),
-                    created_at=row["createdAt"],
-                )
-            )
-    return orders
+def linear_search(orders, target):
+    for steps, o in enumerate(orders, 1):
+        if o["order_id"] == target:
+            return o, steps
+    return None, len(orders)
 
-
-def linear_search_order(orders: List[Order], target_id: str) -> Tuple[Optional[Order], int]:
-    comparisons = 0
-    for order in orders:
-        comparisons += 1
-        if order.order_id == target_id:
-            return order, comparisons
-    return None, comparisons
-
-
-def binary_search_order(orders: List[Order], target_id: str) -> Tuple[Optional[Order], int]:
-    low, high = 0, len(orders) - 1
-    comparisons = 0
-    while low <= high:
-        mid = (low + high) // 2
-        comparisons += 1
-        mid_id = orders[mid].order_id
-        if mid_id == target_id:
-            return orders[mid], comparisons
-        if mid_id < target_id:
-            low = mid + 1
+def binary_search(orders, target):
+    lo, hi, steps = 0, len(orders) - 1, 0
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        steps += 1
+        mid_id = orders[mid]["order_id"]
+        if mid_id == target:
+            return orders[mid], steps
+        if mid_id < target:
+            lo = mid + 1
         else:
-            high = mid - 1
-    return None, comparisons
+            hi = mid - 1
+    return None, steps
 
-
-def run_task_1(orders: List[Order]) -> None:
-    print("=" * 72)
-    print("TASK 1: Linear Search vs Binary Search on 50,000 Orders")
-    print("=" * 72)
-    print(f"Loaded {len(orders):,} orders (sample first: {orders[0].order_id}, last: {orders[-1].order_id})")
-
-    # already sorted by orderId
-    targets = {
-        "Best-case (index 0 for linear / mid for binary)": ("ORD-000001", "ORD-025000"),
-        "Typical hit (ORD-037421)": ("ORD-037421", "ORD-037421"),
-        "Worst-case (last / missing ORD-999999)": ("ORD-999999", "ORD-999999"),
-    }
-    for label, (lin_t, bin_t) in targets.items():
-        t0 = time.perf_counter()
-        lin_res, lin_cmp = linear_search_order(orders, lin_t)
-        lin_us = (time.perf_counter() - t0) * 1e6
-
-        t0 = time.perf_counter()
-        bin_res, bin_cmp = binary_search_order(orders, bin_t)
-        bin_us = (time.perf_counter() - t0) * 1e6
-
-        print(f"\n[{label}]")
-        print(f"  Linear ({lin_t}): found={lin_res is not None}, comparisons={lin_cmp:,}, time={lin_us:,.2f} us")
-        print(f"  Binary ({bin_t}): found={bin_res is not None}, comparisons={bin_cmp:,}, time={bin_us:,.2f} us")
-
+def task1_search(orders):
+    print("\n--- Task 1: Linear vs Binary Search (50,000 Orders) ---")
+    print(f"Loaded {len(orders):,} orders ({orders[0]['order_id']} to {orders[-1]['order_id']})")
+    for label, lt, bt in [("Best case", "ORD-000001", "ORD-025000"), ("Typical hit", "ORD-037421", "ORD-037421"), ("Not found", "ORD-999999", "ORD-999999")]:
+        t0 = time.perf_counter(); lr, lc = linear_search(orders, lt); lus = (time.perf_counter() - t0) * 1e6
+        t0 = time.perf_counter(); br, bc = binary_search(orders, bt); bus = (time.perf_counter() - t0) * 1e6
+        print(f"{label}: Linear({lt}) found={lr is not None} cmp={lc:,} {lus:,.1f} us | Binary({bt}) found={br is not None} cmp={bc:,} {bus:,.1f} us")
     rng = random.Random(SEED)
-    query_ids = [f"ORD-{rng.randint(1, len(orders)):06d}" for _ in range(500)]
+    queries = [f"ORD-{rng.randint(1, len(orders)):06d}" for _ in range(500)]
+    t0 = time.perf_counter(); l_cmp = sum(linear_search(orders, q)[1] for q in queries); l_ms = (time.perf_counter() - t0) * 1000
+    t0 = time.perf_counter(); b_cmp = sum(binary_search(orders, q)[1] for q in queries); b_ms = (time.perf_counter() - t0) * 1000
+    print(f"500 random lookups -> Linear: {l_ms:.3f} ms (avg {l_cmp / 500:,.1f} cmp) | Binary: {b_ms:.3f} ms (avg {b_cmp / 500:,.1f} cmp) | Speedup: {l_ms / b_ms:,.1f}x")
 
-    t0 = time.perf_counter()
-    lin_total_cmp = sum(linear_search_order(orders, q)[1] for q in query_ids)
-    lin_total_ms = (time.perf_counter() - t0) * 1e3
-
-    t0 = time.perf_counter()
-    bin_total_cmp = sum(binary_search_order(orders, q)[1] for q in query_ids)
-    bin_total_ms = (time.perf_counter() - t0) * 1e3
-
-    speedup = lin_total_ms / bin_total_ms if bin_total_ms > 0 else float("inf")
-    print(f"\n[Benchmark: 500 random lookups over {len(orders):,} records]")
-    print(f"  Linear Search : total={lin_total_ms:.3f} ms, avg_comparisons={lin_total_cmp / 500:,.1f}")
-    print(f"  Binary Search : total={bin_total_ms:.3f} ms, avg_comparisons={bin_total_cmp / 500:,.1f}")
-    print(f"  Speedup       : Binary Search is {speedup:,.1f}x faster")
-
-
-def insertion_sort_desc(orders: List[Order], trace_passes: int = 0) -> List[Order]:
-    arr = list(orders)
-    n = len(arr)
-    for i in range(1, n):
-        key_item = arr[i]
-        j = i - 1
-        while j >= 0 and arr[j].amount < key_item.amount:
+def insertion_sort_desc(orders, passes=0):
+    arr = orders[:]
+    for i in range(1, len(arr)):
+        cur, j = arr[i], i - 1
+        while j >= 0 and arr[j]["amount"] < cur["amount"]:
             arr[j + 1] = arr[j]
             j -= 1
-        arr[j + 1] = key_item
-        if trace_passes and i <= trace_passes:
-            snapshot = [f"{o.order_id}:{o.amount:.0f}" for o in arr]
-            print(f"  Insertion Pass {i}: {snapshot}")
+        arr[j + 1] = cur
+        if passes and i <= passes:
+            snap = [f"{o['order_id']}:{o['amount']:.0f}" for o in arr]
+            print(f"  Pass {i}: {snap}")
     return arr
 
-
-def merge_sort_desc(orders: List[Order], trace_events: Optional[List[str]] = None, depth: int = 0) -> List[Order]:
+def merge_sort_desc(orders, trace=None, depth=0):
     if len(orders) <= 1:
-        return list(orders)
+        return orders[:]
     mid = len(orders) // 2
-    left = merge_sort_desc(orders[:mid], trace_events, depth + 1)
-    right = merge_sort_desc(orders[mid:], trace_events, depth + 1)
-
-    merged: List[Order] = []
-    i = j = 0
+    left = merge_sort_desc(orders[:mid], trace, depth + 1)
+    right = merge_sort_desc(orders[mid:], trace, depth + 1)
+    merged, i, j = [], 0, 0
     while i < len(left) and j < len(right):
-        if left[i].amount >= right[j].amount:  # keep original order on ties
-            merged.append(left[i])
-            i += 1
+        if left[i]["amount"] >= right[j]["amount"]:
+            merged.append(left[i]); i += 1
         else:
-            merged.append(right[j])
-            j += 1
-    merged.extend(left[i:])
-    merged.extend(right[j:])
-
-    if trace_events is not None:
-        left_vals = [f"{o.amount:.0f}" for o in left]
-        right_vals = [f"{o.amount:.0f}" for o in right]
-        merged_vals = [f"{o.amount:.0f}" for o in merged]
-        trace_events.append(f"depth={depth}: merge {left_vals} + {right_vals} -> {merged_vals}")
+            merged.append(right[j]); j += 1
+    merged.extend(left[i:]); merged.extend(right[j:])
+    if trace is not None:
+        trace.append(f"depth={depth}: {[int(o['amount']) for o in left]} + {[int(o['amount']) for o in right]} -> {[int(o['amount']) for o in merged]}")
     return merged
 
+def task2_sorting(orders):
+    print("\n--- Task 2: Insertion Sort vs Merge Sort vs sorted() (Desc by Amount) ---")
+    sample = [{"order_id": f"O{i}", "amount": float(a)} for i, a in enumerate([450, 1200, 300, 950, 1500, 700, 1200, 200], 1)]
+    print("Sample:", [f"{o['order_id']}:{o['amount']:.0f}" for o in sample])
+    print("Insertion Sort (first 3 passes):")
+    ins_demo = insertion_sort_desc(sample, passes=3)
+    print("  Final:", [f"{o['order_id']}:{o['amount']:.0f}" for o in ins_demo])
+    steps = []
+    mrg_demo = merge_sort_desc(sample, trace=steps)
+    print("Merge Sort (first 3 merges):")
+    for idx, line in enumerate(steps[:3], 1):
+        print(f"  Step {idx}: {line}")
+    print("  Final:", [f"{o['order_id']}:{o['amount']:.0f}" for o in mrg_demo])
 
-def run_task_2(orders: List[Order]) -> None:
-    print("\n" + "=" * 72)
-    print("TASK 2: Insertion Sort O(n^2) vs Merge Sort O(n log n) vs Built-in Sort")
-    print("=" * 72)
+    subset = orders[:SORT_SIZE]
+    t0 = time.perf_counter(); r_ins = insertion_sort_desc(subset); ins_ms = (time.perf_counter() - t0) * 1000
+    t0 = time.perf_counter(); r_mrg = merge_sort_desc(subset); mrg_ms = (time.perf_counter() - t0) * 1000
+    t0 = time.perf_counter(); r_py = sorted(subset, key=lambda o: o["amount"], reverse=True); py_ms = (time.perf_counter() - t0) * 1000
+    same = [o["amount"] for o in r_ins] == [o["amount"] for o in r_mrg] == [o["amount"] for o in r_py]
+    print(f"Benchmark ({SORT_SIZE:,} orders): Insertion={ins_ms:.2f} ms | Merge={mrg_ms:.2f} ms | sorted()={py_ms:.2f} ms | Match={same}")
+    print(f"Top 3: {[(o['order_id'], o['amount']) for o in r_py[:3]]}")
 
-    sample = [
-        Order("O1", "C1", 450.0, "2026-10-14 09:00:00"),
-        Order("O2", "C2", 1200.0, "2026-10-14 09:01:00"),
-        Order("O3", "C3", 300.0, "2026-10-14 09:02:00"),
-        Order("O4", "C4", 950.0, "2026-10-14 09:03:00"),
-        Order("O5", "C5", 1500.0, "2026-10-14 09:04:00"),
-        Order("O6", "C6", 700.0, "2026-10-14 09:05:00"),
-        Order("O7", "C7", 1200.0, "2026-10-14 09:06:00"),
-        Order("O8", "C8", 200.0, "2026-10-14 09:07:00"),
-    ]
-    print("Sample input (order_id:amount):", [f"{o.order_id}:{o.amount:.0f}" for o in sample])
-    print("\n[Insertion Sort - first 3 passes (descending by amount)]")
-    ins_sample = insertion_sort_desc(sample, trace_passes=3)
-    print("  Final sorted   :", [f"{o.order_id}:{o.amount:.0f}" for o in ins_sample])
-
-    print("\n[Merge Sort - first 3 merge steps (bottom-up order, descending by amount)]")
-    events: List[str] = []
-    mrg_sample = merge_sort_desc(sample, trace_events=events)
-    for idx, ev in enumerate(events[:3], start=1):
-        print(f"  Merge Step {idx}: {ev}")
-    print("  Final sorted :", [f"{o.order_id}:{o.amount:.0f}" for o in mrg_sample])
-
-    subset = orders[:BENCH_SORT_SIZE]
-
-    t0 = time.perf_counter()
-    res_ins = insertion_sort_desc(subset)
-    ins_s = time.perf_counter() - t0
-
-    t0 = time.perf_counter()
-    res_mrg = merge_sort_desc(subset)
-    mrg_s = time.perf_counter() - t0
-
-    t0 = time.perf_counter()
-    res_tim = sorted(subset, key=lambda o: o.amount, reverse=True)
-    tim_s = time.perf_counter() - t0
-
-    amounts_match = (
-        [o.amount for o in res_ins] == [o.amount for o in res_mrg] == [o.amount for o in res_tim]
-    )
-    print(f"\n[Benchmark on {BENCH_SORT_SIZE:,} orders (descending by amount)]")
-    print(f"  Insertion Sort (O(n^2))     : {ins_s * 1000:9.2f} ms")
-    print(f"  Merge Sort (O(n log n))     : {mrg_s * 1000:9.2f} ms")
-    print(f"  Built-in sorted() (Timsort) : {tim_s * 1000:9.2f} ms")
-    print(f"  All outputs identical       : {amounts_match}")
-    print(f"  Top 3 highest orders        : {[(o.order_id, o.amount) for o in res_tim[:3]]}")
-
-
-def detect_duplicate_orders(orders: List[Order]) -> List[Tuple[Order, Order]]:
-    seen: Dict[Tuple[str, float, str], Order] = {}
-    duplicates: List[Tuple[Order, Order]] = []
-
-    for order in orders:
-        minute_bucket = order.created_at[:16]  # YYYY-MM-DD HH:MM
-        key = (order.customer_id, order.amount, minute_bucket)
+def find_duplicates(orders):
+    seen, dups = {}, []
+    for o in orders:
+        key = (o["customer_id"], o["amount"], o["created_at"][:16])
         if key in seen:
-            duplicates.append((seen[key], order))
+            dups.append((seen[key], o))
         else:
-            seen[key] = order
-    return duplicates
+            seen[key] = o
+    return dups
 
-
-def run_task_3(orders: List[Order]) -> None:
-    print("\n" + "=" * 72)
-    print("TASK 3: Duplicate Order Detection (Hash-Based, Same Minute)")
-    print("=" * 72)
+def task3_duplicates(orders):
+    print("\n--- Task 3: Duplicate Orders (Same Customer, Amount, Minute) ---")
     t0 = time.perf_counter()
-    dups = detect_duplicate_orders(orders)
-    elapsed_ms = (time.perf_counter() - t0) * 1000
+    dups = find_duplicates(orders)
+    ms = (time.perf_counter() - t0) * 1000
+    print(f"Checked {len(orders):,} orders in {ms:.2f} ms | Duplicate pairs: {len(dups)}")
+    for first, dup in dups[:10]:
+        print(f"  {dup['order_id']} duplicates {first['order_id']} | {dup['customer_id']} | {dup['amount']:.2f} | {first['created_at']} vs {dup['created_at']}")
 
-    print(f"Scanned {len(orders):,} orders in {elapsed_ms:.2f} ms")
-    print(f"Duplicate pairs detected: {len(dups)}")
-    for orig, dup in dups[:10]:
-        print(
-            f"  FLAGGED: {dup.order_id} duplicates {orig.order_id} | "
-            f"{dup.customer_id} | amount={dup.amount:.2f} | "
-            f"{orig.created_at} vs {dup.created_at}"
-        )
+class Node:
+    def __init__(self, value, next_node=None):
+        self.value, self.next = value, next_node
 
+class Stack:
+    def __init__(self):
+        self.top, self.size = None, 0
+    def push(self, item):
+        self.top = Node(item, self.top); self.size += 1
+    def pop(self):
+        if self.top is None:
+            raise IndexError("stack is empty")
+        val, self.top = self.top.value, self.top.next
+        self.size -= 1
+        return val
+    def peek(self):
+        if self.top is None:
+            raise IndexError("stack is empty")
+        return self.top.value
 
-class _Node:
-    __slots__ = ("value", "next")
-
-    def __init__(self, value: str, next_node: Optional["_Node"] = None) -> None:
-        self.value = value
-        self.next = next_node
-
-
-class CustomStack:
-    def __init__(self) -> None:
-        self._top: Optional[_Node] = None
-        self._size = 0
-
-    def push(self, item: str) -> None:
-        self._top = _Node(item, self._top)
-        self._size += 1
-
-    def pop(self) -> str:
-        if self._top is None:
-            raise IndexError("pop from empty stack")
-        value = self._top.value
-        self._top = self._top.next
-        self._size -= 1
-        return value
-
-    def peek(self) -> str:
-        if self._top is None:
-            raise IndexError("peek from empty stack")
-        return self._top.value
-
-    def __len__(self) -> int:
-        return self._size
-
-
-class CustomQueue:
-    def __init__(self) -> None:
-        self._head: Optional[_Node] = None
-        self._tail: Optional[_Node] = None
-        self._size = 0
-
-    def enqueue(self, item: str) -> None:
-        node = _Node(item)
-        if self._tail is None:
-            self._head = self._tail = node
+class Queue:
+    def __init__(self):
+        self.head = self.tail = None
+        self.size = 0
+    def enqueue(self, item):
+        node = Node(item)
+        if self.tail is None:
+            self.head = self.tail = node
         else:
-            self._tail.next = node
-            self._tail = node
-        self._size += 1
+            self.tail.next = node; self.tail = node
+        self.size += 1
+    def dequeue(self):
+        if self.head is None:
+            raise IndexError("queue is empty")
+        val, self.head = self.head.value, self.head.next
+        if self.head is None:
+            self.tail = None
+        self.size -= 1
+        return val
 
-    def dequeue(self) -> str:
-        if self._head is None:
-            raise IndexError("dequeue from empty queue")
-        value = self._head.value
-        self._head = self._head.next
-        if self._head is None:
-            self._tail = None
-        self._size -= 1
-        return value
-
-    def __len__(self) -> int:
-        return self._size
-
-
-def run_task_4() -> None:
-    print("\n" + "=" * 72)
-    print("TASK 4: Custom Stack & Queue vs Built-in list & collections.deque")
-    print("=" * 72)
-
-    edit_stack = CustomStack()
-    for action in [
-        "Change address to Bengaluru",
-        "Apply coupon SAVE10",
-        "Update qty from 1 to 3",
-    ]:
-        edit_stack.push(action)
-    print("Custom Stack (Undo Order Edit):")
-    print(f"  Peek top edit : {edit_stack.peek()}")
-    print(f"  Undo 1        : {edit_stack.pop()}")
-    print(f"  Undo 2        : {edit_stack.pop()}")
-    print(f"  Remaining     : {len(edit_stack)}")
-
-    dispatch_q = CustomQueue()
+def task4_stack_queue():
+    print("\n--- Task 4: Custom Stack & Queue vs list & deque ---")
+    edits = Stack()
+    for act in ["Change address to Bengaluru", "Apply coupon SAVE10", "Update qty from 1 to 3"]:
+        edits.push(act)
+    print(f"Undo Stack -> peek='{edits.peek()}', undo1='{edits.pop()}', undo2='{edits.pop()}', left={edits.size}")
+    line = Queue()
     for oid in ["ORD-000101", "ORD-000102", "ORD-000103"]:
-        dispatch_q.enqueue(oid)
-    print("\nCustom Queue (Dispatch Line):")
-    print(f"  Dispatch 1    : {dispatch_q.dequeue()}")
-    print(f"  Dispatch 2    : {dispatch_q.dequeue()}")
-    print(f"  Waiting       : {len(dispatch_q)}")
+        line.enqueue(oid)
+    print(f"Dispatch Queue -> next1={line.dequeue()}, next2={line.dequeue()}, left={line.size}")
+    ops = 50000
+    t0 = time.perf_counter(); s = Stack()
+    for i in range(ops): s.push(i)
+    for _ in range(ops): s.pop()
+    s_ms = (time.perf_counter() - t0) * 1000
+    t0 = time.perf_counter(); ls = []
+    for i in range(ops): ls.append(i)
+    for _ in range(ops): ls.pop()
+    ls_ms = (time.perf_counter() - t0) * 1000
+    t0 = time.perf_counter(); q = Queue()
+    for i in range(ops): q.enqueue(i)
+    for _ in range(ops): q.dequeue()
+    q_ms = (time.perf_counter() - t0) * 1000
+    t0 = time.perf_counter(); dq = deque()
+    for i in range(ops): dq.append(i)
+    for _ in range(ops): dq.popleft()
+    dq_ms = (time.perf_counter() - t0) * 1000
+    print(f"Benchmark ({ops:,} ops): CustomStack={s_ms:.2f} ms vs list={ls_ms:.2f} ms | CustomQueue={q_ms:.2f} ms vs deque={dq_ms:.2f} ms")
 
-    ops = 50_000
+def greedy_change(amount, coins):
+    left, used = amount, []
+    for c in sorted(coins, reverse=True):
+        while left >= c:
+            left -= c; used.append(c)
+    return (len(used), used) if left == 0 else (-1, [])
 
-    t0 = time.perf_counter()
-    cs = CustomStack()
-    for i in range(ops):
-        cs.push(f"edit-{i}")
-    for _ in range(ops):
-        cs.pop()
-    cs_ms = (time.perf_counter() - t0) * 1000
-
-    t0 = time.perf_counter()
-    bs: List[str] = []
-    for i in range(ops):
-        bs.append(f"edit-{i}")
-    for _ in range(ops):
-        bs.pop()
-    bs_ms = (time.perf_counter() - t0) * 1000
-
-    t0 = time.perf_counter()
-    cq = CustomQueue()
-    for i in range(ops):
-        cq.enqueue(f"ORD-{i}")
-    for _ in range(ops):
-        cq.dequeue()
-    cq_ms = (time.perf_counter() - t0) * 1000
-
-    t0 = time.perf_counter()
-    bq: deque[str] = deque()
-    for i in range(ops):
-        bq.append(f"ORD-{i}")
-    for _ in range(ops):
-        bq.popleft()
-    bq_ms = (time.perf_counter() - t0) * 1000
-
-    print(f"\n[Benchmark: {ops:,} push/pop or enqueue/dequeue operations]")
-    print(f"  CustomStack (linked list)   : {cs_ms:7.2f} ms")
-    print(f"  Built-in list (stack)       : {bs_ms:7.2f} ms")
-    print(f"  CustomQueue (linked list)   : {cq_ms:7.2f} ms")
-    print(f"  Built-in collections.deque  : {bq_ms:7.2f} ms")
-
-
-def coin_change_greedy(amount: int, denominations: List[int]) -> Tuple[int, List[int]]:
-    remaining = amount
-    chosen: List[int] = []
-    for coin in sorted(denominations, reverse=True):
-        while remaining >= coin:
-            remaining -= coin
-            chosen.append(coin)
-    if remaining != 0:
-        return -1, []
-    return len(chosen), chosen
-
-
-def coin_change_dp(amount: int, denominations: List[int]) -> Tuple[int, List[int]]:
-    inf = amount + 1
-    dp = [inf] * (amount + 1)
-    prev_coin = [-1] * (amount + 1)
+def dp_change(amount, coins):
+    big = amount + 1
+    dp, pick = [big] * (amount + 1), [-1] * (amount + 1)
     dp[0] = 0
-
     for a in range(1, amount + 1):
-        for coin in denominations:
-            if coin <= a and dp[a - coin] + 1 < dp[a]:
-                dp[a] = dp[a - coin] + 1
-                prev_coin[a] = coin
-
-    if dp[amount] == inf:
+        for c in coins:
+            if c <= a and dp[a - c] + 1 < dp[a]:
+                dp[a], pick[a] = dp[a - c] + 1, c
+    if dp[amount] == big:
         return -1, []
-
-    chosen: List[int] = []
-    cur = amount
+    used, cur = [], amount
     while cur > 0:
-        c = prev_coin[cur]
-        chosen.append(c)
-        cur -= c
-    return dp[amount], chosen
+        used.append(pick[cur]); cur -= pick[cur]
+    return dp[amount], used
 
+def task5_refund_change():
+    print("\n--- Task 5: Refund Notes/Coins (Greedy vs DP) ---")
+    for label, coins, amt in [("INR", [2000, 500, 200, 100, 50, 20, 10, 5, 2, 1], 2893), ("Counterexample 1", [1, 3, 4], 6), ("Counterexample 2", [1, 5, 6, 9], 11)]:
+        gc, gu = greedy_change(amt, coins)
+        dc, du = dp_change(amt, coins)
+        note = "same" if gc == dc else "greedy suboptimal"
+        print(f"{label} {coins}, amount={amt} ({note}): Greedy={gc} {gu} | DP={dc} {du}")
 
-def run_task_5() -> None:
-    print("\n" + "=" * 72)
-    print("TASK 5: Minimum Refund Notes/Coins (Greedy vs Dynamic Programming)")
-    print("=" * 72)
-
-    inr_denoms = [2000, 500, 200, 100, 50, 20, 10, 5, 2, 1]
-    refund = 2893
-    g_cnt, g_coins = coin_change_greedy(refund, inr_denoms)
-    d_cnt, d_coins = coin_change_dp(refund, inr_denoms)
-    print(f"Canonical INR set {inr_denoms}, refund = {refund}:")
-    print(f"  Greedy : {g_cnt} notes/coins -> {g_coins}")
-    print(f"  DP     : {d_cnt} notes/coins -> {d_coins}")
-
-    # coin sets where greedy doesn't give minimum coins
-    bad_denoms = [1, 3, 4]
-    amount = 6
-    g_cnt, g_coins = coin_change_greedy(amount, bad_denoms)
-    d_cnt, d_coins = coin_change_dp(amount, bad_denoms)
-    print(f"\nCounterexample set {bad_denoms}, refund = {amount}:")
-    print(f"  Greedy : {g_cnt} coins -> {g_coins}  (SUBOPTIMAL)")
-    print(f"  DP     : {d_cnt} coins -> {d_coins}  (OPTIMAL)")
-
-    bad_denoms_2 = [1, 5, 6, 9]
-    amount_2 = 11
-    g_cnt2, g_coins2 = coin_change_greedy(amount_2, bad_denoms_2)
-    d_cnt2, d_coins2 = coin_change_dp(amount_2, bad_denoms_2)
-    print(f"\nCounterexample set {bad_denoms_2}, refund = {amount_2}:")
-    print(f"  Greedy : {g_cnt2} coins -> {g_coins2}  (SUBOPTIMAL)")
-    print(f"  DP     : {d_cnt2} coins -> {d_coins2}  (OPTIMAL)")
-
-
-def main() -> None:
-    print("DAY 1 - SET 1: RETAIL ORDER DESK")
-    print(f"Python {sys.version.split()[0]} | Seed={SEED}\n")
-
-    write_local = "--write-csv" in sys.argv
-    temp_path: Optional[Path] = None
-    try:
-        if LOCAL_ORDERS_CSV.exists():
-            csv_path = LOCAL_ORDERS_CSV
-            source_note = f"Loaded existing {LOCAL_ORDERS_CSV.name}"
-        elif write_local:
-            generate_orders_csv(LOCAL_ORDERS_CSV, TOTAL_ORDERS, SEED)
-            csv_path = LOCAL_ORDERS_CSV
-            source_note = f"Generated {LOCAL_ORDERS_CSV.name} ({TOTAL_ORDERS:,} rows)"
-        else:
-            temp_path = Path(tempfile.gettempdir()) / "day1_set1_orders_50k.csv"
-            generate_orders_csv(temp_path, TOTAL_ORDERS, SEED)
-            csv_path = temp_path
-            source_note = (
-                f"Auto-generated deterministic 50,000-row orders.csv in temp storage "
-                f"(use --write-csv to persist locally)"
-            )
-
-        print(f"Data source: {source_note}\n")
-        orders = load_orders_csv(csv_path)
-
-        run_task_1(orders)
-        run_task_2(orders)
-        run_task_3(orders)
-        run_task_4()
-        run_task_5()
-    finally:
-        if temp_path is not None and temp_path.exists():
-            temp_path.unlink(missing_ok=True)
-
-
-if __name__ == "__main__":
-    main()
+print("Day 1 - Set 1: Retail Order Desk")
+csv_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "orders.csv")
+created_csv = False
+try:
+    if not os.path.exists(csv_path):
+        generate_orders_csv(csv_path, TOTAL_ORDERS)
+        created_csv = True
+        print("Generated temporary orders.csv (50,000 rows, seed=42)")
+    else:
+        print("Loaded existing orders.csv")
+    all_orders = load_orders(csv_path)
+    task1_search(all_orders)
+    task2_sorting(all_orders)
+    task3_duplicates(all_orders)
+    task4_stack_queue()
+    task5_refund_change()
+finally:
+    if created_csv and os.path.exists(csv_path):
+        os.remove(csv_path)

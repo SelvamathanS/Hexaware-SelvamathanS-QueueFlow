@@ -1,34 +1,21 @@
-﻿DAY 2 - SET 3: LOGISTICS NETWORK AND DELIVERY WINDOWS
-Python 3.11.9
+﻿Day 2 - Set 3: Logistics Network and Delivery Windows
 
-========================================================================
-TASK 1: Hub Code BST (Insert, Search, Height & Sorted-Input Skew)
-========================================================================
-Balanced insertion order : ['HYD', 'CCU', 'AMD', 'DEL', 'BOM', 'BLR', 'MAA', 'PNQ', 'JAI', 'LKO']
-  Tree height (edges)    : 4 (node-count height = 5)
-  search('PNQ')          : (True, 3) (found, steps)
-  search('COK')          : (False, 3) (found, steps)
+--- Task 1: Hub Code BST & Height ---
+Normal order : ['HYD', 'CCU', 'AMD', 'DEL', 'BOM', 'BLR', 'MAA', 'PNQ', 'JAI', 'LKO']
+  height=4 edges (5 nodes) | search('PNQ')=(True, 3), search('COK')=(False, 3)
+Sorted order : ['AMD', 'BLR', 'BOM', 'CCU', 'DEL', 'HYD', 'JAI', 'LKO', 'MAA', 'PNQ']
+  height=9 edges (10 nodes) | search('PNQ')=(True, 10), search('COK')=(False, 5)
 
-Sorted insertion order   : ['AMD', 'BLR', 'BOM', 'CCU', 'DEL', 'HYD', 'JAI', 'LKO', 'MAA', 'PNQ']
-  Tree height (edges)    : 9 (degenerate chain, n - 1 = 9)
-  search('PNQ')          : (True, 10) (found, steps)
-  search('COK')          : (False, 5) (found, steps)
+--- Task 2: Parcel Tracking & Duplicate Scans ---
+Lookup 'PKT-9001':
+  2026-10-14 08:00 | DEL
+  2026-10-14 11:30 | JAI
+  2026-10-14 18:15 | BOM
+Duplicate same-hub scans:
+  PKT-9002 scanned 2x at BLR: ['2026-10-14 09:10', '2026-10-14 09:14']
+  PKT-9003 scanned 2x at MAA: ['2026-10-14 14:40', '2026-10-14 14:45']
 
-========================================================================
-TASK 2: Parcel Tracking Lookup & Duplicate Same-Hub Scan Detection
-========================================================================
-Sample O(1) tracking lookup for 'PKT-9001':
-  2026-10-14 08:00 | Hub=DEL
-  2026-10-14 11:30 | Hub=JAI
-  2026-10-14 18:15 | Hub=BOM
-
-Duplicate same-hub scans detected: 2
-  ALERT: PKT-9002 scanned 2x at hub BLR -> ['2026-10-14 09:10', '2026-10-14 09:14']
-  ALERT: PKT-9003 scanned 2x at hub MAA -> ['2026-10-14 14:40', '2026-10-14 14:45']
-
-========================================================================
-TASK 3: 10-Hub Network (Adjacency List, BFS Fewest Hops, DFS Reachable)
-========================================================================
+--- Task 3: 10-Hub Network (BFS & DFS) ---
 Adjacency list (10 hubs):
   AMD -> ['BOM', 'DEL', 'JAI', 'PNQ']
   BLR -> ['BOM', 'HYD', 'MAA', 'PNQ']
@@ -46,25 +33,18 @@ BFS fewest-hop routes:
   AMD -> CCU: AMD -> DEL -> CCU (2 hops)
   JAI -> MAA: JAI -> BOM -> BLR -> MAA (3 hops)
 
-DFS traversal order from central depot 'DEL' (10/10 hubs reachable):
+DFS reachable from DEL (10/10 hubs):
   DEL -> AMD -> BOM -> BLR -> HYD -> CCU -> LKO -> MAA -> PNQ -> JAI
 
-========================================================================
-TASK 4: Peak 4-Hour Parcel Sorting Window (Sliding Window)
-========================================================================
-Hourly parcel counts (24h): [420, 310, 260, 240, 380, 520, 690, 810, 920, 870, 760, 740, 790, 850, 980, 1120, 1290, 1340, 1180, 960, 780, 650, 540, 470]
-Peak 4-hour window        : 15:00 to 19:00
-Counts in window          : [1120, 1290, 1340, 1180]
-Total parcels             : 4,930
-Highest 4-hr average      : 1,232.50 parcels/hour
-Matches brute-force       : True
+--- Task 4: Peak 4-Hour Parcel Window ---
+Hourly counts : [420, 310, 260, 240, 380, 520, 690, 810, 920, 870, 760, 740, 790, 850, 980, 1120, 1290, 1340, 1180, 960, 780, 650, 540, 470]
+Peak window   : 15:00 to 19:00 -> [1120, 1290, 1340, 1180]
+Total parcels : 4,930 | Average: 1,232.50/hr
 
-========================================================================
-TASK 5: Two-Pointer Delivery Route Palindrome Check (Hub Codes)
-========================================================================
-  'DEL -> BOM -> HYD -> BOM -> DEL'   -> tokens=['DEL', 'BOM', 'HYD', 'BOM', 'DEL'] | palindrome=True
-  'del / bom - hyD | BOM, del'        -> tokens=['DEL', 'BOM', 'HYD', 'BOM', 'DEL'] | palindrome=True
-  'DEL -> BOM -> MAA -> DEL'          -> tokens=['DEL', 'BOM', 'MAA', 'DEL'] | palindrome=False
-  'BLR -> MAA -> BLR'                 -> tokens=['BLR', 'MAA', 'BLR'] | palindrome=True
-  'DEL'                               -> tokens=['DEL'] | palindrome=True
-  ''                                  -> tokens=[] | palindrome=True
+--- Task 5: Delivery Route Palindrome ---
+  'DEL -> BOM -> HYD -> BOM -> DEL'   -> ['DEL', 'BOM', 'HYD', 'BOM', 'DEL'] | palindrome=True
+  'del / bom - hyD | BOM, del'        -> ['DEL', 'BOM', 'HYD', 'BOM', 'DEL'] | palindrome=True
+  'DEL -> BOM -> MAA -> DEL'          -> ['DEL', 'BOM', 'MAA', 'DEL'] | palindrome=False
+  'BLR -> MAA -> BLR'                 -> ['BLR', 'MAA', 'BLR'] | palindrome=True
+  'DEL'                               -> ['DEL'] | palindrome=True
+  ''                                  -> [] | palindrome=True

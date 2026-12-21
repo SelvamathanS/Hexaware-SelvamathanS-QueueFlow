@@ -6,7 +6,7 @@ Script: [set2_insurance_claims.py](set2_insurance_claims.py) | Output: [output.t
 
 | Task | Solution / Pattern | Time | Space | Key Detail |
 | --- | --- | --- | --- | --- |
-| 1. Claim ID BST | `ClaimBST` (insert, search, 3 traversals) | Insert/Search `O(h)`; Traversals `O(n)` | `O(n)` nodes; `O(h)` stack | `inorder` (left -> root -> right) gives sorted ascending order. |
+| 1. Claim ID BST | `BST` (insert, search, 3 traversals) | Insert/Search `O(h)`; Traversals `O(n)` | `O(n)` nodes; `O(h)` stack | `inorder` (left -> root -> right) gives sorted ascending order. |
 | 2. Duplicate Claims | `dict` on normalized `(policy_no, incident_date)` | `O(n * L)` (`L` = key len) | `O(n)` | `re.sub(r"\s+", "", val).upper()` removes spaces and case differences. |
 | 3. Stage Routing & Loops | Directed graph + BFS + 3-color DFS | `O(V + E)` | `O(V + E)` | BFS gives fewest-hop path; DFS finds directed cycles via gray nodes. |
 | 4. Claims > 100 Streak | Reset sliding window | `O(n)` | `O(1)` | Moves `left = right + 1` whenever `count <= 100`. |
@@ -21,17 +21,17 @@ Script: [set2_insurance_claims.py](set2_insurance_claims.py) | Output: [output.t
 
 | Task | Test Case | Expected | Result |
 | --- | --- | --- | --- |
-| Task 1 (BST) | Empty BST (`inorder()`, `search('CLM-000')`) | `[]` and `False` | Passed (`assert`) |
+| Task 1 (BST) | Empty BST (`inorder()`, `search('CLM-000')`) | `[]` and `False` | Passed |
 | Task 1 (BST) | Duplicate ID (`CLM-250` twice) | Ignored; appears once | Passed |
-| Task 2 (Duplicates) | Empty list `[]` | `[]` | Passed (`assert`) |
-| Task 2 (Duplicates) | Single claim `[C1]` | `[]` | Passed (`assert`) |
-| Task 2 (Duplicates) | Exact dup (`CLM-01` & `CLM-02`) | `EXACT DUPLICATE` | Passed |
-| Task 2 (Duplicates) | Outer spaces + case (`"  pol-1001  "`) | `NEAR-DUPLICATE (case/spacing)` | Passed |
-| Task 2 (Duplicates) | Inner spaces + case (`"POL - 1002"`, `"2026 - 10 - 08"`) | `NEAR-DUPLICATE (case/spacing)` | Passed |
+| Task 2 (Duplicates) | Empty list `[]` | `0 duplicates` | Passed |
+| Task 2 (Duplicates) | Single claim `[C1]` | `0 duplicates` | Passed |
+| Task 2 (Duplicates) | Exact dup (`CLM-01` & `CLM-02`) | `EXACT` | Passed |
+| Task 2 (Duplicates) | Outer spaces + case (`"  pol-1001  "`) | `NEAR-DUPLICATE` | Passed |
+| Task 2 (Duplicates) | Inner spaces + case (`"POL - 1002"`, `"2026 - 10 - 08"`) | `NEAR-DUPLICATE` | Passed |
 | Task 2 (Duplicates) | Same policy/diff date & diff policy/same date | Not flagged | Passed |
 | Task 3 (Graph) | Unreachable (`settlement -> registration`) | `None` | Passed |
 | Task 3 (Graph) | DAG vs loop (`surveyor -> assessment`) | `None` vs `assessment -> surveyor -> assessment` | Passed |
-| Task 4 (Window) | Empty list `[]` | `(0, -1, -1)` | Passed |
+| Task 4 (Window) | Empty list `[]` | `len=0, range=(-1..-1)` | Passed |
 | Task 4 (Window) | Exactly `100` | Resets streak (`>` required) | Passed |
-| Task 4 (Window) | All `> 100` | Length `4` | Passed |
-| Task 5 (Merge) | Both empty, one empty, interleaved + dup `CLM-105` | Matches `sorted(a + b)` | Passed (`assert`) |
+| Task 4 (Window) | All `> 100` | `len=4` | Passed |
+| Task 5 (Merge) | Both empty, one empty, interleaved + dup `CLM-105` | Matches `sorted(a + b)` | Passed |

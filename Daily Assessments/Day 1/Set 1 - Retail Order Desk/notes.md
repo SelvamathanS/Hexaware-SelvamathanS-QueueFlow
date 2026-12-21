@@ -4,19 +4,19 @@ Script: [set1_retail_order_desk.py](set1_retail_order_desk.py) | Output: [output
 
 ## Data Note
 
-Only a 50-row `orders_sample.csv` is saved in the repo. The script reads `orders.csv` if present; otherwise it generates 50,000 rows (`seed=42`, with 5 duplicate pairs) in a temp file and cleans it up on exit. Pass `--write-csv` to keep `orders.csv`.
+Only a 50-row `orders_sample.csv` is saved in the repo. The script reads `orders.csv` if present; otherwise it generates 50,000 rows (`seed=42`, with 5 duplicate pairs) in the script folder and deletes it when done.
 
 ## Complexity & Why We Picked Each DS
 
 | Task | Approach / DS | Time (Best / Avg / Worst) | Space | Result | Reason |
 | --- | --- | --- | --- | --- | --- |
-| 1. Order Lookup | Linear search (`list`) | `O(1)` / `O(n)` / `O(n)` | `O(1)` | `1,299.586 ms` (avg `24,388.5` cmp) | Works unsorted, but slow for 50k rows. |
-| 1. Order Lookup | Binary search (sorted `list`) | `O(1)` / `O(log n)` / `O(log n)` | `O(1)` | `3.285 ms` (avg `14.6` cmp) | Cuts range in half each step (max 16 cmp). **395.6x faster**. |
-| 2. Dispatch Sort | Insertion sort (desc) | `O(n)` / `O(n^2)` / `O(n^2)` | `O(1)` | `11,227.70 ms` (10k rows) | Simple, stable, in-place. Only good for small or nearly sorted lists. |
-| 2. Dispatch Sort | Merge sort (desc) | `O(n log n)` / `O(n log n)` / `O(n log n)` | `O(n)` | `62.53 ms` (10k rows) | Always `O(n log n)` and stable (`>=` keeps order on ties). |
-| 2. Dispatch Sort | `sorted()` (Timsort) | `O(n)` / `O(n log n)` / `O(n log n)` | `O(n)` | `7.00 ms` (10k rows) | Built-in C implementation, fastest in real code. |
-| 3. Duplicate Check | `dict` keyed by `(customerId, amount, YYYY-MM-DD HH:MM)` | `O(n)` / `O(n)` / `O(n^2)`* | `O(n)` | `60.76 ms` (50k rows, 5 pairs) | Single pass instead of nested loops. *(Minute buckets miss `:59` -> `:00` pairs; Set 2 handles exact 60s gap.)* |
-| 4. Undo & Dispatch | Linked-list Stack/Queue vs `list`/`deque` | `O(1)` per op | `O(n)` | Stack: `167.52` vs `38.07 ms`; Queue: `130.83` vs `51.81 ms` | Both avoid `list.pop(0)` shifting. Built-in `list`/`deque` are faster since they're in C. |
+| 1. Order Lookup | Linear search (`list`) | `O(1)` / `O(n)` / `O(n)` | `O(1)` | `2,483.765 ms` (avg `24,388.5` cmp) | Works unsorted, but slow for 50k rows. |
+| 1. Order Lookup | Binary search (sorted `list`) | `O(1)` / `O(log n)` / `O(log n)` | `O(1)` | `20.823 ms` (avg `14.6` cmp) | Cuts range in half each step (max 16 cmp). **119.3x faster**. |
+| 2. Dispatch Sort | Insertion sort (desc) | `O(n)` / `O(n^2)` / `O(n^2)` | `O(1)` | `25,036.77 ms` (10k rows) | Simple, stable, in-place. Only good for small or nearly sorted lists. |
+| 2. Dispatch Sort | Merge sort (desc) | `O(n log n)` / `O(n log n)` / `O(n log n)` | `O(n)` | `173.89 ms` (10k rows) | Always `O(n log n)` and stable (`>=` keeps order on ties). |
+| 2. Dispatch Sort | `sorted()` (Timsort) | `O(n)` / `O(n log n)` / `O(n log n)` | `O(n)` | `6.84 ms` (10k rows) | Built-in C implementation, fastest in real code. |
+| 3. Duplicate Check | `dict` keyed by `(customerId, amount, YYYY-MM-DD HH:MM)` | `O(n)` / `O(n)` / `O(n^2)`* | `O(n)` | `79.85 ms` (50k rows, 5 pairs) | Single pass instead of nested loops. *(Minute buckets miss `:59` -> `:00` pairs; Set 2 handles exact 60s gap.)* |
+| 4. Undo & Dispatch | Linked-list Stack/Queue vs `list`/`deque` | `O(1)` per op | `O(n)` | Stack: `122.71` vs `13.61 ms`; Queue: `83.22` vs `10.17 ms` | Both avoid `list.pop(0)` shifting. Built-in `list`/`deque` are faster since they're in C. |
 | 5. Refund Change | Greedy vs DP | Greedy: `O(d log d + amt/min)`; DP: `O(amount * d)` | Greedy: `O(1)`; DP: `O(amount)` | INR `2893`: both `9`; `[1,3,4]` for `6`: Greedy `3`, DP `2` | Greedy only works on standard coin sets like INR. DP always finds the minimum. |
 
 *\*Worst-case hashing with heavy collisions; in practice `O(n)`.*

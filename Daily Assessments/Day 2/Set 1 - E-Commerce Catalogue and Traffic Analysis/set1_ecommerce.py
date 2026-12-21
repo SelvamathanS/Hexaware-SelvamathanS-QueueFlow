@@ -1,52 +1,41 @@
-# Day 2 - Set 1: E-Commerce Catalogue and Traffic Analysis
-
-from __future__ import annotations
-
 import random
-import sys
 import time
 from collections import deque
-from typing import Dict, List, Optional, Tuple
-
 
 SEED = 42
-SKU_COUNT = 100_000
-SKU_LOOKUP_COUNT = 10_000
+SKU_COUNT = 100000
+LOOKUP_COUNT = 10000
 
 
-class CategoryNode:
-    __slots__ = ("key", "left", "right")
-
-    def __init__(self, key: str) -> None:
+class Node:
+    def __init__(self, key):
         self.key = key
-        self.left: Optional["CategoryNode"] = None
-        self.right: Optional["CategoryNode"] = None
+        self.left = None
+        self.right = None
 
 
-class CategoryBST:
-    def __init__(self) -> None:
-        self.root: Optional[CategoryNode] = None
+class BST:
+    def __init__(self):
+        self.root = None
 
-    def insert(self, key: str) -> None:
+    def insert(self, key):
         if self.root is None:
-            self.root = CategoryNode(key)
+            self.root = Node(key)
             return
         cur = self.root
-        while True:
+        while cur.key != key:
             if key < cur.key:
                 if cur.left is None:
-                    cur.left = CategoryNode(key)
+                    cur.left = Node(key)
                     return
                 cur = cur.left
-            elif key > cur.key:
+            else:
                 if cur.right is None:
-                    cur.right = CategoryNode(key)
+                    cur.right = Node(key)
                     return
                 cur = cur.right
-            else:
-                return  # ignore duplicates
 
-    def search(self, key: str) -> bool:
+    def search(self, key):
         cur = self.root
         while cur is not None:
             if key == cur.key:
@@ -54,350 +43,226 @@ class CategoryBST:
             cur = cur.left if key < cur.key else cur.right
         return False
 
-    def inorder(self) -> List[str]:
-        out: List[str] = []
+    def traverse(self, mode):
+        out = []
 
-        def _dfs(node: Optional[CategoryNode]) -> None:
+        def walk(node):
             if node is None:
                 return
-            _dfs(node.left)
-            out.append(node.key)
-            _dfs(node.right)
+            if mode == "pre":
+                out.append(node.key)
+            walk(node.left)
+            if mode == "in":
+                out.append(node.key)
+            walk(node.right)
+            if mode == "post":
+                out.append(node.key)
 
-        _dfs(self.root)
-        return out
-
-    def preorder(self) -> List[str]:
-        out: List[str] = []
-
-        def _dfs(node: Optional[CategoryNode]) -> None:
-            if node is None:
-                return
-            out.append(node.key)
-            _dfs(node.left)
-            _dfs(node.right)
-
-        _dfs(self.root)
-        return out
-
-    def postorder(self) -> List[str]:
-        out: List[str] = []
-
-        def _dfs(node: Optional[CategoryNode]) -> None:
-            if node is None:
-                return
-            _dfs(node.left)
-            _dfs(node.right)
-            out.append(node.key)
-
-        _dfs(self.root)
+        walk(self.root)
         return out
 
 
-def run_task_1() -> None:
-    print("=" * 72)
-    print("TASK 1: Category BST (Insert, Search, 3 Traversals on 15 Categories)")
-    print("=" * 72)
-    categories = [
-        "Home", "Electronics", "Toys", "Books", "Fashion",
-        "Sports", "Beauty", "Automotive", "Grocery", "Kitchen",
-        "Furniture", "Footwear", "Pets", "Stationery", "Watches",
-    ]
-    bst = CategoryBST()
-    for cat in categories:
-        bst.insert(cat)
-
-    print(f"Inserted {len(categories)} categories:")
-    print(" ", categories)
-    print("\nInorder   (sorted alphabetical):", bst.inorder())
-    print("Preorder  (root-left-right)    :", bst.preorder())
-    print("Postorder (left-right-root)    :", bst.postorder())
-    print("\nSearch checks:")
-    for query in ["Kitchen", "Watches", "Drones"]:
-        print(f"  search('{query}') -> {bst.search(query)}")
-
-
-class ChainingHashTable:
-    def __init__(self, capacity: int = 8) -> None:
-        self.capacity = capacity
-        self.buckets: List[List[Tuple[str, float]]] = [[] for _ in range(capacity)]
-        self.size = 0
+class HashTable:
+    def __init__(self, size=8):
+        self.size = size
+        self.buckets = [[] for _ in range(size)]
         self.collisions = 0
 
-    def _hash(self, key: str) -> int:
-        # simple rolling hash so collisions are easy to reproduce
-        h = 0
+    def _hash(self, key):
+        total = 0
         for ch in key:
-            h = (h * 31 + ord(ch)) % self.capacity
-        return h
+            total = (total * 31 + ord(ch)) % self.size
+        return total
 
-    def put(self, key: str, value: float) -> int:
+    def put(self, key, value):
         idx = self._hash(key)
         bucket = self.buckets[idx]
-        for pos, (k, _) in enumerate(bucket):
+        for i, (k, _) in enumerate(bucket):
             if k == key:
-                bucket[pos] = (key, value)
+                bucket[i] = (key, value)
                 return idx
         if bucket:
             self.collisions += 1
         bucket.append((key, value))
-        self.size += 1
         return idx
 
-    def get(self, key: str) -> Optional[float]:
-        idx = self._hash(key)
-        for k, v in self.buckets[idx]:
+    def get(self, key):
+        for k, v in self.buckets[self._hash(key)]:
             if k == key:
                 return v
         return None
 
 
-def run_task_2() -> None:
-    print("\n" + "=" * 72)
-    print("TASK 2: Chaining Hash Table (Collision Demo) vs Built-in dict (100k SKUs)")
-    print("=" * 72)
-
-    small_ht = ChainingHashTable(capacity=5)
-    demo_skus = [
-        ("SKU-101", 499.0),
-        ("SKU-106", 799.0),  # collides with SKU-101 mod 5
-        ("SKU-202", 1299.0),
-        ("SKU-303", 249.0),
-        ("SKU-404", 1999.0),
+def task1_categories():
+    categories = [
+        "Home", "Electronics", "Toys", "Books", "Fashion",
+        "Sports", "Beauty", "Automotive", "Grocery", "Kitchen",
+        "Furniture", "Footwear", "Pets", "Stationery", "Watches",
     ]
-    print("Small ChainingHashTable (capacity=5) insertions:")
-    for sku, price in demo_skus:
-        bucket_idx = small_ht.put(sku, price)
-        print(f"  put('{sku}', {price}) -> bucket[{bucket_idx}]")
-    print(f"Total collisions observed: {small_ht.collisions}")
-    print("Bucket contents:")
-    for i, bucket in enumerate(small_ht.buckets):
-        if bucket:
-            print(f"  bucket[{i}] -> {bucket}")
-    print(f"Lookup colliding key 'SKU-106' -> {small_ht.get('SKU-106')}")
+    tree = BST()
+    for name in categories:
+        tree.insert(name)
+    print(f"Categories ({len(categories)}): {categories}")
+    print(f"Inorder   : {tree.traverse('in')}")
+    print(f"Preorder  : {tree.traverse('pre')}")
+    print(f"Postorder : {tree.traverse('post')}")
+    for item in ["Kitchen", "Watches", "Drones"]:
+        print(f"Search '{item}': {tree.search(item)}")
+
+
+def task2_sku_lookup():
+    small = HashTable(size=5)
+    demo = [("SKU-101", 499.0), ("SKU-106", 799.0), ("SKU-202", 1299.0), ("SKU-303", 249.0), ("SKU-404", 1999.0)]
+    print("Small hash table (size=5, SKU-101 and SKU-106 collide):")
+    for sku, price in demo:
+        print(f"  {sku} ({price}) -> bucket[{small.put(sku, price)}]")
+    print(f"Collisions: {small.collisions} | Lookup 'SKU-106': {small.get('SKU-106')}")
+    for i, b in enumerate(small.buckets):
+        if b:
+            print(f"  bucket[{i}] = {b}")
 
     rng = random.Random(SEED)
     skus = [(f"SKU-{i:06d}", round(rng.uniform(49.0, 9999.0), 2)) for i in range(SKU_COUNT)]
-    queries = [f"SKU-{rng.randrange(SKU_COUNT):06d}" for _ in range(SKU_LOOKUP_COUNT)]
+    queries = [f"SKU-{rng.randrange(SKU_COUNT):06d}" for _ in range(LOOKUP_COUNT)]
 
-    builtin_map: Dict[str, float] = {}
+    sku_dict = {}
     t0 = time.perf_counter()
     for k, v in skus:
-        builtin_map[k] = v
-    dict_build_ms = (time.perf_counter() - t0) * 1000
-
+        sku_dict[k] = v
+    dict_build = (time.perf_counter() - t0) * 1000
     t0 = time.perf_counter()
-    dict_hits = sum(1 for q in queries if builtin_map.get(q) is not None)
-    dict_lookup_ms = (time.perf_counter() - t0) * 1000
+    dict_hits = sum(1 for q in queries if sku_dict.get(q) is not None)
+    dict_lookup = (time.perf_counter() - t0) * 1000
 
-    # size ~1.3x n to keep chains short
-    custom_ht = ChainingHashTable(capacity=131_071)
+    table = HashTable(size=131071)
     t0 = time.perf_counter()
     for k, v in skus:
-        custom_ht.put(k, v)
-    custom_build_ms = (time.perf_counter() - t0) * 1000
-
+        table.put(k, v)
+    ht_build = (time.perf_counter() - t0) * 1000
     t0 = time.perf_counter()
-    custom_hits = sum(1 for q in queries if custom_ht.get(q) is not None)
-    custom_lookup_ms = (time.perf_counter() - t0) * 1000
+    ht_hits = sum(1 for q in queries if table.get(q) is not None)
+    ht_lookup = (time.perf_counter() - t0) * 1000
 
-    print(f"\n[Benchmark: {SKU_COUNT:,} SKUs, {SKU_LOOKUP_COUNT:,} random lookups]")
-    print(f"  ChainingHashTable (cap=131,071): build={custom_build_ms:7.2f} ms | lookup={custom_lookup_ms:6.2f} ms | hits={custom_hits} | collisions={custom_ht.collisions:,}")
-    print(f"  Built-in dict (C open-addr)    : build={dict_build_ms:7.2f} ms | lookup={dict_lookup_ms:6.2f} ms | hits={dict_hits}")
-    print(f"  Lookup speedup                 : dict is {custom_lookup_ms / dict_lookup_ms:,.1f}x faster")
-
-
-def build_deploy_graph(services: List[str], deps: List[Tuple[str, str]]) -> Dict[str, List[str]]:
-    # edge direction: depends_on -> service (deploy dependency first)
-    adj: Dict[str, List[str]] = {s: [] for s in services}
-    for svc, req in deps:
-        adj[req].append(svc)
-    for s in adj:
-        adj[s].sort()
-    return adj
+    print(f"\nBenchmark ({SKU_COUNT:,} SKUs, {LOOKUP_COUNT:,} lookups):")
+    print(f"  HashTable : build={ht_build:.2f} ms, lookup={ht_lookup:.2f} ms, hits={ht_hits}, collisions={table.collisions:,}")
+    print(f"  dict      : build={dict_build:.2f} ms, lookup={dict_lookup:.2f} ms, hits={dict_hits}")
+    print(f"  Speedup   : dict is {ht_lookup / dict_lookup:.1f}x faster")
 
 
-def topo_sort_bfs_kahn(adj: Dict[str, List[str]]) -> Tuple[Optional[List[str]], bool]:
-    indegree = {u: 0 for u in adj}
-    for u in adj:
-        for v in adj[u]:
-            indegree[v] += 1
+def build_graph(services, deps):
+    # edge points from dependency -> dependent service
+    graph = {s: [] for s in services}
+    for svc, needed in deps:
+        graph[needed].append(svc)
+    for s in graph:
+        graph[s].sort()
+    return graph
 
-    queue = deque(sorted(u for u, d in indegree.items() if d == 0))
-    order: List[str] = []
+
+def topo_bfs(graph):
+    indegree = {n: 0 for n in graph}
+    for n in graph:
+        for nxt in graph[n]:
+            indegree[nxt] += 1
+    queue = deque(sorted(n for n, d in indegree.items() if d == 0))
+    order = []
     while queue:
-        u = queue.popleft()
-        order.append(u)
-        for v in adj[u]:
-            indegree[v] -= 1
-            if indegree[v] == 0:
-                queue.append(v)
-
-    if len(order) != len(adj):
-        return None, True
-    return order, False
+        cur = queue.popleft()
+        order.append(cur)
+        for nxt in graph[cur]:
+            indegree[nxt] -= 1
+            if indegree[nxt] == 0:
+                queue.append(nxt)
+    return (order, False) if len(order) == len(graph) else (None, True)
 
 
-def topo_sort_dfs_and_cycle(adj: Dict[str, List[str]]) -> Tuple[Optional[List[str]], Optional[List[str]]]:
-    color: Dict[str, int] = {u: 0 for u in adj}  # 0=unvisited, 1=visiting, 2=done
-    postorder: List[str] = []
-    stack_path: List[str] = []
+def topo_dfs(graph):
+    state = {n: 0 for n in graph}  # 0=new, 1=visiting, 2=done
+    post, path = [], []
 
-    def _dfs(u: str) -> Optional[List[str]]:
-        color[u] = 1
-        stack_path.append(u)
-        for v in adj[u]:
-            if color[v] == 1:
-                idx = stack_path.index(v)
-                return stack_path[idx:] + [v]
-            if color[v] == 0:
-                cyc = _dfs(v)
-                if cyc is not None:
+    def dfs(u):
+        state[u] = 1
+        path.append(u)
+        for v in graph[u]:
+            if state[v] == 1:
+                return path[path.index(v):] + [v]
+            if state[v] == 0:
+                cyc = dfs(v)
+                if cyc:
                     return cyc
-        stack_path.pop()
-        color[u] = 2
-        postorder.append(u)
+        path.pop()
+        state[u] = 2
+        post.append(u)
         return None
 
-    for node in sorted(adj):
-        if color[node] == 0:
-            cyc = _dfs(node)
-            if cyc is not None:
+    for node in sorted(graph):
+        if state[node] == 0:
+            cyc = dfs(node)
+            if cyc:
                 return None, cyc
-
-    postorder.reverse()
-    return postorder, None
+    return post[::-1], None
 
 
-def run_task_3() -> None:
-    print("\n" + "=" * 72)
-    print("TASK 3: Microservice Deployment Order (BFS/DFS) & Circular Dependency")
-    print("=" * 72)
-
+def task3_microservices():
     services = ["inventory", "pricing", "cart", "auth", "payment", "fraud_check", "checkout", "notification"]
-    dependencies = [
-        ("cart", "pricing"),
-        ("pricing", "inventory"),
-        ("cart", "auth"),
-        ("payment", "fraud_check"),
-        ("checkout", "cart"),
-        ("checkout", "payment"),
-        ("notification", "checkout"),
-    ]
-    dag = build_deploy_graph(services, dependencies)
-    print("DAG dependency edges (deploy-before -> dependent):")
-    for u in sorted(dag):
-        print(f"  {u:12s} -> {dag[u]}")
+    deps = [("cart", "pricing"), ("pricing", "inventory"), ("cart", "auth"), ("payment", "fraud_check"), ("checkout", "cart"), ("checkout", "payment"), ("notification", "checkout")]
+    graph = build_graph(services, deps)
+    print("Dependency graph (deploy first -> dependent):")
+    for node in sorted(graph):
+        print(f"  {node:12s} -> {graph[node]}")
+    bfs_order, bfs_cyc = topo_bfs(graph)
+    dfs_order, dfs_cyc = topo_dfs(graph)
+    print(f"BFS order: {bfs_order} (cycle={bfs_cyc})")
+    print(f"DFS order: {dfs_order} (cycle={dfs_cyc is not None})")
 
-    bfs_order, bfs_cyc = topo_sort_bfs_kahn(dag)
-    dfs_order, dfs_cyc = topo_sort_dfs_and_cycle(dag)
-    print(f"\nValid deployment order (BFS Kahn's) : {bfs_order} | cycle={bfs_cyc}")
-    print(f"Valid deployment order (DFS)        : {dfs_order} | cycle={dfs_cyc is not None}")
-
-    # creates cycle: cart -> pricing -> inventory -> cart
-    cyclic_deps = dependencies + [("inventory", "cart")]
-    cyc_graph = build_deploy_graph(services, cyclic_deps)
-    _, has_cyc_bfs = topo_sort_bfs_kahn(cyc_graph)
-    _, found_cycle = topo_sort_dfs_and_cycle(cyc_graph)
-    print(f"\nCyclic graph check (added inventory depends on cart):")
-    print(f"  BFS Kahn's detected cycle : {has_cyc_bfs}")
-    print(f"  DFS detected cycle path   : {' -> '.join(found_cycle) if found_cycle else None}")
+    cyclic = build_graph(services, deps + [("inventory", "cart")])
+    print(f"With ('inventory', 'cart') -> BFS cycle={topo_bfs(cyclic)[1]}, DFS path={' -> '.join(topo_dfs(cyclic)[1])}")
 
 
-def busiest_window_sliding(rpm: List[int], window_size: int = 180) -> Tuple[int, int, int]:
-    if window_size <= 0 or window_size > len(rpm):
-        raise ValueError("Invalid window size")
-    cur_sum = sum(rpm[:window_size])
-    best_sum = cur_sum
-    best_start = 0
-    for right in range(window_size, len(rpm)):
-        cur_sum += rpm[right] - rpm[right - window_size]
-        if cur_sum > best_sum:
-            best_sum = cur_sum
-            best_start = right - window_size + 1
-    return best_start, best_start + window_size, best_sum
-
-
-def _fmt_hhmm(minute: int) -> str:
-    return f"{minute // 60:02d}:{minute % 60:02d}"
-
-
-def run_task_4() -> None:
-    print("\n" + "=" * 72)
-    print("TASK 4: Busiest 3-Hour Traffic Window (Sliding Window over 24 Hours)")
-    print("=" * 72)
+def task4_traffic_window():
     rng = random.Random(SEED)
-    rpm: List[int] = []
-    for m in range(1_440):
-        hour = m // 60
-        base = 120
-        if 18 <= hour < 21:      # evening peak
-            base = 650
-        elif 10 <= hour < 14:    # midday bump
-            base = 380
-        elif 0 <= hour < 6:      # quiet hours
-            base = 45
-        rpm.append(base + rng.randint(-20, 40))
-
-    start, end, total_req = busiest_window_sliding(rpm, window_size=180)
-    bf_max = max(sum(rpm[i : i + 180]) for i in range(len(rpm) - 180 + 1))
-
-    print(f"Total minutes analyzed : {len(rpm):,} (24 hours)")
-    print(f"Window size            : 180 minutes (3 hours)")
-    print(f"Busiest window         : {_fmt_hhmm(start)} to {_fmt_hhmm(end)} (indices {start}..{end - 1})")
-    print(f"Total requests         : {total_req:,}")
-    print(f"Average RPM            : {total_req / 180:.2f}")
-    print(f"Matches brute-force    : {total_req == bf_max}")
+    rpm = [(650 if 18 <= m // 60 < 21 else 380 if 10 <= m // 60 < 14 else 45 if m // 60 < 6 else 120) + rng.randint(-20, 40) for m in range(1440)]
+    win = 180
+    cur_sum = best_sum = sum(rpm[:win])
+    best_start = 0
+    for i in range(win, len(rpm)):
+        cur_sum += rpm[i] - rpm[i - win]
+        if cur_sum > best_sum:
+            best_sum, best_start = cur_sum, i - win + 1
+    end = best_start + win
+    brute = max(sum(rpm[i:i + win]) for i in range(len(rpm) - win + 1))
+    print(f"Minutes analyzed : {len(rpm):,} (window={win} min / 3 hrs)")
+    print(f"Busiest window   : {best_start // 60:02d}:{best_start % 60:02d} to {end // 60:02d}:{end % 60:02d} (indices {best_start}..{end - 1})")
+    print(f"Total requests   : {best_sum:,} (avg {best_sum / win:.2f} RPM) | matches brute={best_sum == brute}")
 
 
-def find_pairs_two_pointer(sorted_vals: List[int], target: int) -> List[Tuple[int, int]]:
-    left, right = 0, len(sorted_vals) - 1
-    pairs: List[Tuple[int, int]] = []
+def task5_gift_card_pairs():
+    orders = [150, 200, 200, 300, 400, 500, 600, 700, 800, 800, 950, 1000]
+    target, left, right, pairs = 1000, 0, len(orders) - 1, []
     while left < right:
-        s = sorted_vals[left] + sorted_vals[right]
+        s = orders[left] + orders[right]
         if s == target:
-            pairs.append((sorted_vals[left], sorted_vals[right]))
-            lv, rv = sorted_vals[left], sorted_vals[right]
-            while left < right and sorted_vals[left] == lv:
+            a, b = orders[left], orders[right]
+            pairs.append((a, b))
+            while left < right and orders[left] == a:
                 left += 1
-            while left < right and sorted_vals[right] == rv:
+            while left < right and orders[right] == b:
                 right -= 1
         elif s < target:
             left += 1
         else:
             right -= 1
-    return pairs
+    print(f"Sorted orders : {orders}\nTarget        : {target}\nPairs found   : {pairs}")
 
 
-def run_task_5() -> None:
-    print("\n" + "=" * 72)
-    print("TASK 5: Two-Pointer Pair Sum Matching Gift-Card Value")
-    print("=" * 72)
-    order_values = [150, 200, 200, 300, 400, 500, 600, 700, 800, 800, 950, 1000]
-    gift_card = 1000
-    pairs = find_pairs_two_pointer(order_values, gift_card)
-
-    bf_pairs = sorted({
-        (order_values[i], order_values[j])
-        for i in range(len(order_values))
-        for j in range(i + 1, len(order_values))
-        if order_values[i] + order_values[j] == gift_card
-    })
-    print(f"Sorted order values : {order_values}")
-    print(f"Gift-card target    : {gift_card}")
-    print(f"Unique pairs found  : {pairs}")
-    print(f"Matches brute-force : {pairs == bf_pairs}")
-
-
-def main() -> None:
-    print("DAY 2 - SET 1: E-COMMERCE CATALOGUE AND TRAFFIC ANALYSIS")
-    print(f"Python {sys.version.split()[0]} | Seed={SEED}\n")
-    run_task_1()
-    run_task_2()
-    run_task_3()
-    run_task_4()
-    run_task_5()
-
-
-if __name__ == "__main__":
-    main()
+print("Day 2 - Set 1: E-Commerce Catalogue and Traffic Analysis")
+print("\n--- Task 1: Category BST ---")
+task1_categories()
+print("\n--- Task 2: Chaining Hash Table vs dict ---")
+task2_sku_lookup()
+print("\n--- Task 3: Microservice Deploy Order & Cycle Check ---")
+task3_microservices()
+print("\n--- Task 4: Busiest 3-Hour Traffic Window ---")
+task4_traffic_window()
+print("\n--- Task 5: Gift-Card Pair Sum ---")
+task5_gift_card_pairs()

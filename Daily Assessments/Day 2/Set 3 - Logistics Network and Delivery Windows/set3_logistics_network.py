@@ -1,51 +1,39 @@
-# Day 2 - Set 3: Logistics Network and Delivery Windows
-
-from __future__ import annotations
-
 import re
-import sys
 from collections import deque
-from dataclasses import dataclass
-from typing import Dict, List, Optional, Tuple
 
 
-class HubNode:
-    __slots__ = ("code", "left", "right")
-
-    def __init__(self, code: str) -> None:
+class Node:
+    def __init__(self, code):
         self.code = code
-        self.left: Optional["HubNode"] = None
-        self.right: Optional["HubNode"] = None
+        self.left = None
+        self.right = None
 
 
-class HubBST:
-    def __init__(self) -> None:
-        self.root: Optional[HubNode] = None
+class BST:
+    def __init__(self):
+        self.root = None
 
-    def insert(self, code: str) -> None:
+    def insert(self, code):
         code = code.strip().upper()
         if self.root is None:
-            self.root = HubNode(code)
+            self.root = Node(code)
             return
         cur = self.root
-        while True:
+        while cur.code != code:
             if code < cur.code:
                 if cur.left is None:
-                    cur.left = HubNode(code)
+                    cur.left = Node(code)
                     return
                 cur = cur.left
-            elif code > cur.code:
+            else:
                 if cur.right is None:
-                    cur.right = HubNode(code)
+                    cur.right = Node(code)
                     return
                 cur = cur.right
-            else:
-                return
 
-    def search(self, code: str) -> Tuple[bool, int]:
+    def search(self, code):
         code = code.strip().upper()
-        cur = self.root
-        steps = 0
+        cur, steps = self.root, 0
         while cur is not None:
             steps += 1
             if code == cur.code:
@@ -53,213 +41,131 @@ class HubBST:
             cur = cur.left if code < cur.code else cur.right
         return False, steps
 
-    def height(self) -> int:
-        # edge-based height: empty = -1, single node = 0
-        def _h(node: Optional[HubNode]) -> int:
-            if node is None:
-                return -1
-            return 1 + max(_h(node.left), _h(node.right))
-
-        return _h(self.root)
-
-
-def run_task_1() -> None:
-    print("=" * 72)
-    print("TASK 1: Hub Code BST (Insert, Search, Height & Sorted-Input Skew)")
-    print("=" * 72)
-
-    balanced_order = ["HYD", "CCU", "AMD", "DEL", "BOM", "BLR", "MAA", "PNQ", "JAI", "LKO"]
-    sorted_order = sorted(balanced_order)
-
-    bst_bal = HubBST()
-    for code in balanced_order:
-        bst_bal.insert(code)
-
-    bst_skew = HubBST()
-    for code in sorted_order:
-        bst_skew.insert(code)
-
-    print(f"Balanced insertion order : {balanced_order}")
-    print(f"  Tree height (edges)    : {bst_bal.height()} (node-count height = {bst_bal.height() + 1})")
-    print(f"  search('PNQ')          : {bst_bal.search('PNQ')} (found, steps)")
-    print(f"  search('COK')          : {bst_bal.search('COK')} (found, steps)")
-
-    print(f"\nSorted insertion order   : {sorted_order}")
-    print(f"  Tree height (edges)    : {bst_skew.height()} (degenerate chain, n - 1 = {len(sorted_order) - 1})")
-    print(f"  search('PNQ')          : {bst_skew.search('PNQ')} (found, steps)")
-    print(f"  search('COK')          : {bst_skew.search('COK')} (found, steps)")
+    def height(self, node="root"):
+        # edge count: empty = -1, single node = 0
+        if node == "root":
+            node = self.root
+        if node is None:
+            return -1
+        return 1 + max(self.height(node.left), self.height(node.right))
 
 
-@dataclass(frozen=True)
-class ScanEvent:
-    tracking_no: str
-    hub: str
-    timestamp: str
+def task1_hub_bst():
+    normal_order = ["HYD", "CCU", "AMD", "DEL", "BOM", "BLR", "MAA", "PNQ", "JAI", "LKO"]
+    sorted_order = sorted(normal_order)
+    for label, order in [("Normal", normal_order), ("Sorted", sorted_order)]:
+        tree = BST()
+        for code in order:
+            tree.insert(code)
+        h = tree.height()
+        print(f"{label} order : {order}")
+        print(f"  height={h} edges ({h + 1} nodes) | search('PNQ')={tree.search('PNQ')}, search('COK')={tree.search('COK')}")
 
 
-def build_tracking_index_and_check_dups(events: List[ScanEvent]) -> Tuple[Dict[str, List[ScanEvent]], List[Tuple[str, str, List[str]]]]:
-    tracking_map: Dict[str, List[ScanEvent]] = {}
-    hub_scans: Dict[Tuple[str, str], List[str]] = {}
-
-    for ev in events:
-        tracking_map.setdefault(ev.tracking_no, []).append(ev)
-        key = (ev.tracking_no, ev.hub.upper())
-        hub_scans.setdefault(key, []).append(ev.timestamp)
-
-    duplicates = [
-        (trk, hub, times)
-        for (trk, hub), times in hub_scans.items()
-        if len(times) >= 2
-    ]
-    return tracking_map, duplicates
-
-
-def run_task_2() -> None:
-    print("\n" + "=" * 72)
-    print("TASK 2: Parcel Tracking Lookup & Duplicate Same-Hub Scan Detection")
-    print("=" * 72)
-
+def task2_tracking_lookup():
+    # tuple format: (tracking_no, hub, timestamp)
     scans = [
-        ScanEvent("PKT-9001", "DEL", "2026-10-14 08:00"),
-        ScanEvent("PKT-9001", "JAI", "2026-10-14 11:30"),
-        ScanEvent("PKT-9001", "BOM", "2026-10-14 18:15"),  # normal transit
-        ScanEvent("PKT-9002", "BLR", "2026-10-14 09:10"),
-        ScanEvent("PKT-9002", "BLR", "2026-10-14 09:14"),  # duplicate at BLR
-        ScanEvent("PKT-9003", "HYD", "2026-10-14 10:00"),
-        ScanEvent("PKT-9003", "MAA", "2026-10-14 14:40"),
-        ScanEvent("PKT-9003", "MAA", "2026-10-14 14:45"),  # duplicate at MAA
-        ScanEvent("PKT-9004", "CCU", "2026-10-14 07:20"),
+        ("PKT-9001", "DEL", "2026-10-14 08:00"),
+        ("PKT-9001", "JAI", "2026-10-14 11:30"),
+        ("PKT-9001", "BOM", "2026-10-14 18:15"),
+        ("PKT-9002", "BLR", "2026-10-14 09:10"),
+        ("PKT-9002", "BLR", "2026-10-14 09:14"),
+        ("PKT-9003", "HYD", "2026-10-14 10:00"),
+        ("PKT-9003", "MAA", "2026-10-14 14:40"),
+        ("PKT-9003", "MAA", "2026-10-14 14:45"),
+        ("PKT-9004", "CCU", "2026-10-14 07:20"),
     ]
-    tmap, dups = build_tracking_index_and_check_dups(scans)
+    tracking_map, hub_scans = {}, {}
+    for trk, hub, ts in scans:
+        tracking_map.setdefault(trk, []).append((hub, ts))
+        hub_scans.setdefault((trk, hub.upper()), []).append(ts)
+    print("Lookup 'PKT-9001':")
+    for hub, ts in tracking_map["PKT-9001"]:
+        print(f"  {ts} | {hub}")
+    print("Duplicate same-hub scans:")
+    for (trk, hub), times in hub_scans.items():
+        if len(times) >= 2:
+            print(f"  {trk} scanned {len(times)}x at {hub}: {times}")
 
-    print("Sample O(1) tracking lookup for 'PKT-9001':")
-    for ev in tmap["PKT-9001"]:
-        print(f"  {ev.timestamp} | Hub={ev.hub}")
 
-    print(f"\nDuplicate same-hub scans detected: {len(dups)}")
-    for trk, hub, times in dups:
-        print(f"  ALERT: {trk} scanned {len(times)}x at hub {hub} -> {times}")
-
-
-def build_hub_network() -> Dict[str, List[str]]:
+def build_network():
     edges = [
         ("DEL", "JAI"), ("DEL", "LKO"), ("DEL", "AMD"), ("DEL", "CCU"),
-        ("JAI", "AMD"), ("JAI", "BOM"),
-        ("LKO", "CCU"), ("LKO", "HYD"),
-        ("AMD", "BOM"), ("AMD", "PNQ"),
-        ("BOM", "PNQ"), ("BOM", "HYD"), ("BOM", "BLR"),
-        ("PNQ", "HYD"), ("PNQ", "BLR"),
-        ("CCU", "HYD"), ("CCU", "MAA"),
-        ("HYD", "MAA"), ("HYD", "BLR"),
-        ("BLR", "MAA"),
+        ("JAI", "AMD"), ("JAI", "BOM"), ("LKO", "CCU"), ("LKO", "HYD"),
+        ("AMD", "BOM"), ("AMD", "PNQ"), ("BOM", "PNQ"), ("BOM", "HYD"),
+        ("BOM", "BLR"), ("PNQ", "HYD"), ("PNQ", "BLR"), ("CCU", "HYD"),
+        ("CCU", "MAA"), ("HYD", "MAA"), ("HYD", "BLR"), ("BLR", "MAA"),
     ]
-    adj: Dict[str, List[str]] = {}
+    graph = {}
     for u, v in edges:
-        adj.setdefault(u, []).append(v)
-        adj.setdefault(v, []).append(u)
-    for hub in adj:
-        adj[hub].sort()
-    return adj
+        graph.setdefault(u, []).append(v)
+        graph.setdefault(v, []).append(u)
+    for hub in graph:
+        graph[hub].sort()
+    return graph
 
 
-def bfs_fewest_hops(adj: Dict[str, List[str]], start: str, goal: str) -> Optional[List[str]]:
-    if start not in adj or goal not in adj:
-        return None
-    if start == goal:
-        return [start]
-    visited = {start}
-    parent: Dict[str, str] = {}
-    queue = deque([start])
-
+def bfs_route(graph, start, goal):
+    visited, parent, queue = {start}, {}, deque([start])
     while queue:
-        u = queue.popleft()
-        for v in adj[u]:
-            if v not in visited:
-                visited.add(v)
-                parent[v] = u
-                if v == goal:
-                    path = [goal]
-                    while path[-1] != start:
-                        path.append(parent[path[-1]])
-                    path.reverse()
-                    return path
-                queue.append(v)
+        cur = queue.popleft()
+        if cur == goal:
+            path = [goal]
+            while path[-1] != start:
+                path.append(parent[path[-1]])
+            return path[::-1]
+        for nxt in graph.get(cur, []):
+            if nxt not in visited:
+                visited.add(nxt)
+                parent[nxt] = cur
+                queue.append(nxt)
     return None
 
 
-def dfs_reachable(adj: Dict[str, List[str]], depot: str) -> List[str]:
-    visited = set()
-    order: List[str] = []
+def dfs_reachable(graph, depot):
+    visited, order = set(), []
 
-    def _dfs(u: str) -> None:
+    def dfs(u):
         visited.add(u)
         order.append(u)
-        for v in adj.get(u, []):
+        for v in graph.get(u, []):
             if v not in visited:
-                _dfs(v)
+                dfs(v)
 
-    if depot in adj:
-        _dfs(depot)
+    dfs(depot)
     return order
 
 
-def run_task_3() -> None:
-    print("\n" + "=" * 72)
-    print("TASK 3: 10-Hub Network (Adjacency List, BFS Fewest Hops, DFS Reachable)")
-    print("=" * 72)
-    adj = build_hub_network()
-    print(f"Adjacency list ({len(adj)} hubs):")
-    for hub in sorted(adj):
-        print(f"  {hub} -> {adj[hub]}")
-
-    route_queries = [("DEL", "MAA"), ("AMD", "CCU"), ("JAI", "MAA")]
+def task3_hub_network():
+    graph = build_network()
+    print(f"Adjacency list ({len(graph)} hubs):")
+    for hub in sorted(graph):
+        print(f"  {hub} -> {graph[hub]}")
     print("\nBFS fewest-hop routes:")
-    for src, dst in route_queries:
-        path = bfs_fewest_hops(adj, src, dst)
-        hops = len(path) - 1 if path else -1
-        print(f"  {src} -> {dst}: {' -> '.join(path)} ({hops} hops)")
-
-    depot = "DEL"
-    reachable = dfs_reachable(adj, depot)
-    print(f"\nDFS traversal order from central depot '{depot}' ({len(reachable)}/{len(adj)} hubs reachable):")
-    print(f"  {' -> '.join(reachable)}")
+    for start, goal in [("DEL", "MAA"), ("AMD", "CCU"), ("JAI", "MAA")]:
+        path = bfs_route(graph, start, goal)
+        print(f"  {start} -> {goal}: {' -> '.join(path)} ({len(path) - 1} hops)")
+    reachable = dfs_reachable(graph, "DEL")
+    print(f"\nDFS reachable from DEL ({len(reachable)}/{len(graph)} hubs):\n  {' -> '.join(reachable)}")
 
 
-def best_4hr_window(hourly_counts: List[int], k: int = 4) -> Tuple[int, int, int, float]:
-    cur_sum = sum(hourly_counts[:k])
-    best_sum = cur_sum
+def task4_parcel_window():
+    counts = [420, 310, 260, 240, 380, 520, 690, 810, 920, 870, 760, 740, 790, 850, 980, 1120, 1290, 1340, 1180, 960, 780, 650, 540, 470]
+    win = 4
+    cur_sum = best_sum = sum(counts[:win])
     best_start = 0
-    for r in range(k, len(hourly_counts)):
-        cur_sum += hourly_counts[r] - hourly_counts[r - k]
+    for i in range(win, len(counts)):
+        cur_sum += counts[i] - counts[i - win]
         if cur_sum > best_sum:
-            best_sum = cur_sum
-            best_start = r - k + 1
-    return best_start, best_start + k, best_sum, best_sum / k
+            best_sum, best_start = cur_sum, i - win + 1
+    end = best_start + win
+    print(f"Hourly counts : {counts}")
+    print(f"Peak window   : {best_start:02d}:00 to {end:02d}:00 -> {counts[best_start:end]}")
+    print(f"Total parcels : {best_sum:,} | Average: {best_sum / win:,.2f}/hr")
 
 
-def run_task_4() -> None:
-    print("\n" + "=" * 72)
-    print("TASK 4: Peak 4-Hour Parcel Sorting Window (Sliding Window)")
-    print("=" * 72)
-    hourly_parcels = [
-        420, 310, 260, 240, 380, 520,    # 00-05
-        690, 810, 920, 870, 760, 740,    # 06-11
-        790, 850, 980, 1120, 1290, 1340, # 12-17
-        1180, 960, 780, 650, 540, 470,   # 18-23
-    ]
-    s, e, total, avg = best_4hr_window(hourly_parcels, k=4)
-    bf_max = max(sum(hourly_parcels[i : i + 4]) for i in range(len(hourly_parcels) - 3))
-    print(f"Hourly parcel counts (24h): {hourly_parcels}")
-    print(f"Peak 4-hour window        : {s:02d}:00 to {e:02d}:00")
-    print(f"Counts in window          : {hourly_parcels[s:e]}")
-    print(f"Total parcels             : {total:,}")
-    print(f"Highest 4-hr average      : {avg:,.2f} parcels/hour")
-    print(f"Matches brute-force       : {total == bf_max}")
-
-
-def is_route_palindrome(route_desc: str) -> Tuple[bool, List[str]]:
-    # compare hub tokens instead of raw chars so DEL == DEL works cleanly
-    tokens = [tok.upper() for tok in re.findall(r"[A-Za-z0-9]+", route_desc)]
+def is_route_palindrome(route):
+    tokens = [tok.upper() for tok in re.findall(r"[A-Za-z0-9]+", route)]
     left, right = 0, len(tokens) - 1
     while left < right:
         if tokens[left] != tokens[right]:
@@ -269,32 +175,21 @@ def is_route_palindrome(route_desc: str) -> Tuple[bool, List[str]]:
     return True, tokens
 
 
-def run_task_5() -> None:
-    print("\n" + "=" * 72)
-    print("TASK 5: Two-Pointer Delivery Route Palindrome Check (Hub Codes)")
-    print("=" * 72)
-    test_routes = [
-        "DEL -> BOM -> HYD -> BOM -> DEL",
-        "del / bom - hyD | BOM, del",
-        "DEL -> BOM -> MAA -> DEL",
-        "BLR -> MAA -> BLR",
-        "DEL",
-        "",
-    ]
-    for route in test_routes:
-        is_pal, tokens = is_route_palindrome(route)
-        print(f"  {route!r:35s} -> tokens={tokens} | palindrome={is_pal}")
+def task5_route_palindrome():
+    routes = ["DEL -> BOM -> HYD -> BOM -> DEL", "del / bom - hyD | BOM, del", "DEL -> BOM -> MAA -> DEL", "BLR -> MAA -> BLR", "DEL", ""]
+    for route in routes:
+        ok, tokens = is_route_palindrome(route)
+        print(f"  {route!r:35s} -> {tokens} | palindrome={ok}")
 
 
-def main() -> None:
-    print("DAY 2 - SET 3: LOGISTICS NETWORK AND DELIVERY WINDOWS")
-    print(f"Python {sys.version.split()[0]}\n")
-    run_task_1()
-    run_task_2()
-    run_task_3()
-    run_task_4()
-    run_task_5()
-
-
-if __name__ == "__main__":
-    main()
+print("Day 2 - Set 3: Logistics Network and Delivery Windows")
+print("\n--- Task 1: Hub Code BST & Height ---")
+task1_hub_bst()
+print("\n--- Task 2: Parcel Tracking & Duplicate Scans ---")
+task2_tracking_lookup()
+print("\n--- Task 3: 10-Hub Network (BFS & DFS) ---")
+task3_hub_network()
+print("\n--- Task 4: Peak 4-Hour Parcel Window ---")
+task4_parcel_window()
+print("\n--- Task 5: Delivery Route Palindrome ---")
+task5_route_palindrome()

@@ -12,7 +12,7 @@ Python 3.11.9, standard library only, `SEED = 42`.
 
 ## Quick Highlights
 
-- **Set 1 Task 2 (100k SKUs, 10k lookups):** Built-in `dict` `24.54 ms` vs custom `ChainingHashTable` `48.16 ms` (**2.0x faster**). Small table shows collision on `SKU-101` & `SKU-106` (`bucket[4]`).
+- **Set 1 Task 2 (100k SKUs, 10k lookups):** Built-in `dict` `9.70 ms` vs custom `HashTable` `110.74 ms` (**11.4x faster**). Small table shows collision on `SKU-101` & `SKU-106` (`bucket[4]`).
 - **Set 1 Task 3 (Microservices DAG):** Valid deploy orders from both Kahn's BFS and DFS; cycle `cart -> inventory -> pricing -> cart` caught.
 - **Set 2 Task 2 (Claims Hashing):** Normalizing spaces/case catches both exact and near-duplicate claims.
 - **Set 3 Task 1 (Hub BST Skew):** Normal order height `4` (3 steps for `PNQ`); sorted order height `9` (`n - 1`, 10 steps for `PNQ`).

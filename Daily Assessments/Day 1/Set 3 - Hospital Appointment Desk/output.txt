@@ -1,89 +1,40 @@
-﻿DAY 1 - SET 3: HOSPITAL APPOINTMENT DESK
-Python 3.11.9 | Seed=42
+Day 1 - Set 3: Hospital Appointment Desk
 
-========================================================================
-TASK 1: Linear vs Binary Search over 20,000 Patient Records
-========================================================================
+--- Task 1: Linear vs Binary Search (20,000 Patients) ---
 Records: 20,000 | Lookups: 1,000
-  Linear Search : hits=1000, total_time=1251.056 ms, avg_cmp=9,779.0
-  Binary Search : hits=1000, total_time=   5.371 ms, avg_cmp=13.34
-  Speedup       : Binary Search is 232.9x faster
+  Linear: 1475.638 ms, avg cmp=9,779.0
+  Binary:   19.210 ms, avg cmp=13.34
+  Speed : Binary is 76.8x faster
 
-========================================================================
-TASK 2: Selection Sort vs Quick Sort by (urgency, arrival_time)
-========================================================================
-Sample appointments (id, (urgency, arrival_min)):
-  [('A1', (3, 550)), ('A2', (1, 570)), ('A3', (4, 540)), ('A4', (2, 560)), ('A5', (1, 545)), ('A6', (2, 555))]
-
-[Selection Sort full pass trace]
-  Selection Pass 1: [('A5', (1, 545)), ('A2', (1, 570)), ('A3', (4, 540)), ('A4', (2, 560)), ('A1', (3, 550)), ('A6', (2, 555))]
-  Selection Pass 2: [('A5', (1, 545)), ('A2', (1, 570)), ('A3', (4, 540)), ('A4', (2, 560)), ('A1', (3, 550)), ('A6', (2, 555))]
-  Selection Pass 3: [('A5', (1, 545)), ('A2', (1, 570)), ('A6', (2, 555)), ('A4', (2, 560)), ('A1', (3, 550)), ('A3', (4, 540))]
-  Selection Pass 4: [('A5', (1, 545)), ('A2', (1, 570)), ('A6', (2, 555)), ('A4', (2, 560)), ('A1', (3, 550)), ('A3', (4, 540))]
-  Selection Pass 5: [('A5', (1, 545)), ('A2', (1, 570)), ('A6', (2, 555)), ('A4', (2, 560)), ('A1', (3, 550)), ('A3', (4, 540))]
+--- Task 2: Selection Sort vs Quick Sort (Urgency, Arrival) ---
+Sample: [('A1', (3, 550)), ('A2', (1, 570)), ('A3', (4, 540)), ('A4', (2, 560)), ('A5', (1, 545)), ('A6', (2, 555))]
+Selection Sort trace:
+  Pass 1: [('A5', (1, 545)), ('A2', (1, 570)), ('A3', (4, 540)), ('A4', (2, 560)), ('A1', (3, 550)), ('A6', (2, 555))]
+  Pass 2: [('A5', (1, 545)), ('A2', (1, 570)), ('A3', (4, 540)), ('A4', (2, 560)), ('A1', (3, 550)), ('A6', (2, 555))]
+  Pass 3: [('A5', (1, 545)), ('A2', (1, 570)), ('A6', (2, 555)), ('A4', (2, 560)), ('A1', (3, 550)), ('A3', (4, 540))]
+  Pass 4: [('A5', (1, 545)), ('A2', (1, 570)), ('A6', (2, 555)), ('A4', (2, 560)), ('A1', (3, 550)), ('A3', (4, 540))]
+  Pass 5: [('A5', (1, 545)), ('A2', (1, 570)), ('A6', (2, 555)), ('A4', (2, 560)), ('A1', (3, 550)), ('A3', (4, 540))]
   Swaps: 2
-
-[Quick Sort partition trace (median-of-three pivot)]
-  partition(0..5), pivot=(3, 550) -> pivot_idx=4: [('A6', (2, 555)), ('A2', (1, 570)), ('A4', (2, 560)), ('A5', (1, 545)), ('A1', (3, 550)), ('A3', (4, 540))]
-  partition(0..3), pivot=(1, 570) -> pivot_idx=1: [('A5', (1, 545)), ('A2', (1, 570)), ('A4', (2, 560)), ('A6', (2, 555)), ('A1', (3, 550)), ('A3', (4, 540))]
-  partition(2..3), pivot=(2, 560) -> pivot_idx=3: [('A5', (1, 545)), ('A2', (1, 570)), ('A6', (2, 555)), ('A4', (2, 560)), ('A1', (3, 550)), ('A3', (4, 540))]
+Quick Sort trace:
+  partition(0..5), pivot=(3, 550) -> 4: [('A6', (2, 555)), ('A2', (1, 570)), ('A4', (2, 560)), ('A5', (1, 545)), ('A1', (3, 550)), ('A3', (4, 540))]
+  partition(0..3), pivot=(1, 570) -> 1: [('A5', (1, 545)), ('A2', (1, 570)), ('A4', (2, 560)), ('A6', (2, 555)), ('A1', (3, 550)), ('A3', (4, 540))]
+  partition(2..3), pivot=(2, 560) -> 3: [('A5', (1, 545)), ('A2', (1, 570)), ('A6', (2, 555)), ('A4', (2, 560)), ('A1', (3, 550)), ('A3', (4, 540))]
   Swaps: 8
+Benchmark (2,000 appts): Selection swaps=1,988 (1310.58 ms) | Quick swaps=12,810 (11.01 ms) | Speedup=119.0x | Match=True
 
-[Benchmark on 2,000 appointments]
-  Selection Sort : swaps= 1,988, time= 1076.66 ms
-  Quick Sort     : swaps=10,554, time=    9.47 ms
-  Sort keys match: True
-  Note: Selection Sort minimizes swaps (<= n-1), while Quick Sort
-        performs far fewer comparisons (O(n log n) vs O(n^2)) and runs much faster.
+--- Task 3: Double-Booked Slots (Hash Dict vs List Scan) ---
+Checked 5,000 bookings -> Hash: 97 conflicts (2.987 ms) | List: 97 (1003.335 ms) | Speedup=335.9x | Match=True
+  PAT-04892 at 2026-10-14 09:00 (BK-04674 & BK-04911)
+  PAT-04595 at 2026-10-14 09:00 (BK-00169 & BK-04966)
+  PAT-00512 at 2026-10-14 14:45 (BK-02866 & BK-04990)
+  PAT-00010 at 2026-10-14 10:15 (BK-04996 & BK-04997)
+  PAT-00022 at 2026-10-14 14:30 (BK-04998 & BK-04999)
 
-========================================================================
-TASK 3: Double-Booked Slot Detection (Hash Map vs List Scan)
-========================================================================
-Total bookings checked: 5,000
-  Hash Map O(n)    : conflicts=97, time=  2.509 ms
-  List Scan O(n^2) : conflicts=97, time=960.701 ms
-  Speedup          : Hash Map is 382.9x faster
-  Results identical: True
-  Sample conflicts (up to 5):
-    DOUBLE-BOOKED: PAT-04892 at 2026-10-14 09:00 (BK-04674 & BK-04911)
-    DOUBLE-BOOKED: PAT-04595 at 2026-10-14 09:00 (BK-00169 & BK-04966)
-    DOUBLE-BOOKED: PAT-00512 at 2026-10-14 14:45 (BK-02866 & BK-04990)
-    DOUBLE-BOOKED: PAT-00010 at 2026-10-14 10:15 (BK-04996 & BK-04997)
-    DOUBLE-BOOKED: PAT-00022 at 2026-10-14 14:30 (BK-04998 & BK-04999)
+--- Task 4: Walk-In Token Queue & Recent Patients Stack ---
+Walk-in Queue (FIFO) -> serve1='T-01 (PAT-00101)', serve2='T-02 (PAT-00205)', waiting=1
+Recent Stack (LIFO) -> peek='PAT-00319 - Priya N.', back1='PAT-00319 - Priya N.', back2='PAT-00205 - Arjun R.', left=1
 
-========================================================================
-TASK 4: Walk-In Token Queue & Recent Patients Viewed Stack
-========================================================================
-Walk-in Token Line (FIFO):
-  Serving #1 : T-01 (PAT-00101)
-  Serving #2 : T-02 (PAT-00205)
-  Waiting    : 1
-
-Recent Patients Viewed History (LIFO):
-  Most recent (peek) : PAT-00319 - Priya N.
-  Back #1 (pop)      : PAT-00319 - Priya N.
-  Back #2 (pop)      : PAT-00205 - Arjun R.
-  Remaining          : 1
-
-========================================================================
-TASK 5: Max Appointments in a Shift (Dynamic Programming vs Greedy)
-========================================================================
-Available shift slots:
-  S1: 09:00-12:00 (180 min)
-  S2: 09:15-10:00 (45 min)
-  S3: 09:50-10:20 (30 min)
-  S4: 10:15-11:15 (60 min)
-  S5: 11:15-12:00 (45 min)
-  S6: 12:00-13:00 (60 min)
-  S7: 12:30-13:30 (60 min)
-  S8: 13:00-14:00 (60 min)
-
-[Objective A: Maximize NUMBER of appointments]
-  DP (optimal)               : 5 -> ['S2', 'S4', 'S5', 'S6', 'S8']
-  Greedy (earliest start)    : 3 -> ['S1', 'S6', 'S8']
-  Greedy (shortest duration) : 4 -> ['S3', 'S5', 'S6', 'S8']
-  Greedy (earliest finish)   : 5 -> ['S2', 'S4', 'S5', 'S6', 'S8']
-
-[Objective B (Weighted / Different Durations): Maximize TOTAL minutes]
-  DP (optimal)             : 180 min -> ['W2']
-  Greedy (earliest finish) : 120 min -> ['W1', 'W3']  (SUBOPTIMAL)
+--- Task 5: Shift Scheduling (DP vs Greedy) ---
+Slots: ['S1(09:00-12:00)', 'S2(09:15-10:00)', 'S3(09:50-10:20)', 'S4(10:15-11:15)', 'S5(11:15-12:00)', 'S6(12:00-13:00)', 'S7(12:30-13:30)', 'S8(13:00-14:00)']
+Max count -> DP: 5 ['S2', 'S4', 'S5', 'S6', 'S8'] | EarliestStart: 3 ['S1', 'S6', 'S8'] | Shortest: 4 ['S3', 'S5', 'S6', 'S8'] | EarliestFinish: 5 ['S2', 'S4', 'S5', 'S6', 'S8']
+Max minutes (weighted) -> DP: 180 min ['W2'] | Greedy EarliestFinish: 120 min ['W1', 'W3'] (suboptimal)

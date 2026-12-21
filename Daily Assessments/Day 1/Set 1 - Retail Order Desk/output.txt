@@ -1,96 +1,42 @@
-﻿DAY 1 - SET 1: RETAIL ORDER DESK
-Python 3.11.9 | Seed=42
+Day 1 - Set 1: Retail Order Desk
+Generated temporary orders.csv (50,000 rows, seed=42)
 
-Data source: Auto-generated deterministic 50,000-row orders.csv in temp storage (use --write-csv to persist locally)
+--- Task 1: Linear vs Binary Search (50,000 Orders) ---
+Loaded 50,000 orders (ORD-000001 to ORD-050000)
+Best case: Linear(ORD-000001) found=True cmp=1 8.3 us | Binary(ORD-025000) found=True cmp=1 7.8 us
+Typical hit: Linear(ORD-037421) found=True cmp=37,421 3,558.9 us | Binary(ORD-037421) found=True cmp=15 19.7 us
+Not found: Linear(ORD-999999) found=False cmp=50,000 6,479.2 us | Binary(ORD-999999) found=False cmp=16 18.2 us
+500 random lookups -> Linear: 2483.765 ms (avg 24,388.5 cmp) | Binary: 20.823 ms (avg 14.6 cmp) | Speedup: 119.3x
 
-========================================================================
-TASK 1: Linear Search vs Binary Search on 50,000 Orders
-========================================================================
-Loaded 50,000 orders (sample first: ORD-000001, last: ORD-050000)
+--- Task 2: Insertion Sort vs Merge Sort vs sorted() (Desc by Amount) ---
+Sample: ['O1:450', 'O2:1200', 'O3:300', 'O4:950', 'O5:1500', 'O6:700', 'O7:1200', 'O8:200']
+Insertion Sort (first 3 passes):
+  Pass 1: ['O2:1200', 'O1:450', 'O3:300', 'O4:950', 'O5:1500', 'O6:700', 'O7:1200', 'O8:200']
+  Pass 2: ['O2:1200', 'O1:450', 'O3:300', 'O4:950', 'O5:1500', 'O6:700', 'O7:1200', 'O8:200']
+  Pass 3: ['O2:1200', 'O4:950', 'O1:450', 'O3:300', 'O5:1500', 'O6:700', 'O7:1200', 'O8:200']
+  Final: ['O5:1500', 'O2:1200', 'O7:1200', 'O4:950', 'O6:700', 'O1:450', 'O3:300', 'O8:200']
+Merge Sort (first 3 merges):
+  Step 1: depth=2: [450] + [1200] -> [1200, 450]
+  Step 2: depth=2: [300] + [950] -> [950, 300]
+  Step 3: depth=1: [1200, 450] + [950, 300] -> [1200, 950, 450, 300]
+  Final: ['O5:1500', 'O2:1200', 'O7:1200', 'O4:950', 'O6:700', 'O1:450', 'O3:300', 'O8:200']
+Benchmark (10,000 orders): Insertion=25036.77 ms | Merge=173.89 ms | sorted()=6.84 ms | Match=True
+Top 3: [('ORD-001270', 5048.5), ('ORD-003083', 5048.5), ('ORD-004240', 5048.5)]
 
-[Best-case (index 0 for linear / mid for binary)]
-  Linear (ORD-000001): found=True, comparisons=1, time=3.40 us
-  Binary (ORD-025000): found=True, comparisons=1, time=3.80 us
+--- Task 3: Duplicate Orders (Same Customer, Amount, Minute) ---
+Checked 50,000 orders in 79.85 ms | Duplicate pairs: 5
+  ORD-049992 duplicates ORD-049991 | CUST-00101 | 1499.00 | 2026-10-14 09:15:12 vs 2026-10-14 09:15:48
+  ORD-049994 duplicates ORD-049993 | CUST-00202 | 2500.50 | 2026-10-14 11:42:05 vs 2026-10-14 11:42:51
+  ORD-049996 duplicates ORD-049995 | CUST-00303 | 799.00 | 2026-10-14 16:08:10 vs 2026-10-14 16:08:44
+  ORD-049998 duplicates ORD-049997 | CUST-00404 | 4999.00 | 2026-10-14 19:22:01 vs 2026-10-14 19:22:39
+  ORD-050000 duplicates ORD-049999 | CUST-00505 | 350.00 | 2026-10-14 21:05:17 vs 2026-10-14 21:05:59
 
-[Typical hit (ORD-037421)]
-  Linear (ORD-037421): found=True, comparisons=37,421, time=2,604.10 us
-  Binary (ORD-037421): found=True, comparisons=15, time=13.10 us
+--- Task 4: Custom Stack & Queue vs list & deque ---
+Undo Stack -> peek='Update qty from 1 to 3', undo1='Update qty from 1 to 3', undo2='Apply coupon SAVE10', left=1
+Dispatch Queue -> next1=ORD-000101, next2=ORD-000102, left=1
+Benchmark (50,000 ops): CustomStack=122.71 ms vs list=13.61 ms | CustomQueue=83.22 ms vs deque=10.17 ms
 
-[Worst-case (last / missing ORD-999999)]
-  Linear (ORD-999999): found=False, comparisons=50,000, time=4,598.00 us
-  Binary (ORD-999999): found=False, comparisons=16, time=53.60 us
-
-[Benchmark: 500 random lookups over 50,000 records]
-  Linear Search : total=1299.586 ms, avg_comparisons=24,388.5
-  Binary Search : total=3.285 ms, avg_comparisons=14.6
-  Speedup       : Binary Search is 395.6x faster
-
-========================================================================
-TASK 2: Insertion Sort O(n^2) vs Merge Sort O(n log n) vs Built-in Sort
-========================================================================
-Sample input (order_id:amount): ['O1:450', 'O2:1200', 'O3:300', 'O4:950', 'O5:1500', 'O6:700', 'O7:1200', 'O8:200']
-
-[Insertion Sort - first 3 passes (descending by amount)]
-  Insertion Pass 1: ['O2:1200', 'O1:450', 'O3:300', 'O4:950', 'O5:1500', 'O6:700', 'O7:1200', 'O8:200']
-  Insertion Pass 2: ['O2:1200', 'O1:450', 'O3:300', 'O4:950', 'O5:1500', 'O6:700', 'O7:1200', 'O8:200']
-  Insertion Pass 3: ['O2:1200', 'O4:950', 'O1:450', 'O3:300', 'O5:1500', 'O6:700', 'O7:1200', 'O8:200']
-  Final sorted   : ['O5:1500', 'O2:1200', 'O7:1200', 'O4:950', 'O6:700', 'O1:450', 'O3:300', 'O8:200']
-
-[Merge Sort - first 3 merge steps (bottom-up order, descending by amount)]
-  Merge Step 1: depth=2: merge ['450'] + ['1200'] -> ['1200', '450']
-  Merge Step 2: depth=2: merge ['300'] + ['950'] -> ['950', '300']
-  Merge Step 3: depth=1: merge ['1200', '450'] + ['950', '300'] -> ['1200', '950', '450', '300']
-  Final sorted : ['O5:1500', 'O2:1200', 'O7:1200', 'O4:950', 'O6:700', 'O1:450', 'O3:300', 'O8:200']
-
-[Benchmark on 10,000 orders (descending by amount)]
-  Insertion Sort (O(n^2))     :  11227.70 ms
-  Merge Sort (O(n log n))     :     62.53 ms
-  Built-in sorted() (Timsort) :      7.00 ms
-  All outputs identical       : True
-  Top 3 highest orders        : [('ORD-001270', 5048.5), ('ORD-003083', 5048.5), ('ORD-004240', 5048.5)]
-
-========================================================================
-TASK 3: Duplicate Order Detection (Hash-Based, Same Minute)
-========================================================================
-Scanned 50,000 orders in 60.76 ms
-Duplicate pairs detected: 5
-  FLAGGED: ORD-049992 duplicates ORD-049991 | CUST-00101 | amount=1499.00 | 2026-10-14 09:15:12 vs 2026-10-14 09:15:48
-  FLAGGED: ORD-049994 duplicates ORD-049993 | CUST-00202 | amount=2500.50 | 2026-10-14 11:42:05 vs 2026-10-14 11:42:51
-  FLAGGED: ORD-049996 duplicates ORD-049995 | CUST-00303 | amount=799.00 | 2026-10-14 16:08:10 vs 2026-10-14 16:08:44
-  FLAGGED: ORD-049998 duplicates ORD-049997 | CUST-00404 | amount=4999.00 | 2026-10-14 19:22:01 vs 2026-10-14 19:22:39
-  FLAGGED: ORD-050000 duplicates ORD-049999 | CUST-00505 | amount=350.00 | 2026-10-14 21:05:17 vs 2026-10-14 21:05:59
-
-========================================================================
-TASK 4: Custom Stack & Queue vs Built-in list & collections.deque
-========================================================================
-Custom Stack (Undo Order Edit):
-  Peek top edit : Update qty from 1 to 3
-  Undo 1        : Update qty from 1 to 3
-  Undo 2        : Apply coupon SAVE10
-  Remaining     : 1
-
-Custom Queue (Dispatch Line):
-  Dispatch 1    : ORD-000101
-  Dispatch 2    : ORD-000102
-  Waiting       : 1
-
-[Benchmark: 50,000 push/pop or enqueue/dequeue operations]
-  CustomStack (linked list)   :  167.52 ms
-  Built-in list (stack)       :   38.07 ms
-  CustomQueue (linked list)   :  130.83 ms
-  Built-in collections.deque  :   51.81 ms
-
-========================================================================
-TASK 5: Minimum Refund Notes/Coins (Greedy vs Dynamic Programming)
-========================================================================
-Canonical INR set [2000, 500, 200, 100, 50, 20, 10, 5, 2, 1], refund = 2893:
-  Greedy : 9 notes/coins -> [2000, 500, 200, 100, 50, 20, 20, 2, 1]
-  DP     : 9 notes/coins -> [2000, 500, 200, 100, 50, 20, 20, 2, 1]
-
-Counterexample set [1, 3, 4], refund = 6:
-  Greedy : 3 coins -> [4, 1, 1]  (SUBOPTIMAL)
-  DP     : 2 coins -> [3, 3]  (OPTIMAL)
-
-Counterexample set [1, 5, 6, 9], refund = 11:
-  Greedy : 3 coins -> [9, 1, 1]  (SUBOPTIMAL)
-  DP     : 2 coins -> [5, 6]  (OPTIMAL)
+--- Task 5: Refund Notes/Coins (Greedy vs DP) ---
+INR [2000, 500, 200, 100, 50, 20, 10, 5, 2, 1], amount=2893 (same): Greedy=9 [2000, 500, 200, 100, 50, 20, 20, 2, 1] | DP=9 [2000, 500, 200, 100, 50, 20, 20, 2, 1]
+Counterexample 1 [1, 3, 4], amount=6 (greedy suboptimal): Greedy=3 [4, 1, 1] | DP=2 [3, 3]
+Counterexample 2 [1, 5, 6, 9], amount=11 (greedy suboptimal): Greedy=3 [9, 1, 1] | DP=2 [5, 6]

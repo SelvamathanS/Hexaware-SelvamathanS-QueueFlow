@@ -1,398 +1,218 @@
-# Day 1 - Set 2: Retail Banking Transaction Review
-
-from __future__ import annotations
-
 import random
-import sys
 import time
-from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Dict, List, Optional, Tuple
-
 
 SEED = 42
-TXN_COUNT = 100_000
+TXN_COUNT = 100000
 
-
-@dataclass(frozen=True)
-class Transaction:
-    txn_id: str
-    account: str
-    amount: float
-    merchant: str
-    posted_at: str
-    seq_no: int = 0
-
-
-def binary_search_ids(ids: List[str], target: str) -> Tuple[int, int]:
-    low, high = 0, len(ids) - 1
-    comparisons = 0
-    while low <= high:
-        mid = (low + high) // 2
-        comparisons += 1
-        val = ids[mid]
-        if val == target:
-            return mid, comparisons
-        if val < target:
-            low = mid + 1
+def binary_search(ids, target):
+    lo, hi, steps = 0, len(ids) - 1, 0
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        steps += 1
+        if ids[mid] == target:
+            return mid, steps
+        if ids[mid] < target:
+            lo = mid + 1
         else:
-            high = mid - 1
-    return -1, comparisons
+            hi = mid - 1
+    return -1, steps
 
-
-def linear_search_ids(ids: List[str], target: str) -> Tuple[int, int]:
-    comparisons = 0
-    for idx, val in enumerate(ids):
-        comparisons += 1
+def linear_search(ids, target):
+    for i, val in enumerate(ids):
         if val == target:
-            return idx, comparisons
-    return -1, comparisons
+            return i, i + 1
+    return -1, len(ids)
 
-
-def run_task_1() -> None:
-    print("=" * 72)
-    print("TASK 1: Binary Search vs Linear Search on 100,000 Transaction IDs")
-    print("=" * 72)
-    txn_ids = [f"TXN-{i:07d}" for i in range(1, TXN_COUNT + 1)]
-    mid_idx = (len(txn_ids) - 1) // 2
-
-    cases = [
-        ("Best case (binary hits root mid)", txn_ids[mid_idx]),
-        ("First element (index 0)", txn_ids[0]),
-        ("Worst case (not found)", "TXN-9999999"),
-    ]
+def task1_search():
+    print("\n--- Task 1: Binary vs Linear Search (100,000 Sorted IDs) ---")
+    ids = [f"TXN-{i:07d}" for i in range(1, TXN_COUNT + 1)]
+    cases = [("Best (binary mid)", ids[(TXN_COUNT - 1) // 2]), ("First (index 0)", ids[0]), ("Worst (missing)", "TXN-9999999")]
     for label, target in cases:
-        t0 = time.perf_counter()
-        b_idx, b_cmp = binary_search_ids(txn_ids, target)
-        b_us = (time.perf_counter() - t0) * 1e6
-
-        t0 = time.perf_counter()
-        l_idx, l_cmp = linear_search_ids(txn_ids, target)
-        l_us = (time.perf_counter() - t0) * 1e6
-
-        print(f"\n[{label} -> target={target}]")
-        print(f"  Binary Search: idx={b_idx}, comparisons={b_cmp:,}, time={b_us:,.2f} us")
-        print(f"  Linear Search: idx={l_idx}, comparisons={l_cmp:,}, time={l_us:,.2f} us")
-
+        t0 = time.perf_counter(); bi, bc = binary_search(ids, target); bus = (time.perf_counter() - t0) * 1e6
+        t0 = time.perf_counter(); li, lc = linear_search(ids, target); lus = (time.perf_counter() - t0) * 1e6
+        print(f"{label} ({target}): Binary idx={bi} cmp={bc:,} {bus:,.1f} us | Linear idx={li} cmp={lc:,} {lus:,.1f} us")
     rng = random.Random(SEED)
-    queries = [txn_ids[rng.randrange(TXN_COUNT)] for _ in range(1_000)]
+    queries = [ids[rng.randrange(TXN_COUNT)] for _ in range(1000)]
+    t0 = time.perf_counter(); b_cmp = sum(binary_search(ids, q)[1] for q in queries); b_ms = (time.perf_counter() - t0) * 1000
+    t0 = time.perf_counter(); l_cmp = sum(linear_search(ids, q)[1] for q in queries); l_ms = (time.perf_counter() - t0) * 1000
+    print(f"Average (1,000 lookups): Binary avg={b_cmp / 1000:.2f} cmp ({b_ms:.3f} ms) | Linear avg={l_cmp / 1000:,.1f} cmp ({l_ms:.3f} ms)")
+    print(f"Ratio: Linear does {l_cmp / b_cmp:,.1f}x more cmp | Binary is {l_ms / b_ms:,.1f}x faster")
 
-    t0 = time.perf_counter()
-    bin_cmps = sum(binary_search_ids(txn_ids, q)[1] for q in queries)
-    bin_ms = (time.perf_counter() - t0) * 1000
-
-    t0 = time.perf_counter()
-    lin_cmps = sum(linear_search_ids(txn_ids, q)[1] for q in queries)
-    lin_ms = (time.perf_counter() - t0) * 1000
-
-    print(f"\n[Average Case: 1,000 random successful lookups across {TXN_COUNT:,} IDs]")
-    print(f"  Binary Search: avg_comparisons={bin_cmps / 1000:.2f}, total_time={bin_ms:.3f} ms")
-    print(f"  Linear Search: avg_comparisons={lin_cmps / 1000:,.1f}, total_time={lin_ms:.3f} ms")
-    print(f"  Comparison ratio: Linear does {lin_cmps / bin_cmps:,.1f}x more comparisons")
-    print(f"  Time speedup    : Binary is {lin_ms / bin_ms:,.1f}x faster")
-
-
-def insertion_sort_by_date(txns: List[Transaction]) -> List[Transaction]:
-    arr = list(txns)
+def insertion_sort(txns):
+    arr = txns[:]
     for i in range(1, len(arr)):
-        current = arr[i]
-        j = i - 1
-        # strict > keeps equal timestamps in original order
-        while j >= 0 and arr[j].posted_at > current.posted_at:
+        cur, j = arr[i], i - 1
+        # Strict > keeps equal timestamps in original order
+        while j >= 0 and arr[j]["posted_at"] > cur["posted_at"]:
             arr[j + 1] = arr[j]
             j -= 1
-        arr[j + 1] = current
+        arr[j + 1] = cur
     return arr
 
-
-def merge_sort_by_date(txns: List[Transaction]) -> List[Transaction]:
+def merge_sort(txns):
     if len(txns) <= 1:
-        return list(txns)
+        return txns[:]
     mid = len(txns) // 2
-    left = merge_sort_by_date(txns[:mid])
-    right = merge_sort_by_date(txns[mid:])
-
-    merged: List[Transaction] = []
-    i = j = 0
+    left, right = merge_sort(txns[:mid]), merge_sort(txns[mid:])
+    merged, i, j = [], 0, 0
     while i < len(left) and j < len(right):
-        # <= takes left item on ties to keep it stable
-        if left[i].posted_at <= right[j].posted_at:
-            merged.append(left[i])
-            i += 1
+        # <= picks left item first on ties so sort stays stable
+        if left[i]["posted_at"] <= right[j]["posted_at"]:
+            merged.append(left[i]); i += 1
         else:
-            merged.append(right[j])
-            j += 1
-    merged.extend(left[i:])
-    merged.extend(right[j:])
+            merged.append(right[j]); j += 1
+    merged.extend(left[i:]); merged.extend(right[j:])
     return merged
 
-
-def run_task_2() -> None:
-    print("\n" + "=" * 72)
-    print("TASK 2: Statement Sorting (Insertion Sort & Merge Sort) + Stability")
-    print("=" * 72)
-
+def task2_sort_stability():
+    print("\n--- Task 2: Insertion Sort vs Merge Sort (Stability Check) ---")
     statement = [
-        Transaction("TXN-101", "ACC-01", 1200.00, "FreshMart", "2026-10-14 14:30:00", 1),
-        Transaction("TXN-102", "ACC-01", 500.00, "ATM-Cash", "2026-10-14 10:15:00", 2),
-        Transaction("TXN-103", "ACC-01", 25.00, "ATM-Fee", "2026-10-14 10:15:00", 3),
-        Transaction("TXN-104", "ACC-01", 899.00, "MetroRail", "2026-10-14 08:45:00", 4),
-        Transaction("TXN-105", "ACC-01", 10.00, "SMS-AlertFee", "2026-10-14 10:15:00", 5),
-        Transaction("TXN-106", "ACC-01", 340.00, "CafeBean", "2026-10-14 09:00:00", 6),
+        {"id": "TXN-101", "amt": 1200.0, "merchant": "FreshMart", "posted_at": "2026-10-14 14:30:00", "seq": 1},
+        {"id": "TXN-102", "amt": 500.0, "merchant": "ATM-Cash", "posted_at": "2026-10-14 10:15:00", "seq": 2},
+        {"id": "TXN-103", "amt": 25.0, "merchant": "ATM-Fee", "posted_at": "2026-10-14 10:15:00", "seq": 3},
+        {"id": "TXN-104", "amt": 899.0, "merchant": "MetroRail", "posted_at": "2026-10-14 08:45:00", "seq": 4},
+        {"id": "TXN-105", "amt": 10.0, "merchant": "SMS-AlertFee", "posted_at": "2026-10-14 10:15:00", "seq": 5},
+        {"id": "TXN-106", "amt": 340.0, "merchant": "CafeBean", "posted_at": "2026-10-14 09:00:00", "seq": 6},
     ]
-
-    print("Original ledger order (note 3 rows share timestamp 2026-10-14 10:15:00):")
-    for t in statement:
-        print(f"  seq={t.seq_no} | {t.txn_id} | {t.posted_at} | {t.merchant:12s} | {t.amount:7.2f}")
-
-    ins_sorted = insertion_sort_by_date(statement)
-    mrg_sorted = merge_sort_by_date(statement)
-
-    print("\nSorted by posting date (Insertion Sort - STABLE):")
-    for t in ins_sorted:
-        print(f"  seq={t.seq_no} | {t.txn_id} | {t.posted_at} | {t.merchant:12s} | {t.amount:7.2f}")
-
-    print("\nSorted by posting date (Merge Sort - STABLE):")
-    for t in mrg_sorted:
-        print(f"  seq={t.seq_no} | {t.txn_id} | {t.posted_at} | {t.merchant:12s} | {t.amount:7.2f}")
-
-    tie_order_ins = [t.txn_id for t in ins_sorted if t.posted_at == "2026-10-14 10:15:00"]
-    tie_order_mrg = [t.txn_id for t in mrg_sorted if t.posted_at == "2026-10-14 10:15:00"]
-    print(f"\nTie-group order preserved (expected ['TXN-102', 'TXN-103', 'TXN-105']):")
-    print(f"  Insertion Sort: {tie_order_ins} | match={tie_order_ins == ['TXN-102', 'TXN-103', 'TXN-105']}")
-    print(f"  Merge Sort    : {tie_order_mrg} | match={tie_order_mrg == ['TXN-102', 'TXN-103', 'TXN-105']}")
+    print("Original (3 rows at 10:15:00):", [(t["id"], t["posted_at"], t["merchant"]) for t in statement])
+    ins_out, mrg_out = insertion_sort(statement), merge_sort(statement)
+    print("Insertion Sort:", [(t["id"], t["posted_at"], t["merchant"]) for t in ins_out])
+    print("Merge Sort    :", [(t["id"], t["posted_at"], t["merchant"]) for t in mrg_out])
+    expected = ["TXN-102", "TXN-103", "TXN-105"]
+    ins_ties = [t["id"] for t in ins_out if t["posted_at"] == "2026-10-14 10:15:00"]
+    mrg_ties = [t["id"] for t in mrg_out if t["posted_at"] == "2026-10-14 10:15:00"]
+    print(f"Tie order ok -> Insertion: {ins_ties} ({ins_ties == expected}) | Merge: {mrg_ties} ({mrg_ties == expected})")
 
     rng = random.Random(SEED)
     base = datetime(2026, 10, 1, 0, 0, 0)
-    bulk = [
-        Transaction(
-            f"T-{i}",
-            "ACC-01",
-            round(rng.uniform(10, 5000), 2),
-            "Shop",
-            (base + timedelta(seconds=rng.randint(0, 86400 * 14))).strftime("%Y-%m-%d %H:%M:%S"),
-            i,
-        )
-        for i in range(5_000)
-    ]
-    t0 = time.perf_counter()
-    r1 = insertion_sort_by_date(bulk)
-    ins_ms = (time.perf_counter() - t0) * 1000
+    bulk = [{"id": f"T-{i}", "posted_at": (base + timedelta(seconds=rng.randint(0, 86400 * 14))).strftime("%Y-%m-%d %H:%M:%S")} for i in range(5000)]
+    t0 = time.perf_counter(); r1 = insertion_sort(bulk); ins_ms = (time.perf_counter() - t0) * 1000
+    t0 = time.perf_counter(); r2 = merge_sort(bulk); mrg_ms = (time.perf_counter() - t0) * 1000
+    print(f"Benchmark (5,000 rows): Insertion={ins_ms:.2f} ms | Merge={mrg_ms:.2f} ms | Speedup={ins_ms / mrg_ms:.1f}x | Match={r1 == r2}")
 
-    t0 = time.perf_counter()
-    r2 = merge_sort_by_date(bulk)
-    mrg_ms = (time.perf_counter() - t0) * 1000
-
-    print(f"\n[Benchmark on 5,000 statement records]")
-    print(f"  Insertion Sort : {ins_ms:8.2f} ms")
-    print(f"  Merge Sort     : {mrg_ms:8.2f} ms")
-    print(f"  Exact match (incl. stability): {r1 == r2}")
-
-
-def detect_duplicate_postings(txns: List[Transaction], window_seconds: int = 60) -> List[Tuple[Transaction, Transaction, int]]:
-    # sort by time first so gaps crossing minute boundaries are still caught
-    ordered = sorted(txns, key=lambda t: t.posted_at)
-    last_seen: Dict[Tuple[str, float, str], Tuple[datetime, Transaction]] = {}
-    flagged: List[Tuple[Transaction, Transaction, int]] = []
-
-    for txn in ordered:
-        ts = datetime.strptime(txn.posted_at, "%Y-%m-%d %H:%M:%S")
-        key = (txn.account, round(txn.amount, 2), txn.merchant.strip().upper())
+def find_duplicate_postings(txns, window=60):
+    ordered = sorted(txns, key=lambda t: t["posted_at"])
+    last_seen, alerts = {}, []
+    for t in ordered:
+        ts = datetime.strptime(t["posted_at"], "%Y-%m-%d %H:%M:%S")
+        key = (t["account"], round(t["amt"], 2), t["merchant"].strip().upper())
         if key in last_seen:
-            prev_ts, prev_txn = last_seen[key]
-            delta = int((ts - prev_ts).total_seconds())
-            if 0 <= delta <= window_seconds:
-                flagged.append((prev_txn, txn, delta))
-        last_seen[key] = (ts, txn)
-    return flagged
+            prev_ts, prev_t = last_seen[key]
+            gap = int((ts - prev_ts).total_seconds())
+            if 0 <= gap <= window:
+                alerts.append((prev_t, t, gap))
+        last_seen[key] = (ts, t)
+    return alerts
 
-
-def run_task_3() -> None:
-    print("\n" + "=" * 72)
-    print("TASK 3: Duplicate Posting Detection (Within Exact 60-Second Window)")
-    print("=" * 72)
-
+def task3_duplicates():
+    print("\n--- Task 3: Duplicate Postings (Within 60 Seconds) ---")
     sample = [
-        Transaction("TXN-201", "ACC-9001", 1499.00, "Amazon", "2026-10-14 10:00:50"),
-        Transaction("TXN-202", "ACC-9001", 1499.00, "Amazon", "2026-10-14 10:01:20"),  # 30s, crosses minute
-        Transaction("TXN-203", "ACC-9002", 450.00, "Swiggy", "2026-10-14 12:10:00"),
-        Transaction("TXN-204", "ACC-9002", 450.00, "Swiggy", "2026-10-14 12:11:01"),   # 61s, ok
-        Transaction("TXN-205", "ACC-9003", 2200.00, "Flipkart", "2026-10-14 15:00:00"),
-        Transaction("TXN-206", "ACC-9003", 2200.00, "FLIPKART", "2026-10-14 15:00:45"),  # 45s, case diff
-        Transaction("TXN-207", "ACC-9004", 750.00, "Uber", "2026-10-14 18:05:10"),
-        Transaction("TXN-208", "ACC-9004", 750.00, "Uber", "2026-10-14 18:06:10"),     # exactly 60s, flag
+        {"id": "TXN-201", "account": "ACC-9001", "amt": 1499.0, "merchant": "Amazon", "posted_at": "2026-10-14 10:00:50"},
+        {"id": "TXN-202", "account": "ACC-9001", "amt": 1499.0, "merchant": "Amazon", "posted_at": "2026-10-14 10:01:20"},
+        {"id": "TXN-203", "account": "ACC-9002", "amt": 450.0, "merchant": "Swiggy", "posted_at": "2026-10-14 12:10:00"},
+        {"id": "TXN-204", "account": "ACC-9002", "amt": 450.0, "merchant": "Swiggy", "posted_at": "2026-10-14 12:11:01"},
+        {"id": "TXN-205", "account": "ACC-9003", "amt": 2200.0, "merchant": "Flipkart", "posted_at": "2026-10-14 15:00:00"},
+        {"id": "TXN-206", "account": "ACC-9003", "amt": 2200.0, "merchant": "FLIPKART", "posted_at": "2026-10-14 15:00:45"},
+        {"id": "TXN-207", "account": "ACC-9004", "amt": 750.0, "merchant": "Uber", "posted_at": "2026-10-14 18:05:10"},
+        {"id": "TXN-208", "account": "ACC-9004", "amt": 750.0, "merchant": "Uber", "posted_at": "2026-10-14 18:06:10"},
     ]
+    alerts = find_duplicate_postings(sample)
+    print(f"Checked {len(sample)} txns | Flagged: {len(alerts)}")
+    for orig, dup, gap in alerts:
+        print(f"  {dup['id']} mirrors {orig['id']} | {dup['account']} | {dup['merchant']} | {dup['amt']:.2f} | gap={gap}s ({orig['posted_at']} -> {dup['posted_at']})")
 
-    flagged = detect_duplicate_postings(sample, window_seconds=60)
-    print(f"Checked {len(sample)} transactions | Flagged duplicates: {len(flagged)}")
-    for orig, dup, delta in flagged:
-        print(
-            f"  ALERT: {dup.txn_id} mirrors {orig.txn_id} | {dup.account} | "
-            f"{dup.merchant} | amount={dup.amount:.2f} | gap={delta}s "
-            f"({orig.posted_at} -> {dup.posted_at})"
-        )
+class Node:
+    def __init__(self, data, next_node=None):
+        self.data, self.next = data, next_node
 
-
-class _LinkNode:
-    __slots__ = ("data", "next")
-
-    def __init__(self, data: str, next_node: Optional["_LinkNode"] = None) -> None:
-        self.data = data
-        self.next = next_node
-
-
-class ReviewQueue:
-    def __init__(self) -> None:
-        self._front: Optional[_LinkNode] = None
-        self._rear: Optional[_LinkNode] = None
-        self._count = 0
-
-    def enqueue(self, item: str) -> None:
-        node = _LinkNode(item)
-        if self._rear is None:
-            self._front = self._rear = node
+class Queue:
+    def __init__(self):
+        self.front = self.rear = None
+        self.count = 0
+    def enqueue(self, item):
+        node = Node(item)
+        if self.rear is None:
+            self.front = self.rear = node
         else:
-            self._rear.next = node
-            self._rear = node
-        self._count += 1
-
-    def dequeue(self) -> str:
-        if self._front is None:
-            raise IndexError("Cannot dequeue from empty ReviewQueue")
-        val = self._front.data
-        self._front = self._front.next
-        if self._front is None:
-            self._rear = None
-        self._count -= 1
+            self.rear.next = node; self.rear = node
+        self.count += 1
+    def dequeue(self):
+        if self.front is None:
+            raise IndexError("queue is empty")
+        val, self.front = self.front.data, self.front.next
+        if self.front is None:
+            self.rear = None
+        self.count -= 1
         return val
+    def is_empty(self):
+        return self.count == 0
 
-    def is_empty(self) -> bool:
-        return self._count == 0
-
-    def __len__(self) -> int:
-        return self._count
-
-
-class AdjustmentStack:
-    def __init__(self) -> None:
-        self._top: Optional[_LinkNode] = None
-        self._count = 0
-
-    def push(self, item: str) -> None:
-        self._top = _LinkNode(item, self._top)
-        self._count += 1
-
-    def pop(self) -> str:
-        if self._top is None:
-            raise IndexError("Cannot pop from empty AdjustmentStack")
-        val = self._top.data
-        self._top = self._top.next
-        self._count -= 1
+class Stack:
+    def __init__(self):
+        self.top, self.count = None, 0
+    def push(self, item):
+        self.top = Node(item, self.top); self.count += 1
+    def pop(self):
+        if self.top is None:
+            raise IndexError("stack is empty")
+        val, self.top = self.top.data, self.top.next
+        self.count -= 1
         return val
+    def peek(self):
+        if self.top is None:
+            raise IndexError("stack is empty")
+        return self.top.data
 
-    def peek(self) -> str:
-        if self._top is None:
-            raise IndexError("Cannot peek empty AdjustmentStack")
-        return self._top.data
-
-    def is_empty(self) -> bool:
-        return self._count == 0
-
-    def __len__(self) -> int:
-        return self._count
-
-
-def run_task_4() -> None:
-    print("\n" + "=" * 72)
-    print("TASK 4: From-Scratch Manual-Review Queue & Adjustment-Reversal Stack")
-    print("=" * 72)
-
-    q = ReviewQueue()
+def task4_queue_stack():
+    print("\n--- Task 4: Manual-Review Queue & Adjustment Stack ---")
+    backlog = Queue()
     for item in ["TXN-202 (Duplicate Alert)", "TXN-206 (Case Mismatch)", "TXN-208 (60s Gap)"]:
-        q.enqueue(item)
-    print("Manual-Review Backlog (FIFO):")
-    while not q.is_empty():
-        print(f"  Reviewing -> {q.dequeue()}")
+        backlog.enqueue(item)
+    print("Review Backlog (FIFO):")
+    while not backlog.is_empty():
+        print(f"  Reviewing -> {backlog.dequeue()}")
+    adj_stack = Stack()
+    for adj in ["Credit +50.00 fee waiver (ACC-9001)", "Debit -1499.00 duplicate reversal (ACC-9001)", "Credit +15.00 interest correction (ACC-9002)"]:
+        adj_stack.push(adj)
+    print(f"Adjustment Stack (LIFO) -> peek='{adj_stack.peek()}' | revert1='{adj_stack.pop()}' | revert2='{adj_stack.pop()}' | left={adj_stack.count}")
 
-    stk = AdjustmentStack()
-    for adj in [
-        "Credit +50.00 fee waiver (ACC-9001)",
-        "Debit -1499.00 duplicate reversal (ACC-9001)",
-        "Credit +15.00 interest correction (ACC-9002)",
-    ]:
-        stk.push(adj)
-    print("\nAdjustment Reversal Stack (LIFO):")
-    print(f"  Last adjustment (peek) : {stk.peek()}")
-    print(f"  Reverted #1            : {stk.pop()}")
-    print(f"  Reverted #2            : {stk.pop()}")
-    print(f"  Remaining on stack     : {len(stk)}")
-
-
-def min_max_divide_and_conquer(values: List[float], lo: int, hi: int) -> Tuple[float, float, int]:
-    # compares in pairs -> ~3n/2 - 2 comparisons when n is a power of 2
+def min_max_dc(values, lo, hi):
     if lo == hi:
         return values[lo], values[lo], 0
     if hi == lo + 1:
-        if values[lo] <= values[hi]:
-            return values[lo], values[hi], 1
-        return values[hi], values[lo], 1
-
+        return (values[lo], values[hi], 1) if values[lo] <= values[hi] else (values[hi], values[lo], 1)
     mid = (lo + hi) // 2
-    l_min, l_max, l_cmp = min_max_divide_and_conquer(values, lo, mid)
-    r_min, r_max, r_cmp = min_max_divide_and_conquer(values, mid + 1, hi)
+    lmin, lmax, lcmp = min_max_dc(values, lo, mid)
+    rmin, rmax, rcmp = min_max_dc(values, mid + 1, hi)
+    return (lmin if lmin <= rmin else rmin), (lmax if lmax >= rmax else rmax), lcmp + rcmp + 2
 
-    mn = l_min if l_min <= r_min else r_min
-    mx = l_max if l_max >= r_max else r_max
-    return mn, mx, l_cmp + r_cmp + 2
-
-
-def min_max_brute_force(values: List[float]) -> Tuple[float, float, int]:
+def min_max_brute(values):
     mn = mx = values[0]
-    comparisons = 0
+    steps = 0
     for val in values[1:]:
-        comparisons += 1
+        steps += 2
         if val < mn:
             mn = val
-        comparisons += 1
         if val > mx:
             mx = val
-    return mn, mx, comparisons
+    return mn, mx, steps
 
-
-def run_task_5() -> None:
-    print("\n" + "=" * 72)
-    print("TASK 5: Divide-and-Conquer Min/Max vs Brute-Force Linear Scan")
-    print("=" * 72)
-
+def task5_minmax():
+    print("\n--- Task 5: Min/Max (Divide-and-Conquer vs Brute Force) ---")
     rng = random.Random(SEED)
-    amounts = [round(rng.uniform(5.0, 250_000.0), 2) for _ in range(TXN_COUNT)]
+    amounts = [round(rng.uniform(5.0, 250000.0), 2) for _ in range(TXN_COUNT)]
+    t0 = time.perf_counter(); dc_min, dc_max, dc_cmp = min_max_dc(amounts, 0, len(amounts) - 1); dc_ms = (time.perf_counter() - t0) * 1000
+    t0 = time.perf_counter(); bf_min, bf_max, bf_cmp = min_max_brute(amounts); bf_ms = (time.perf_counter() - t0) * 1000
+    saved = bf_cmp - dc_cmp
+    print(f"Dataset: {len(amounts):,} amounts | Match={(dc_min, dc_max) == (bf_min, bf_max)}")
+    print(f"  Divide-and-Conquer: min={dc_min:.2f}, max={dc_max:.2f}, cmp={dc_cmp:,}, time={dc_ms:.2f} ms")
+    print(f"  Brute Force       : min={bf_min:.2f}, max={bf_max:.2f}, cmp={bf_cmp:,}, time={bf_ms:.2f} ms")
+    print(f"  Comparisons saved : {saved:,} ({saved / bf_cmp * 100:.1f}%)")
 
-    t0 = time.perf_counter()
-    dc_min, dc_max, dc_cmp = min_max_divide_and_conquer(amounts, 0, len(amounts) - 1)
-    dc_ms = (time.perf_counter() - t0) * 1000
-
-    t0 = time.perf_counter()
-    bf_min, bf_max, bf_cmp = min_max_brute_force(amounts)
-    bf_ms = (time.perf_counter() - t0) * 1000
-
-    print(f"Dataset size: {len(amounts):,} daily transaction amounts")
-    print(f"  Divide-and-Conquer : min={dc_min:.2f}, max={dc_max:.2f}, comparisons={dc_cmp:,}, time={dc_ms:.2f} ms")
-    print(f"  Brute-Force Scan   : min={bf_min:.2f}, max={bf_max:.2f}, comparisons={bf_cmp:,}, time={bf_ms:.2f} ms")
-    print(f"  Theoretical D&C    : ~{int(1.5 * len(amounts) - 2):,} comparisons")
-    print(f"  Theoretical BF     : {2 * (len(amounts) - 1):,} comparisons")
-    print(f"  Comparisons saved  : {bf_cmp - dc_cmp:,} ({(bf_cmp - dc_cmp) / bf_cmp * 100:.1f}%)")
-    print(f"  Exact min/max match: {(dc_min, dc_max) == (bf_min, bf_max)}")
-
-
-def main() -> None:
-    print("DAY 1 - SET 2: RETAIL BANKING TRANSACTION REVIEW")
-    print(f"Python {sys.version.split()[0]} | Seed={SEED}\n")
-    run_task_1()
-    run_task_2()
-    run_task_3()
-    run_task_4()
-    run_task_5()
-
-
-if __name__ == "__main__":
-    main()
+print("Day 1 - Set 2: Retail Banking Transaction Review")
+task1_search()
+task2_sort_stability()
+task3_duplicates()
+task4_queue_stack()
+task5_minmax()

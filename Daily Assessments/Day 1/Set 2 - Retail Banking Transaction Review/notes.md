@@ -6,14 +6,14 @@ Script: [set2_retail_banking.py](set2_retail_banking.py) | Output: [output.txt](
 
 | Task | Algorithm / DS | Best | Avg | Worst | Space | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1. Txn Lookup | Binary search (`list`) | `O(1)` (`1` cmp) | `O(log n)` (`15.66` cmp) | `O(log n)` (`17` cmp) | `O(1)` | IDs are already sorted. **817.6x faster** than linear for 1k lookups. |
+| 1. Txn Lookup | Binary search (`list`) | `O(1)` (`1` cmp) | `O(log n)` (`15.66` cmp) | `O(log n)` (`17` cmp) | `O(1)` | IDs are already sorted. **635.7x faster** than linear for 1k lookups. |
 | 1. Txn Lookup | Linear search (`list`) | `O(1)` (`1` cmp) | `O(n)` (`50,677.3` cmp) | `O(n)` (`100,000` cmp) | `O(1)` | Too slow at 100k+ records. |
-| 2. Statement Sort | Insertion sort (stable) | `O(n)` | `O(n^2)` | `O(n^2)` | `O(1)` | `2,026.45 ms` on 5k rows; good only for tiny/almost sorted data. |
-| 2. Statement Sort | Merge sort (stable) | `O(n log n)` | `O(n log n)` | `O(n log n)` | `O(n)` | `27.00 ms` on 5k rows (**75x faster**) and keeps tie order. |
+| 2. Statement Sort | Insertion sort (stable) | `O(n)` | `O(n^2)` | `O(n^2)` | `O(1)` | `5,137.65 ms` on 5k rows; good only for tiny/almost sorted data. |
+| 2. Statement Sort | Merge sort (stable) | `O(n log n)` | `O(n log n)` | `O(n log n)` | `O(n)` | `38.08 ms` on 5k rows (**134.9x faster**) and keeps tie order. |
 | 3. Duplicate Postings | Sort + `dict` `(account, amount, merchant) -> (ts, txn)` | `O(n log n)` | `O(n log n)` | `O(n log n)` | `O(n)` | Catches exact `<= 60s` gaps even across minute boundaries (or `O(n)` if already sorted). |
 | 4. Queue & Stack | Custom singly linked list | `O(1)` | `O(1)` | `O(1)` | `O(n)` | FIFO for fair review order, LIFO to undo the latest adjustment. |
 | 5. Daily Min/Max | Divide-and-conquer (recursive) | `O(n)` | `O(n)` | `O(n)` | `O(log n)` | `165,534` cmp vs `199,998` (**17.2% fewer**). |
-| 5. Daily Min/Max | Brute-force scan | `O(n)` | `O(n)` | `O(n)` | `O(1)` | More comparisons (`2(n-1)`), but faster in Python (`15.77 ms` vs `50.73 ms`) because no recursion overhead. |
+| 5. Daily Min/Max | Brute-force scan | `O(n)` | `O(n)` | `O(n)` | `O(1)` | More comparisons (`2(n-1)`), but faster in Python (`12.99 ms` vs `63.46 ms`) because no recursion overhead. |
 
 ## Why Stability Matters (Task 2)
 

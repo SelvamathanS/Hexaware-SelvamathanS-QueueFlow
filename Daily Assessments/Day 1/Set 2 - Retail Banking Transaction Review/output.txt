@@ -1,93 +1,34 @@
-﻿DAY 1 - SET 2: RETAIL BANKING TRANSACTION REVIEW
-Python 3.11.9 | Seed=42
+Day 1 - Set 2: Retail Banking Transaction Review
 
-========================================================================
-TASK 1: Binary Search vs Linear Search on 100,000 Transaction IDs
-========================================================================
+--- Task 1: Binary vs Linear Search (100,000 Sorted IDs) ---
+Best (binary mid) (TXN-0050000): Binary idx=49999 cmp=1 9.7 us | Linear idx=49999 cmp=50,000 9,104.5 us
+First (index 0) (TXN-0000001): Binary idx=0 cmp=16 24.0 us | Linear idx=0 cmp=1 5.5 us
+Worst (missing) (TXN-9999999): Binary idx=-1 cmp=17 13.0 us | Linear idx=-1 cmp=100,000 14,974.7 us
+Average (1,000 lookups): Binary avg=15.66 cmp (11.956 ms) | Linear avg=50,677.3 cmp (7600.330 ms)
+Ratio: Linear does 3,235.3x more cmp | Binary is 635.7x faster
 
-[Best case (binary hits root mid) -> target=TXN-0050000]
-  Binary Search: idx=49999, comparisons=1, time=5.60 us
-  Linear Search: idx=49999, comparisons=50,000, time=5,903.30 us
+--- Task 2: Insertion Sort vs Merge Sort (Stability Check) ---
+Original (3 rows at 10:15:00): [('TXN-101', '2026-10-14 14:30:00', 'FreshMart'), ('TXN-102', '2026-10-14 10:15:00', 'ATM-Cash'), ('TXN-103', '2026-10-14 10:15:00', 'ATM-Fee'), ('TXN-104', '2026-10-14 08:45:00', 'MetroRail'), ('TXN-105', '2026-10-14 10:15:00', 'SMS-AlertFee'), ('TXN-106', '2026-10-14 09:00:00', 'CafeBean')]
+Insertion Sort: [('TXN-104', '2026-10-14 08:45:00', 'MetroRail'), ('TXN-106', '2026-10-14 09:00:00', 'CafeBean'), ('TXN-102', '2026-10-14 10:15:00', 'ATM-Cash'), ('TXN-103', '2026-10-14 10:15:00', 'ATM-Fee'), ('TXN-105', '2026-10-14 10:15:00', 'SMS-AlertFee'), ('TXN-101', '2026-10-14 14:30:00', 'FreshMart')]
+Merge Sort    : [('TXN-104', '2026-10-14 08:45:00', 'MetroRail'), ('TXN-106', '2026-10-14 09:00:00', 'CafeBean'), ('TXN-102', '2026-10-14 10:15:00', 'ATM-Cash'), ('TXN-103', '2026-10-14 10:15:00', 'ATM-Fee'), ('TXN-105', '2026-10-14 10:15:00', 'SMS-AlertFee'), ('TXN-101', '2026-10-14 14:30:00', 'FreshMart')]
+Tie order ok -> Insertion: ['TXN-102', 'TXN-103', 'TXN-105'] (True) | Merge: ['TXN-102', 'TXN-103', 'TXN-105'] (True)
+Benchmark (5,000 rows): Insertion=5137.65 ms | Merge=38.08 ms | Speedup=134.9x | Match=True
 
-[First element (index 0) -> target=TXN-0000001]
-  Binary Search: idx=0, comparisons=16, time=20.00 us
-  Linear Search: idx=0, comparisons=1, time=4.80 us
+--- Task 3: Duplicate Postings (Within 60 Seconds) ---
+Checked 8 txns | Flagged: 3
+  TXN-202 mirrors TXN-201 | ACC-9001 | Amazon | 1499.00 | gap=30s (2026-10-14 10:00:50 -> 2026-10-14 10:01:20)
+  TXN-206 mirrors TXN-205 | ACC-9003 | FLIPKART | 2200.00 | gap=45s (2026-10-14 15:00:00 -> 2026-10-14 15:00:45)
+  TXN-208 mirrors TXN-207 | ACC-9004 | Uber | 750.00 | gap=60s (2026-10-14 18:05:10 -> 2026-10-14 18:06:10)
 
-[Worst case (not found) -> target=TXN-9999999]
-  Binary Search: idx=-1, comparisons=17, time=10.80 us
-  Linear Search: idx=-1, comparisons=100,000, time=11,197.90 us
-
-[Average Case: 1,000 random successful lookups across 100,000 IDs]
-  Binary Search: avg_comparisons=15.66, total_time=10.154 ms
-  Linear Search: avg_comparisons=50,677.3, total_time=8302.017 ms
-  Comparison ratio: Linear does 3,235.3x more comparisons
-  Time speedup    : Binary is 817.6x faster
-
-========================================================================
-TASK 2: Statement Sorting (Insertion Sort & Merge Sort) + Stability
-========================================================================
-Original ledger order (note 3 rows share timestamp 2026-10-14 10:15:00):
-  seq=1 | TXN-101 | 2026-10-14 14:30:00 | FreshMart    | 1200.00
-  seq=2 | TXN-102 | 2026-10-14 10:15:00 | ATM-Cash     |  500.00
-  seq=3 | TXN-103 | 2026-10-14 10:15:00 | ATM-Fee      |   25.00
-  seq=4 | TXN-104 | 2026-10-14 08:45:00 | MetroRail    |  899.00
-  seq=5 | TXN-105 | 2026-10-14 10:15:00 | SMS-AlertFee |   10.00
-  seq=6 | TXN-106 | 2026-10-14 09:00:00 | CafeBean     |  340.00
-
-Sorted by posting date (Insertion Sort - STABLE):
-  seq=4 | TXN-104 | 2026-10-14 08:45:00 | MetroRail    |  899.00
-  seq=6 | TXN-106 | 2026-10-14 09:00:00 | CafeBean     |  340.00
-  seq=2 | TXN-102 | 2026-10-14 10:15:00 | ATM-Cash     |  500.00
-  seq=3 | TXN-103 | 2026-10-14 10:15:00 | ATM-Fee      |   25.00
-  seq=5 | TXN-105 | 2026-10-14 10:15:00 | SMS-AlertFee |   10.00
-  seq=1 | TXN-101 | 2026-10-14 14:30:00 | FreshMart    | 1200.00
-
-Sorted by posting date (Merge Sort - STABLE):
-  seq=4 | TXN-104 | 2026-10-14 08:45:00 | MetroRail    |  899.00
-  seq=6 | TXN-106 | 2026-10-14 09:00:00 | CafeBean     |  340.00
-  seq=2 | TXN-102 | 2026-10-14 10:15:00 | ATM-Cash     |  500.00
-  seq=3 | TXN-103 | 2026-10-14 10:15:00 | ATM-Fee      |   25.00
-  seq=5 | TXN-105 | 2026-10-14 10:15:00 | SMS-AlertFee |   10.00
-  seq=1 | TXN-101 | 2026-10-14 14:30:00 | FreshMart    | 1200.00
-
-Tie-group order preserved (expected ['TXN-102', 'TXN-103', 'TXN-105']):
-  Insertion Sort: ['TXN-102', 'TXN-103', 'TXN-105'] | match=True
-  Merge Sort    : ['TXN-102', 'TXN-103', 'TXN-105'] | match=True
-
-[Benchmark on 5,000 statement records]
-  Insertion Sort :  2026.45 ms
-  Merge Sort     :    27.00 ms
-  Exact match (incl. stability): True
-
-========================================================================
-TASK 3: Duplicate Posting Detection (Within Exact 60-Second Window)
-========================================================================
-Checked 8 transactions | Flagged duplicates: 3
-  ALERT: TXN-202 mirrors TXN-201 | ACC-9001 | Amazon | amount=1499.00 | gap=30s (2026-10-14 10:00:50 -> 2026-10-14 10:01:20)
-  ALERT: TXN-206 mirrors TXN-205 | ACC-9003 | FLIPKART | amount=2200.00 | gap=45s (2026-10-14 15:00:00 -> 2026-10-14 15:00:45)
-  ALERT: TXN-208 mirrors TXN-207 | ACC-9004 | Uber | amount=750.00 | gap=60s (2026-10-14 18:05:10 -> 2026-10-14 18:06:10)
-
-========================================================================
-TASK 4: From-Scratch Manual-Review Queue & Adjustment-Reversal Stack
-========================================================================
-Manual-Review Backlog (FIFO):
+--- Task 4: Manual-Review Queue & Adjustment Stack ---
+Review Backlog (FIFO):
   Reviewing -> TXN-202 (Duplicate Alert)
   Reviewing -> TXN-206 (Case Mismatch)
   Reviewing -> TXN-208 (60s Gap)
+Adjustment Stack (LIFO) -> peek='Credit +15.00 interest correction (ACC-9002)' | revert1='Credit +15.00 interest correction (ACC-9002)' | revert2='Debit -1499.00 duplicate reversal (ACC-9001)' | left=1
 
-Adjustment Reversal Stack (LIFO):
-  Last adjustment (peek) : Credit +15.00 interest correction (ACC-9002)
-  Reverted #1            : Credit +15.00 interest correction (ACC-9002)
-  Reverted #2            : Debit -1499.00 duplicate reversal (ACC-9001)
-  Remaining on stack     : 1
-
-========================================================================
-TASK 5: Divide-and-Conquer Min/Max vs Brute-Force Linear Scan
-========================================================================
-Dataset size: 100,000 daily transaction amounts
-  Divide-and-Conquer : min=6.60, max=249999.46, comparisons=165,534, time=50.73 ms
-  Brute-Force Scan   : min=6.60, max=249999.46, comparisons=199,998, time=15.77 ms
-  Theoretical D&C    : ~149,998 comparisons
-  Theoretical BF     : 199,998 comparisons
-  Comparisons saved  : 34,464 (17.2%)
-  Exact min/max match: True
+--- Task 5: Min/Max (Divide-and-Conquer vs Brute Force) ---
+Dataset: 100,000 amounts | Match=True
+  Divide-and-Conquer: min=6.60, max=249999.46, cmp=165,534, time=63.46 ms
+  Brute Force       : min=6.60, max=249999.46, cmp=199,998, time=12.99 ms
+  Comparisons saved : 34,464 (17.2%)

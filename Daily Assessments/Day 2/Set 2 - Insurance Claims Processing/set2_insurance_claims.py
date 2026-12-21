@@ -1,47 +1,36 @@
-# Day 2 - Set 2: Insurance Claims Processing
-
-from __future__ import annotations
-
 import re
-import sys
 from collections import deque
-from dataclasses import dataclass
-from typing import Dict, List, Optional, Tuple
 
 
-class ClaimNode:
-    __slots__ = ("claim_id", "left", "right")
-
-    def __init__(self, claim_id: str) -> None:
+class Node:
+    def __init__(self, claim_id):
         self.claim_id = claim_id
-        self.left: Optional["ClaimNode"] = None
-        self.right: Optional["ClaimNode"] = None
+        self.left = None
+        self.right = None
 
 
-class ClaimBST:
-    def __init__(self) -> None:
-        self.root: Optional[ClaimNode] = None
+class BST:
+    def __init__(self):
+        self.root = None
 
-    def insert(self, claim_id: str) -> None:
+    def insert(self, claim_id):
         if self.root is None:
-            self.root = ClaimNode(claim_id)
+            self.root = Node(claim_id)
             return
         cur = self.root
-        while True:
+        while cur.claim_id != claim_id:
             if claim_id < cur.claim_id:
                 if cur.left is None:
-                    cur.left = ClaimNode(claim_id)
+                    cur.left = Node(claim_id)
                     return
                 cur = cur.left
-            elif claim_id > cur.claim_id:
+            else:
                 if cur.right is None:
-                    cur.right = ClaimNode(claim_id)
+                    cur.right = Node(claim_id)
                     return
                 cur = cur.right
-            else:
-                return  # ignore duplicates
 
-    def search(self, claim_id: str) -> bool:
+    def search(self, claim_id):
         cur = self.root
         while cur is not None:
             if claim_id == cur.claim_id:
@@ -49,182 +38,123 @@ class ClaimBST:
             cur = cur.left if claim_id < cur.claim_id else cur.right
         return False
 
-    def inorder(self) -> List[str]:
-        res: List[str] = []
+    def traverse(self, mode):
+        out = []
 
-        def _walk(n: Optional[ClaimNode]) -> None:
-            if n:
-                _walk(n.left)
-                res.append(n.claim_id)
-                _walk(n.right)
+        def walk(node):
+            if node is None:
+                return
+            if mode == "pre":
+                out.append(node.claim_id)
+            walk(node.left)
+            if mode == "in":
+                out.append(node.claim_id)
+            walk(node.right)
+            if mode == "post":
+                out.append(node.claim_id)
 
-        _walk(self.root)
-        return res
-
-    def preorder(self) -> List[str]:
-        res: List[str] = []
-
-        def _walk(n: Optional[ClaimNode]) -> None:
-            if n:
-                res.append(n.claim_id)
-                _walk(n.left)
-                _walk(n.right)
-
-        _walk(self.root)
-        return res
-
-    def postorder(self) -> List[str]:
-        res: List[str] = []
-
-        def _walk(n: Optional[ClaimNode]) -> None:
-            if n:
-                _walk(n.left)
-                _walk(n.right)
-                res.append(n.claim_id)
-
-        _walk(self.root)
-        return res
+        walk(self.root)
+        return out
 
 
-def run_task_1() -> None:
-    print("=" * 72)
-    print("TASK 1: BST of Claim IDs (Insert, Search, 3 Traversals)")
-    print("=" * 72)
-
-    empty_bst = ClaimBST()
-    assert empty_bst.inorder() == [] and not empty_bst.search("CLM-000")
-    print("Empty BST test passed: inorder=[], search('CLM-000')=False")
-
+def task1_claim_bst():
+    empty = BST()
+    print(f"Empty BST -> inorder={empty.traverse('in')}, search('CLM-000')={empty.search('CLM-000')}")
     claim_ids = ["CLM-500", "CLM-250", "CLM-750", "CLM-120", "CLM-380", "CLM-620", "CLM-890", "CLM-250"]
-    bst = ClaimBST()
+    tree = BST()
     for cid in claim_ids:
-        bst.insert(cid)
-
-    print(f"Inserted (includes duplicate CLM-250): {claim_ids}")
-    print("  Inorder   (SORTED ascending) :", bst.inorder())
-    print("  Preorder  (root-left-right)  :", bst.preorder())
-    print("  Postorder (left-right-root)  :", bst.postorder())
-    for q in ["CLM-380", "CLM-890", "CLM-999"]:
-        print(f"  search('{q}') -> {bst.search(q)}")
-
-
-@dataclass(frozen=True)
-class ClaimRecord:
-    claim_id: str
-    policy_no: str
-    incident_date: str
-    amount: float
+        tree.insert(cid)
+    in_list = tree.traverse("in")
+    print(f"Inserted  : {claim_ids}")
+    print(f"Inorder   : {in_list} (sorted={in_list == sorted(set(claim_ids))})")
+    print(f"Preorder  : {tree.traverse('pre')}")
+    print(f"Postorder : {tree.traverse('post')}")
+    for target in ["CLM-380", "CLM-890", "CLM-999"]:
+        print(f"Search '{target}': {tree.search(target)}")
 
 
-def normalize_claim_key(policy_no: str, incident_date: str) -> Tuple[str, str]:
-    # strip all spaces and uppercase so case/spacing variants hash to the same key
-    norm_policy = re.sub(r"\s+", "", policy_no).upper()
-    norm_date = re.sub(r"\s+", "", incident_date).upper()
-    return (norm_policy, norm_date)
+def normalize_key(policy_no, incident_date):
+    return (re.sub(r"\s+", "", policy_no).upper(), re.sub(r"\s+", "", incident_date).upper())
 
 
-def detect_duplicate_claims(claims: List[ClaimRecord]) -> List[Tuple[ClaimRecord, ClaimRecord, str]]:
-    seen: Dict[Tuple[str, str], ClaimRecord] = {}
-    duplicates: List[Tuple[ClaimRecord, ClaimRecord, str]] = []
+def find_duplicates(claims):
+    seen, duplicates = {}, []
     for claim in claims:
-        key = normalize_claim_key(claim.policy_no, claim.incident_date)
+        key = normalize_key(claim[1], claim[2])
         if key in seen:
             orig = seen[key]
-            exact = (orig.policy_no == claim.policy_no and orig.incident_date == claim.incident_date)
-            kind = "EXACT DUPLICATE" if exact else "NEAR-DUPLICATE (case/spacing)"
+            kind = "EXACT" if orig[1] == claim[1] and orig[2] == claim[2] else "NEAR-DUPLICATE"
             duplicates.append((orig, claim, kind))
         else:
             seen[key] = claim
     return duplicates
 
 
-def run_task_2() -> None:
-    print("\n" + "=" * 72)
-    print("TASK 2: Duplicate / Near-Duplicate Claim Detection (Hashing)")
-    print("=" * 72)
-
-    assert detect_duplicate_claims([]) == []
-    print("Test 1 (empty input)      : passed (0 duplicates)")
-
-    assert detect_duplicate_claims([ClaimRecord("C1", "POL-1", "2026-10-01", 5000)]) == []
-    print("Test 2 (single claim)     : passed (0 duplicates)")
-
+def task2_duplicates():
+    print(f"Empty input  : {len(find_duplicates([]))} duplicates")
+    print(f"Single claim : {len(find_duplicates([('C1', 'POL-1', '2026-10-01', 5000)]))} duplicates")
+    # tuple format: (claim_id, policy_no, incident_date, amount)
     claims = [
-        ClaimRecord("CLM-01", "POL-1001", "2026-10-05", 15000.0),
-        ClaimRecord("CLM-02", "POL-1001", "2026-10-05", 15000.0),       # exact
-        ClaimRecord("CLM-03", "  pol-1001  ", "2026-10-05", 15200.0),   # case + outer spaces
-        ClaimRecord("CLM-04", "POL - 1002", "2026-10-08", 8000.0),
-        ClaimRecord("CLM-05", "pol-1002", "2026 - 10 - 08", 8000.0),    # case + inner spaces
-        ClaimRecord("CLM-06", "POL-1001", "2026-10-09", 4000.0),        # diff date, ok
-        ClaimRecord("CLM-07", "POL-1003", "2026-10-05", 12000.0),       # diff policy, ok
+        ("CLM-01", "POL-1001", "2026-10-05", 15000),
+        ("CLM-02", "POL-1001", "2026-10-05", 15000),
+        ("CLM-03", "  pol-1001  ", "2026-10-05", 15200),
+        ("CLM-04", "POL - 1002", "2026-10-08", 8000),
+        ("CLM-05", "pol-1002", "2026 - 10 - 08", 8000),
+        ("CLM-06", "POL-1001", "2026-10-09", 4000),
+        ("CLM-07", "POL-1003", "2026-10-05", 12000),
     ]
-    dups = detect_duplicate_claims(claims)
-    print(f"Test 3 (mixed {len(claims)} claims)  : flagged {len(dups)} duplicate(s)")
+    dups = find_duplicates(claims)
+    print(f"Mixed batch ({len(claims)} claims): {len(dups)} duplicate(s) found")
     for orig, dup, kind in dups:
-        print(
-            f"  [{kind}] {dup.claim_id} ('{dup.policy_no}', '{dup.incident_date}') "
-            f"matches {orig.claim_id} ('{orig.policy_no}', '{orig.incident_date}')"
-        )
+        print(f"  [{kind}] {dup[0]} ({dup[1]!r}, {dup[2]!r}) matches {orig[0]} ({orig[1]!r}, {orig[2]!r})")
 
 
-def bfs_shortest_path(graph: Dict[str, List[str]], start: str, goal: str) -> Optional[List[str]]:
+def bfs_shortest_path(graph, start, goal):
     if start not in graph or goal not in graph:
         return None
-    if start == goal:
-        return [start]
-    visited = {start}
-    parent: Dict[str, str] = {}
-    queue = deque([start])
-
+    visited, parent, queue = {start}, {}, deque([start])
     while queue:
-        u = queue.popleft()
-        for v in graph.get(u, []):
-            if v not in visited:
-                visited.add(v)
-                parent[v] = u
-                if v == goal:
-                    path = [goal]
-                    while path[-1] != start:
-                        path.append(parent[path[-1]])
-                    path.reverse()
-                    return path
-                queue.append(v)
+        cur = queue.popleft()
+        if cur == goal:
+            path = [goal]
+            while path[-1] != start:
+                path.append(parent[path[-1]])
+            return path[::-1]
+        for nxt in graph.get(cur, []):
+            if nxt not in visited:
+                visited.add(nxt)
+                parent[nxt] = cur
+                queue.append(nxt)
     return None
 
 
-def dfs_find_cycle(graph: Dict[str, List[str]]) -> Optional[List[str]]:
-    color: Dict[str, int] = {node: 0 for node in graph}  # 0=unvisited, 1=visiting, 2=done
-    path_stack: List[str] = []
+def dfs_find_cycle(graph):
+    state, path = {n: 0 for n in graph}, []  # 0=new, 1=visiting, 2=done
 
-    def _dfs(u: str) -> Optional[List[str]]:
-        color[u] = 1
-        path_stack.append(u)
+    def dfs(u):
+        state[u] = 1
+        path.append(u)
         for v in graph.get(u, []):
-            if color.get(v, 0) == 1:
-                idx = path_stack.index(v)
-                return path_stack[idx:] + [v]
-            if color.get(v, 0) == 0:
-                res = _dfs(v)
-                if res is not None:
-                    return res
-        path_stack.pop()
-        color[u] = 2
+            if state.get(v, 0) == 1:
+                return path[path.index(v):] + [v]
+            if state.get(v, 0) == 0:
+                cyc = dfs(v)
+                if cyc:
+                    return cyc
+        path.pop()
+        state[u] = 2
         return None
 
     for node in graph:
-        if color[node] == 0:
-            cyc = _dfs(node)
-            if cyc is not None:
+        if state[node] == 0:
+            cyc = dfs(node)
+            if cyc:
                 return cyc
     return None
 
 
-def run_task_3() -> None:
-    print("\n" + "=" * 72)
-    print("TASK 3: Claim Approval Stages (BFS Shortest Path & DFS Loop Detection)")
-    print("=" * 72)
-
-    dag = {
+def task3_workflow_graph():
+    graph = {
         "registration": ["assessment", "fast_track"],
         "fast_track": ["settlement"],
         "assessment": ["surveyor", "fraud_review"],
@@ -233,61 +163,44 @@ def run_task_3() -> None:
         "manual_audit": ["settlement"],
         "settlement": [],
     }
-    print("Acyclic Approval Workflow Graph:")
-    for k, v in dag.items():
-        print(f"  {k:13s} -> {v}")
-
-    for src, dst in [("registration", "settlement"), ("assessment", "settlement"), ("settlement", "registration")]:
-        sp = bfs_shortest_path(dag, src, dst)
-        print(f"  BFS shortest({src} -> {dst}): {sp} (hops={len(sp) - 1 if sp else 'unreachable'})")
-    print(f"  DFS cycle check on DAG: {dfs_find_cycle(dag)}")
-
-    # add rework loop: surveyor -> assessment
-    cyclic_graph = {k: list(v) for k, v in dag.items()}
-    cyclic_graph["surveyor"].append("assessment")
-    cyc = dfs_find_cycle(cyclic_graph)
-    print(f"\nCyclic Workflow Check (added surveyor -> assessment):")
-    print(f"  DFS detected loop: {' -> '.join(cyc) if cyc else None}")
+    print("Approval workflow graph:")
+    for stage, nxt in graph.items():
+        print(f"  {stage:13s} -> {nxt}")
+    for start, goal in [("registration", "settlement"), ("assessment", "settlement"), ("settlement", "registration")]:
+        path = bfs_shortest_path(graph, start, goal)
+        print(f"BFS {start} -> {goal}: {path} (hops={len(path) - 1 if path else 'unreachable'})")
+    print(f"DFS loop check (original): {dfs_find_cycle(graph)}")
+    cyclic = {k: list(v) for k, v in graph.items()}
+    cyclic["surveyor"].append("assessment")
+    print(f"DFS loop check (with surveyor -> assessment): {' -> '.join(dfs_find_cycle(cyclic))}")
 
 
-def longest_spike_streak(daily_claims: List[int], threshold: int = 100) -> Tuple[int, int, int]:
-    left = 0
-    best_len = 0
-    best_range = (-1, -1)
-
+def longest_spike(daily_claims, threshold=100):
+    left = best_len = 0
+    best_start = best_end = -1
     for right, count in enumerate(daily_claims):
         if count <= threshold:
             left = right + 1
-            continue
-        cur_len = right - left + 1
-        if cur_len > best_len:
-            best_len = cur_len
-            best_range = (left, right)
-    return best_len, best_range[0], best_range[1]
+        elif right - left + 1 > best_len:
+            best_len, best_start, best_end = right - left + 1, left, right
+    return best_len, best_start, best_end
 
 
-def run_task_4() -> None:
-    print("\n" + "=" * 72)
-    print("TASK 4: Longest Consecutive Run of Days with Claims > 100 (Sliding Window)")
-    print("=" * 72)
-
-    test_cases = [
-        ("Normal post-storm data", [80, 110, 145, 100, 120, 160, 210, 180, 95, 130, 140]),
+def task4_claim_spikes():
+    cases = [
+        ("Post-storm data", [80, 110, 145, 100, 120, 160, 210, 180, 95, 130, 140]),
         ("Empty input", []),
-        ("None exceed 100 (incl. 100 boundary)", [40, 100, 99, 100, 12]),
-        ("All exceed 100", [101, 150, 200, 125]),
+        ("Boundary 100 only", [40, 100, 99, 100, 12]),
+        ("All above 100", [101, 150, 200, 125]),
     ]
-    for label, data in test_cases:
-        length, s, e = longest_spike_streak(data, threshold=100)
-        window = data[s : e + 1] if length > 0 else []
-        print(f"  [{label}]")
-        print(f"    data={data}")
-        print(f"    longest_run={length}, day_indices=({s}..{e}), values={window}")
+    for label, data in cases:
+        length, s, e = longest_spike(data, 100)
+        print(f"  {label:18s}: len={length}, range=({s}..{e}), window={data[s:e + 1] if length else []}")
 
 
-def merge_sorted_claims(north: List[str], south: List[str]) -> List[str]:
+def merge_claims(north, south):
     i = j = 0
-    merged: List[str] = []
+    merged = []
     while i < len(north) and j < len(south):
         if north[i] <= south[j]:
             merged.append(north[i])
@@ -295,39 +208,28 @@ def merge_sorted_claims(north: List[str], south: List[str]) -> List[str]:
         else:
             merged.append(south[j])
             j += 1
-    merged.extend(north[i:])
-    merged.extend(south[j:])
-    return merged
+    return merged + north[i:] + south[j:]
 
 
-def run_task_5() -> None:
-    print("\n" + "=" * 72)
-    print("TASK 5: Two-Pointer Merge of Two Sorted Regional Claim Lists")
-    print("=" * 72)
-
+def task5_merge_lists():
     cases = [
-        ("Normal interleaved + duplicate", ["CLM-101", "CLM-105", "CLM-108", "CLM-120"], ["CLM-102", "CLM-105", "CLM-115", "CLM-130"]),
-        ("One empty list", [], ["CLM-201", "CLM-204"]),
-        ("Both empty lists", [], []),
+        ("With duplicate", ["CLM-101", "CLM-105", "CLM-108", "CLM-120"], ["CLM-102", "CLM-105", "CLM-115", "CLM-130"]),
+        ("One empty", [], ["CLM-201", "CLM-204"]),
+        ("Both empty", [], []),
     ]
-    for label, a, b in cases:
-        res = merge_sorted_claims(a, b)
-        assert res == sorted(a + b)
-        print(f"  [{label}]")
-        print(f"    North  : {a}")
-        print(f"    South  : {b}")
-        print(f"    Merged : {res}")
+    for label, north, south in cases:
+        res = merge_claims(north, south)
+        print(f"  {label:15s}: {res} (matches sorted={res == sorted(north + south)})")
 
 
-def main() -> None:
-    print("DAY 2 - SET 2: INSURANCE CLAIMS PROCESSING")
-    print(f"Python {sys.version.split()[0]}\n")
-    run_task_1()
-    run_task_2()
-    run_task_3()
-    run_task_4()
-    run_task_5()
-
-
-if __name__ == "__main__":
-    main()
+print("Day 2 - Set 2: Insurance Claims Processing")
+print("\n--- Task 1: Claim ID BST ---")
+task1_claim_bst()
+print("\n--- Task 2: Duplicate & Near-Duplicate Claims ---")
+task2_duplicates()
+print("\n--- Task 3: Approval Stages Graph (BFS & DFS) ---")
+task3_workflow_graph()
+print("\n--- Task 4: Longest Run of Days with Claims > 100 ---")
+task4_claim_spikes()
+print("\n--- Task 5: Merge Two Sorted Claim Lists ---")
+task5_merge_lists()
