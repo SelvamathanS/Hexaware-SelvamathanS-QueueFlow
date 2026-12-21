@@ -1,0 +1,75 @@
+﻿DAY 2 - SET 2: INSURANCE CLAIMS PROCESSING
+Python 3.11.9
+
+========================================================================
+TASK 1: BST of Claim IDs (Insert, Search, 3 Traversals)
+========================================================================
+Empty BST test passed: inorder=[], search('CLM-000')=False
+Inserted (includes duplicate CLM-250): ['CLM-500', 'CLM-250', 'CLM-750', 'CLM-120', 'CLM-380', 'CLM-620', 'CLM-890', 'CLM-250']
+  Inorder   (SORTED ascending) : ['CLM-120', 'CLM-250', 'CLM-380', 'CLM-500', 'CLM-620', 'CLM-750', 'CLM-890']
+  Preorder  (root-left-right)  : ['CLM-500', 'CLM-250', 'CLM-120', 'CLM-380', 'CLM-750', 'CLM-620', 'CLM-890']
+  Postorder (left-right-root)  : ['CLM-120', 'CLM-380', 'CLM-250', 'CLM-620', 'CLM-890', 'CLM-750', 'CLM-500']
+  search('CLM-380') -> True
+  search('CLM-890') -> True
+  search('CLM-999') -> False
+
+========================================================================
+TASK 2: Duplicate / Near-Duplicate Claim Detection (Hashing)
+========================================================================
+Test 1 (empty input)      : passed (0 duplicates)
+Test 2 (single claim)     : passed (0 duplicates)
+Test 3 (mixed 7 claims)  : flagged 3 duplicate(s)
+  [EXACT DUPLICATE] CLM-02 ('POL-1001', '2026-10-05') matches CLM-01 ('POL-1001', '2026-10-05')
+  [NEAR-DUPLICATE (case/spacing)] CLM-03 ('  pol-1001  ', '2026-10-05') matches CLM-01 ('POL-1001', '2026-10-05')
+  [NEAR-DUPLICATE (case/spacing)] CLM-05 ('pol-1002', '2026 - 10 - 08') matches CLM-04 ('POL - 1002', '2026-10-08')
+
+========================================================================
+TASK 3: Claim Approval Stages (BFS Shortest Path & DFS Loop Detection)
+========================================================================
+Acyclic Approval Workflow Graph:
+  registration  -> ['assessment', 'fast_track']
+  fast_track    -> ['settlement']
+  assessment    -> ['surveyor', 'fraud_review']
+  surveyor      -> ['settlement']
+  fraud_review  -> ['manual_audit', 'surveyor']
+  manual_audit  -> ['settlement']
+  settlement    -> []
+  BFS shortest(registration -> settlement): ['registration', 'fast_track', 'settlement'] (hops=2)
+  BFS shortest(assessment -> settlement): ['assessment', 'surveyor', 'settlement'] (hops=2)
+  BFS shortest(settlement -> registration): None (hops=unreachable)
+  DFS cycle check on DAG: None
+
+Cyclic Workflow Check (added surveyor -> assessment):
+  DFS detected loop: assessment -> surveyor -> assessment
+
+========================================================================
+TASK 4: Longest Consecutive Run of Days with Claims > 100 (Sliding Window)
+========================================================================
+  [Normal post-storm data]
+    data=[80, 110, 145, 100, 120, 160, 210, 180, 95, 130, 140]
+    longest_run=4, day_indices=(4..7), values=[120, 160, 210, 180]
+  [Empty input]
+    data=[]
+    longest_run=0, day_indices=(-1..-1), values=[]
+  [None exceed 100 (incl. 100 boundary)]
+    data=[40, 100, 99, 100, 12]
+    longest_run=0, day_indices=(-1..-1), values=[]
+  [All exceed 100]
+    data=[101, 150, 200, 125]
+    longest_run=4, day_indices=(0..3), values=[101, 150, 200, 125]
+
+========================================================================
+TASK 5: Two-Pointer Merge of Two Sorted Regional Claim Lists
+========================================================================
+  [Normal interleaved + duplicate]
+    North  : ['CLM-101', 'CLM-105', 'CLM-108', 'CLM-120']
+    South  : ['CLM-102', 'CLM-105', 'CLM-115', 'CLM-130']
+    Merged : ['CLM-101', 'CLM-102', 'CLM-105', 'CLM-105', 'CLM-108', 'CLM-115', 'CLM-120', 'CLM-130']
+  [One empty list]
+    North  : []
+    South  : ['CLM-201', 'CLM-204']
+    Merged : ['CLM-201', 'CLM-204']
+  [Both empty lists]
+    North  : []
+    South  : []
+    Merged : []

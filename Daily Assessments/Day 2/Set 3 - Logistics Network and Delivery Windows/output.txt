@@ -1,0 +1,70 @@
+﻿DAY 2 - SET 3: LOGISTICS NETWORK AND DELIVERY WINDOWS
+Python 3.11.9
+
+========================================================================
+TASK 1: Hub Code BST (Insert, Search, Height & Sorted-Input Skew)
+========================================================================
+Balanced insertion order : ['HYD', 'CCU', 'AMD', 'DEL', 'BOM', 'BLR', 'MAA', 'PNQ', 'JAI', 'LKO']
+  Tree height (edges)    : 4 (node-count height = 5)
+  search('PNQ')          : (True, 3) (found, steps)
+  search('COK')          : (False, 3) (found, steps)
+
+Sorted insertion order   : ['AMD', 'BLR', 'BOM', 'CCU', 'DEL', 'HYD', 'JAI', 'LKO', 'MAA', 'PNQ']
+  Tree height (edges)    : 9 (degenerate chain, n - 1 = 9)
+  search('PNQ')          : (True, 10) (found, steps)
+  search('COK')          : (False, 5) (found, steps)
+
+========================================================================
+TASK 2: Parcel Tracking Lookup & Duplicate Same-Hub Scan Detection
+========================================================================
+Sample O(1) tracking lookup for 'PKT-9001':
+  2026-10-14 08:00 | Hub=DEL
+  2026-10-14 11:30 | Hub=JAI
+  2026-10-14 18:15 | Hub=BOM
+
+Duplicate same-hub scans detected: 2
+  ALERT: PKT-9002 scanned 2x at hub BLR -> ['2026-10-14 09:10', '2026-10-14 09:14']
+  ALERT: PKT-9003 scanned 2x at hub MAA -> ['2026-10-14 14:40', '2026-10-14 14:45']
+
+========================================================================
+TASK 3: 10-Hub Network (Adjacency List, BFS Fewest Hops, DFS Reachable)
+========================================================================
+Adjacency list (10 hubs):
+  AMD -> ['BOM', 'DEL', 'JAI', 'PNQ']
+  BLR -> ['BOM', 'HYD', 'MAA', 'PNQ']
+  BOM -> ['AMD', 'BLR', 'HYD', 'JAI', 'PNQ']
+  CCU -> ['DEL', 'HYD', 'LKO', 'MAA']
+  DEL -> ['AMD', 'CCU', 'JAI', 'LKO']
+  HYD -> ['BLR', 'BOM', 'CCU', 'LKO', 'MAA', 'PNQ']
+  JAI -> ['AMD', 'BOM', 'DEL']
+  LKO -> ['CCU', 'DEL', 'HYD']
+  MAA -> ['BLR', 'CCU', 'HYD']
+  PNQ -> ['AMD', 'BLR', 'BOM', 'HYD']
+
+BFS fewest-hop routes:
+  DEL -> MAA: DEL -> CCU -> MAA (2 hops)
+  AMD -> CCU: AMD -> DEL -> CCU (2 hops)
+  JAI -> MAA: JAI -> BOM -> BLR -> MAA (3 hops)
+
+DFS traversal order from central depot 'DEL' (10/10 hubs reachable):
+  DEL -> AMD -> BOM -> BLR -> HYD -> CCU -> LKO -> MAA -> PNQ -> JAI
+
+========================================================================
+TASK 4: Peak 4-Hour Parcel Sorting Window (Sliding Window)
+========================================================================
+Hourly parcel counts (24h): [420, 310, 260, 240, 380, 520, 690, 810, 920, 870, 760, 740, 790, 850, 980, 1120, 1290, 1340, 1180, 960, 780, 650, 540, 470]
+Peak 4-hour window        : 15:00 to 19:00
+Counts in window          : [1120, 1290, 1340, 1180]
+Total parcels             : 4,930
+Highest 4-hr average      : 1,232.50 parcels/hour
+Matches brute-force       : True
+
+========================================================================
+TASK 5: Two-Pointer Delivery Route Palindrome Check (Hub Codes)
+========================================================================
+  'DEL -> BOM -> HYD -> BOM -> DEL'   -> tokens=['DEL', 'BOM', 'HYD', 'BOM', 'DEL'] | palindrome=True
+  'del / bom - hyD | BOM, del'        -> tokens=['DEL', 'BOM', 'HYD', 'BOM', 'DEL'] | palindrome=True
+  'DEL -> BOM -> MAA -> DEL'          -> tokens=['DEL', 'BOM', 'MAA', 'DEL'] | palindrome=False
+  'BLR -> MAA -> BLR'                 -> tokens=['BLR', 'MAA', 'BLR'] | palindrome=True
+  'DEL'                               -> tokens=['DEL'] | palindrome=True
+  ''                                  -> tokens=[] | palindrome=True
