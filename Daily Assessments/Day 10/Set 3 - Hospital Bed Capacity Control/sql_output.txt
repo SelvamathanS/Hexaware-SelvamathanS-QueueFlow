@@ -1,0 +1,66 @@
+> sqlcmd -S localhost -E -C -W -s "|" -i "triggers.sql"
+Changed database context to 'Day10HospitalBedDB'.
+
+(3 rows affected)
+
+> sqlcmd -S localhost -E -C -W -s "|" -i "test_evidence.sql"
+Changed database context to 'Day10HospitalBedDB'.
+stage|ward_id|ward_name|capacity|occupied_beds
+-----|-------|---------|--------|-------------
+INITIAL WARDS|1|ICU|2|2
+INITIAL WARDS|2|General|5|4
+INITIAL WARDS|3|Pediatrics|3|2
+
+(3 rows affected)
+
+(1 rows affected)
+stage|ward_id|ward_name|capacity|occupied_beds
+-----|-------|---------|--------|-------------
+AFTER GENERAL ADMISSION|1|ICU|2|2
+AFTER GENERAL ADMISSION|2|General|5|5
+AFTER GENERAL ADMISSION|3|Pediatrics|3|2
+
+(3 rows affected)
+
+(0 rows affected)
+error_number|error_message
+------------|-------------
+52001|Ward capacity exceeded. Entire admission statement rolled back.
+
+(1 rows affected)
+
+(0 rows affected)
+error_number|error_message
+------------|-------------
+52001|Ward capacity exceeded. Entire admission statement rolled back.
+
+(1 rows affected)
+stage|ward_id|ward_name|capacity|occupied_beds
+-----|-------|---------|--------|-------------
+AFTER ROLLBACK TESTS|1|ICU|2|2
+AFTER ROLLBACK TESTS|2|General|5|5
+AFTER ROLLBACK TESTS|3|Pediatrics|3|2
+
+(3 rows affected)
+
+(1 rows affected)
+
+(1 rows affected)
+ward_id|ward_name|capacity|occupied_beds
+-------|---------|--------|-------------
+1|ICU|2|2
+2|General|5|5
+3|Pediatrics|3|2
+
+(3 rows affected)
+admission_id|ward_id|patient_name|status|admitted_at
+------------|-------|------------|------|-----------
+
+(0 rows affected)
+audit_id|action_type|admission_id|ward_id|patient_name|old_status|new_status|changed_by|changed_at
+--------|-----------|------------|-------|------------|----------|----------|----------|----------
+1|INSERT|1|2|Kiran Kumar|NULL|ADMITTED|MicrosoftAccount\s.s.mathan3006@gmail.com|2026-12-23 21:02:48.141
+2|UPDATE|1|2|Kiran Kumar|ADMITTED|DISCHARGED|MicrosoftAccount\s.s.mathan3006@gmail.com|2026-12-23 21:02:48.193
+3|DELETE|1|2|Kiran Kumar|DISCHARGED|NULL|MicrosoftAccount\s.s.mathan3006@gmail.com|2026-12-23 21:02:48.195
+
+(3 rows affected)

@@ -1,0 +1,129 @@
+> sqlcmd -S localhost -E -C -W -s "|" -i "views.sql"
+Changed database context to 'Day9RetailFulfilmentDB'.
+
+(6 rows affected)
+
+(7 rows affected)
+
+(10 rows affected)
+
+(12 rows affected)
+--- vw_order_summary (sample) ---
+order_id|order_date|status|customer_id|customer_name|city|product_name|category|qty|unit_price|line_total
+--------|----------|------|-----------|-------------|----|------------|--------|---|----------|----------
+1|2026-12-13|Pending|1|Arun Kumar|Chennai|Mechanical Keyboard|Accessories|1|3200.00|3200.00
+1|2026-12-13|Pending|1|Arun Kumar|Chennai|Wireless Mouse|Accessories|2|850.00|1700.00
+2|2026-12-16|Pending|2|Divya Nair|Kochi|USB-C Docking Hub|Connectivity|2|2400.00|4800.00
+3|2026-12-18|Pending|3|Karthik Rao|Bengaluru|27-inch IPS Monitor|Displays|1|14500.00|14500.00
+4|2026-12-19|Pending|4|Meera Iyer|Coimbatore|Laptop Stand|Accessories|3|1200.00|3600.00
+4|2026-12-19|Pending|4|Meera Iyer|Coimbatore|Noise-Cancel Headset|Audio|1|4900.00|4900.00
+5|2026-12-22|Pending|5|Vikram Menon|Hyderabad|Wireless Mouse|Accessories|1|850.00|850.00
+6|2026-12-17|Processing|1|Arun Kumar|Chennai|Webcam Full HD|Video|2|2100.00|4200.00
+
+(8 rows affected)
+--- vw_low_stock ---
+product_id|product_name|category|stock_qty|reorder_level|units_short|unit_price
+----------|------------|--------|---------|-------------|-----------|----------
+3|USB-C Docking Hub|Connectivity|5|12|7|2400.00
+5|Laptop Stand|Accessories|3|10|7|1200.00
+2|Mechanical Keyboard|Accessories|8|10|2|3200.00
+7|Webcam Full HD|Video|9|10|1|2100.00
+
+(4 rows affected)
+--- vw_active_orders_checked ---
+order_id|customer_id|order_date|status|notes
+--------|-----------|----------|------|-----
+1|1|2026-12-13|Pending|Awaiting packing confirmation
+2|2|2026-12-16|Pending|Stock check pending
+3|3|2026-12-18|Pending|Address verification requested
+4|4|2026-12-19|Pending|Bulk order awaiting dispatch
+5|5|2026-12-22|Pending|Fresh order placed yesterday
+6|1|2026-12-17|Processing|Picked in warehouse
+
+(6 rows affected)
+--- Testing WITH CHECK OPTION ---
+
+(0 rows affected)
+Expected UPDATE failure: The attempted insert or update failed because the target view either specifies WITH CHECK OPTION or spans a view that specifies WITH CHECK OPTION and one or more rows resulting from the operation did not qualify under the CHECK OPTION constraint.
+
+(0 rows affected)
+Expected INSERT failure: The attempted insert or update failed because the target view either specifies WITH CHECK OPTION or spans a view that specifies WITH CHECK OPTION and one or more rows resulting from the operation did not qualify under the CHECK OPTION constraint.
+
+(1 rows affected)
+order_id|status|notes
+--------|------|-----
+5|Processing|Moved to processing via checked view
+
+(1 rows affected)
+
+> sqlcmd -S localhost -E -C -W -s "|" -i "procedures.sql"
+Changed database context to 'Day9RetailFulfilmentDB'.
+--- Valid usp_PlaceOrder test ---
+new_order_id|total_with_tax
+------------|--------------
+12|3009.00
+
+(1 rows affected)
+product_id|product_name|stock_qty
+----------|------------|---------
+1|Wireless Mouse|42
+
+(1 rows affected)
+--- Insufficient stock rollback test ---
+Expected rollback error: Insufficient stock for requested quantity.
+stock_before|stock_after|new_order_id_should_be_null
+------------|-----------|---------------------------
+3|3|NULL
+
+(1 rows affected)
+--- Scalar fn_OrderTotalWithTax ---
+order_id|status|total_with_tax
+--------|------|--------------
+1|Pending|5782.00
+2|Pending|5664.00
+3|Pending|17110.00
+4|Pending|10030.00
+5|Processing|1003.00
+6|Processing|4956.00
+7|Shipped|5782.00
+8|Delivered|17110.00
+9|Delivered|3776.00
+10|Cancelled|1416.00
+12|Pending|3009.00
+
+(11 rows affected)
+--- Inline TVF fn_CustomerOrders(1) ---
+order_id|order_date|status|item_lines|subtotal|total_with_tax
+--------|----------|------|----------|--------|--------------
+1|2026-12-13|Pending|2|4900.00|5782.00
+6|2026-12-17|Processing|1|4200.00|4956.00
+12|2026-12-23|Pending|1|2550.00|3009.00
+
+(3 rows affected)
+
+> sqlcmd -S localhost -E -C -W -s "|" -i "cursor.sql"
+Changed database context to 'Day9RetailFulfilmentDB'.
+--- Cursor approach ---
+--- Set-based approach ---
+
+(0 rows affected)
+
+(4 rows affected)
+source_method|flagged_count
+-------------|-------------
+Cursor|4
+SetBased|4
+
+(2 rows affected)
+follow_up_id|order_id|reason|source_method
+------------|--------|------|-------------
+1|1|Pending for 10 days - follow up with warehouse|Cursor
+2|2|Pending for 7 days - follow up with warehouse|Cursor
+3|3|Pending for 5 days - follow up with warehouse|Cursor
+4|4|Pending for 4 days - follow up with warehouse|Cursor
+5|1|Pending for 10 days - follow up with warehouse|SetBased
+6|2|Pending for 7 days - follow up with warehouse|SetBased
+7|3|Pending for 5 days - follow up with warehouse|SetBased
+8|4|Pending for 4 days - follow up with warehouse|SetBased
+
+(8 rows affected)

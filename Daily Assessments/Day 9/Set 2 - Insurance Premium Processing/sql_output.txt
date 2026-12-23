@@ -1,0 +1,98 @@
+> sqlcmd -S localhost -E -C -W -s "|" -i "views.sql"
+Changed database context to 'Day9InsuranceRenewalDB'.
+
+(8 rows affected)
+
+(3 rows affected)
+
+(10 rows affected)
+
+(3 rows affected)
+--- vw_policy_due (next 30 days, sensitive columns excluded) ---
+policy_id|policy_number|policy_type|customer_name|customer_email|agent_name|branch_city|sum_insured|annual_premium|claim_free_years|expiry_date|days_until_due
+---------|-------------|-----------|-------------|--------------|----------|-----------|-----------|--------------|----------------|-----------|--------------
+4|POL-2026-004|Health|Sneha Menon|sneha.m@example.com|Bala Murugan|Chennai|750000.00|21000.00|1|2026-12-28|5
+1|POL-2026-001|Health|Senthil Nathan|senthil.n@example.com|Bala Murugan|Chennai|500000.00|18000.00|3|2027-01-02|10
+10|POL-2026-010|Health|Lakshmi Devi|lakshmi.d@example.com|Revathi S|Bengaluru|600000.00|19500.00|2|2027-01-06|14
+2|POL-2026-002|Motor|Lakshmi Devi|lakshmi.d@example.com|Bala Murugan|Chennai|800000.00|22000.00|0|2027-01-10|18
+3|POL-2026-003|Home|Ramesh Krishnan|ramesh.k@example.com|Revathi S|Bengaluru|2000000.00|12500.00|2|2027-01-17|25
+
+(5 rows affected)
+
+> sqlcmd -S localhost -E -C -W -s "|" -i "procedures.sql"
+Changed database context to 'Day9InsuranceRenewalDB'.
+--- Valid renewal test (policy_id = 1) ---
+policy_id|new_expiry_date|renewed_premium
+---------|---------------|---------------
+1|2028-01-02|14400.00
+
+(1 rows affected)
+--- Lapsed policy failure test (policy_id = 6) ---
+Expected lapsed-policy error: Only Active policies can be renewed.
+--- Pending claim failure test (policy_id = 2) ---
+Expected pending-claim error: Renewal blocked: policy has a pending claim.
+--- renewal_audit ---
+audit_id|policy_id|old_expiry_date|new_expiry_date|old_premium|renewed_premium|renewed_at|notes
+--------|---------|---------------|---------------|-----------|---------------|----------|-----
+1|1|2027-01-02|2028-01-02|18000.00|14400.00|2026-12-23 21:02:39.1008545|Renewed for 12 months
+
+(1 rows affected)
+--- Scalar fn_PremiumWithNoClaimDiscount ---
+policy_id|policy_number|annual_premium|claim_free_years|ncb_premium
+---------|-------------|--------------|----------------|-----------
+2|POL-2026-002|22000.00|0|22000.00
+3|POL-2026-003|12500.00|2|11250.00
+4|POL-2026-004|21000.00|1|18900.00
+10|POL-2026-010|19500.00|2|19500.00
+
+(4 rows affected)
+--- Inline TVF fn_AgentRenewalQuotes(1) ---
+policy_id|policy_number|customer_name|policy_type|base_premium|renewal_quote|expiry_date|days_until_due
+---------|-------------|-------------|-----------|------------|-------------|-----------|--------------
+4|POL-2026-004|Sneha Menon|Health|21000.00|18900.00|2026-12-28|5
+2|POL-2026-002|Lakshmi Devi|Motor|22000.00|22000.00|2027-01-10|18
+
+(2 rows affected)
+
+> sqlcmd -S localhost -E -C -W -s "|" -i "cursor.sql"
+Changed database context to 'Day9InsuranceRenewalDB'.
+
+(0 rows affected)
+
+(0 rows affected)
+--- Cursor approach ---
+
+(1 rows affected)
+
+(1 rows affected)
+
+(1 rows affected)
+
+(1 rows affected)
+
+(1 rows affected)
+
+(1 rows affected)
+
+(3 rows affected)
+--- Set-based approach ---
+
+(3 rows affected)
+
+(3 rows affected)
+source_method|policies_lapsed
+-------------|---------------
+Cursor|3
+SetBased|3
+
+(2 rows affected)
+log_id|policy_id|old_status|new_status|source_method|reason
+------|---------|----------|----------|-------------|------
+1|7|Active|Lapsed|Cursor|Policy expiry date passed without renewal
+2|8|Active|Lapsed|Cursor|Policy expiry date passed without renewal
+3|9|Active|Lapsed|Cursor|Policy expiry date passed without renewal
+4|7|Active|Lapsed|SetBased|Policy expiry date passed without renewal
+5|8|Active|Lapsed|SetBased|Policy expiry date passed without renewal
+6|9|Active|Lapsed|SetBased|Policy expiry date passed without renewal
+
+(6 rows affected)

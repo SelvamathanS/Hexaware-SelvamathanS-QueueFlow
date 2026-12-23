@@ -1,0 +1,49 @@
+> mongosh --quiet --file "mongo_view.js"
+vw_unresolved_complaints:
+[
+  {
+    commId: 2,
+    policyNumber: 'POL-2026-002',
+    customer: 'Lakshmi Devi',
+    status: 'Open',
+    priority: 'High',
+    subject: 'Pending motor claim delayed',
+    createdAt: ISODate('2026-12-14T11:20:00.000Z')
+  },
+  {
+    commId: 3,
+    policyNumber: 'POL-2026-003',
+    customer: 'Ramesh Krishnan',
+    status: 'In Progress',
+    priority: 'Medium',
+    subject: 'Incorrect address on draft',
+    createdAt: ISODate('2026-12-15T14:15:00.000Z')
+  },
+  {
+    commId: 6,
+    policyNumber: 'POL-2026-006',
+    customer: 'Kavitha Rajan',
+    status: 'Open',
+    priority: 'High',
+    subject: 'Lapsed notice dispute',
+    createdAt: ISODate('2026-12-16T16:10:00.000Z')
+  },
+  {
+    commId: 7,
+    policyNumber: 'POL-2026-007',
+    customer: 'Prakash Nair',
+    status: 'In Progress',
+    priority: 'High',
+    subject: 'Auto-debit failure reversal',
+    createdAt: ISODate('2026-12-18T12:00:00.000Z')
+  },
+  {
+    commId: 10,
+    policyNumber: 'POL-2026-010',
+    customer: 'Lakshmi Devi',
+    status: 'Open',
+    priority: 'Medium',
+    subject: 'Renewal quote mismatch',
+    createdAt: ISODate('2026-12-20T09:50:00.000Z')
+  }
+]

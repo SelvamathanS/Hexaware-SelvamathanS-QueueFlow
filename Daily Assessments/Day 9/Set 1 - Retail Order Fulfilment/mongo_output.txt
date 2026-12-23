@@ -1,0 +1,29 @@
+> mongosh --quiet --file "mongo_view.js"
+vw_order_status_counts:
+[
+  {
+    orderCount: 4,
+    totalValue: 32700,
+    status: 'Pending'
+  },
+  {
+    orderCount: 3,
+    totalValue: 23800,
+    status: 'Delivered'
+  },
+  {
+    orderCount: 2,
+    totalValue: 8100,
+    status: 'Shipped'
+  },
+  {
+    orderCount: 3,
+    totalValue: 7600,
+    status: 'Processing'
+  },
+  {
+    orderCount: 2,
+    totalValue: 3600,
+    status: 'Cancelled'
+  }
+]

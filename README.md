@@ -2,7 +2,7 @@
 
 My daily assessments and project work for Mavericks Segue 2026 (Python Track).
 
-All 8 days are organized below with separate folders for Set 1, Set 2, and Set 3. The Python scripts were run directly in the terminal, the SQL scripts were tested on local SQL Server 2025, and the MongoDB scripts were tested on local MongoDB 9.0.9 using `mongosh`.
+All 10 days are organized below with separate folders for Set 1, Set 2, and Set 3. The Python scripts were run directly in the terminal, the SQL scripts were tested on local SQL Server 2025, and the MongoDB scripts were run on local MongoDB 9.0.9 using `mongosh`.
 
 ## Days
 
@@ -16,6 +16,8 @@ All 8 days are organized below with separate folders for Set 1, Set 2, and Set 3
 | [Day 6](Daily%20Assessments/Day%206/Readme.md) | Functions, Aggregation, Grouping & Joins (MSSQL + MongoDB) | [Set 1](Daily%20Assessments/Day%206/Set%201%20-%20Retail%20Sales%20Reporting/output.md) · [Set 2](Daily%20Assessments/Day%206/Set%202%20-%20Insurance%20Policy%20Reporting/output.md) · [Set 3](Daily%20Assessments/Day%206/Set%203%20-%20Telecom%20Usage%20and%20Billing%20Reporting/output.md) |
 | [Day 7](Daily%20Assessments/Day%207/Readme.md) | Joins, Subqueries & Lookups (MSSQL + MongoDB) | [Set 1](Daily%20Assessments/Day%207/Set%201%20-%20Logistics%20Shipment%20Analysis/notes.md) · [Set 2](Daily%20Assessments/Day%207/Set%202%20-%20Bank%20Loan%20Portfolio/notes.md) · [Set 3](Daily%20Assessments/Day%207/Set%203%20-%20Retail%20Returns%20and%20Refunds/notes.md) |
 | [Day 8](Daily%20Assessments/Day%208/Readme.md) | CTEs, Window Functions & Transactions (MSSQL + MongoDB) | [Set 1](Daily%20Assessments/Day%208/Set%201%20-%20Bank%20Funds%20Transfer/notes.md) · [Set 2](Daily%20Assessments/Day%208/Set%202%20-%20Airline%20Seat%20Booking/notes.md) · [Set 3](Daily%20Assessments/Day%208/Set%203%20-%20Retail%20Inventory%20Reservation/notes.md) |
+| [Day 9](Daily%20Assessments/Day%209/Readme.md) | Views, Stored Procedures, Functions & Cursors (MSSQL + MongoDB) | [Set 1](Daily%20Assessments/Day%209/Set%201%20-%20Retail%20Order%20Fulfilment/notes.md) · [Set 2](Daily%20Assessments/Day%209/Set%202%20-%20Insurance%20Premium%20Processing/notes.md) · [Set 3](Daily%20Assessments/Day%209/Set%203%20-%20Telecom%20Low-Balance%20Follow-up/notes.md) |
+| [Day 10](Daily%20Assessments/Day%2010/Readme.md) | Triggers & Change Detection (MSSQL + MongoDB) | [Set 1](Daily%20Assessments/Day%2010/Set%201%20-%20Retail%20Price%20Change%20Audit/notes.md) · [Set 2](Daily%20Assessments/Day%2010/Set%202%20-%20Bank%20Account%20Balance%20Guard/notes.md) · [Set 3](Daily%20Assessments/Day%2010/Set%203%20-%20Hospital%20Bed%20Capacity%20Control/notes.md) |
 
 ## Quick Commands
 
@@ -23,14 +25,14 @@ All 8 days are organized below with separate folders for Set 1, Set 2, and Set 3
 # Python (Days 1 & 2)
 python "Daily Assessments/Day 1/Set 1 - Retail Order Desk/set1_retail_order_desk.py"
 
-# SQL Server 2025 (Days 5-8)
-sqlcmd -S localhost -E -C -i "Daily Assessments/Day 5/Set 1 - Retail Inventory and Product Reviews/schema.sql"
+# SQL Server 2025 (Days 5-10)
+sqlcmd -S localhost -E -C -i "Daily Assessments/Day 9/Set 1 - Retail Order Fulfilment/views.sql"
 
-# MongoDB (Days 5-8)
-mongosh --file "Daily Assessments/Day 5/Set 1 - Retail Inventory and Product Reviews/collections.js"
+# MongoDB (Days 5-10)
+mongosh --file "Daily Assessments/Day 9/Set 1 - Retail Order Fulfilment/mongo_view.js"
 ```
 
 ## Notes
-- Every Python and SQL folder has real output saved (`output.txt`, `sql_output.txt`) along with a PNG screenshot of the run (`output.png`, `sql_output.png`).
-- MongoDB scripts were kept as-is and their real `mongosh` outputs are saved in `mongo_output.txt`.
+- Every Python and SQL folder has real output saved (`output.txt`, `sql_output.txt`) along with a PNG screenshot (`output.png`, `sql_output.png`).
+- MongoDB outputs are saved in `mongo_output.txt` (change streams in Day 10 and multi-doc transactions in Day 8 require a replica set).
 - Day 3 includes rendered board images (`jira_board.png`) built from each `jira_board.csv`, and Day 4 Set 1 includes `burndown_chart.png` plotted from `burndown.csv`.

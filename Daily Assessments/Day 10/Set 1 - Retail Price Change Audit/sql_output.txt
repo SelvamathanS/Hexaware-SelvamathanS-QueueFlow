@@ -1,0 +1,39 @@
+> sqlcmd -S localhost -E -C -W -s "|" -i "triggers.sql"
+Changed database context to 'Day10RetailPriceAuditDB'.
+
+(5 rows affected)
+
+> sqlcmd -S localhost -E -C -W -s "|" -i "test_evidence.sql"
+Changed database context to 'Day10RetailPriceAuditDB'.
+
+(1 rows affected)
+Warning: 1 price update(s) blocked (below cost_price) and logged to rejected_price_changes.
+
+(1 rows affected)
+Warning: 1 price update(s) blocked (below cost_price) and logged to rejected_price_changes.
+
+(3 rows affected)
+
+(1 rows affected)
+product_id|sku|product_name|cost_price|selling_price|updated_at
+----------|---|------------|----------|-------------|----------
+1|SKU-101|Wireless Mouse|450.00|849.00|2026-12-23 21:02:44.166
+2|SKU-102|Mechanical Keyboard|1800.00|2999.00|2026-12-23 21:02:43.898
+3|SKU-103|USB-C Hub|650.00|1299.00|2026-12-23 21:02:44.225
+4|SKU-104|Laptop Stand|500.00|950.00|2026-12-23 21:02:43.898
+5|SKU-105|Webcam Full HD|1200.00|2099.00|2026-12-23 21:02:44.237
+
+(5 rows affected)
+audit_id|product_id|old_price|new_price|changed_by|changed_at
+--------|----------|---------|---------|----------|----------
+1|1|799.00|849.00|MicrosoftAccount\s.s.mathan3006@gmail.com|2026-12-23 21:02:44.188
+2|5|2199.00|2099.00|MicrosoftAccount\s.s.mathan3006@gmail.com|2026-12-23 21:02:44.226
+3|3|1199.00|1299.00|MicrosoftAccount\s.s.mathan3006@gmail.com|2026-12-23 21:02:44.226
+
+(3 rows affected)
+rejection_id|product_id|old_price|attempted_price|cost_price|reason|attempted_by|attempted_at
+------------|----------|---------|---------------|----------|------|------------|------------
+1|2|2999.00|1500.00|1800.00|Blocked: selling_price cannot be below cost_price|MicrosoftAccount\s.s.mathan3006@gmail.com|2026-12-23 21:02:44.201
+2|4|950.00|400.00|500.00|Blocked: selling_price cannot be below cost_price|MicrosoftAccount\s.s.mathan3006@gmail.com|2026-12-23 21:02:44.224
+
+(2 rows affected)

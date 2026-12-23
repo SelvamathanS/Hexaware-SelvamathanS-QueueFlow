@@ -1,0 +1,4 @@
+> mongosh --quiet --file "watch_alerts.js"
+Watching day10_bank_guard.fraud_alerts for new alerts (Ctrl+C to stop)...
+
+MongoServerError: The $changeStream stage is only supported on replica sets or mongos

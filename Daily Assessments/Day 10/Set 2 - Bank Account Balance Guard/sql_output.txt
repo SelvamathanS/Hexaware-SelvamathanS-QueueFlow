@@ -1,0 +1,54 @@
+> sqlcmd -S localhost -E -C -W -s "|" -i "triggers.sql"
+Changed database context to 'Day10BankBalanceGuardDB'.
+
+(5 rows affected)
+
+(1 rows affected)
+
+> sqlcmd -S localhost -E -C -W -s "|" -i "test_evidence.sql"
+Changed database context to 'Day10BankBalanceGuardDB'.
+
+(1 rows affected)
+
+(1 rows affected)
+
+(1 rows affected)
+audit_id|action_type|txn_id|account_id|old_amount|new_amount|old_type|new_type|changed_by|changed_at
+--------|-----------|------|----------|----------|----------|--------|--------|----------|----------
+1|INSERT|1|101|NULL|1500.00|NULL|DEPOSIT|MicrosoftAccount\s.s.mathan3006@gmail.com|2026-12-23 21:02:46.154
+2|UPDATE|1|101|1500.00|1750.00|DEPOSIT|DEPOSIT|MicrosoftAccount\s.s.mathan3006@gmail.com|2026-12-23 21:02:46.156
+3|DELETE|1|101|1750.00|NULL|DEPOSIT|NULL|MicrosoftAccount\s.s.mathan3006@gmail.com|2026-12-23 21:02:46.158
+
+(3 rows affected)
+stage|account_id|holder_name|account_type|balance
+-----|----------|-----------|------------|-------
+BEFORE BATCH|101|Asha Nair|Savings|5000.00
+BEFORE BATCH|102|Vikram Rao|Savings|1200.00
+BEFORE BATCH|103|Meera Iyer|Current|3000.00
+BEFORE BATCH|104|Rohan Das|Savings|800.00
+BEFORE BATCH|105|Priya Menon|Current|400.00
+
+(5 rows affected)
+
+(0 rows affected)
+error_number|error_message
+------------|-------------
+51001|Savings account balance cannot go below 0. Entire batch rejected.
+
+(1 rows affected)
+stage|account_id|holder_name|account_type|balance
+-----|----------|-----------|------------|-------
+AFTER BATCH (UNCHANGED)|101|Asha Nair|Savings|5000.00
+AFTER BATCH (UNCHANGED)|102|Vikram Rao|Savings|1200.00
+AFTER BATCH (UNCHANGED)|103|Meera Iyer|Current|3000.00
+AFTER BATCH (UNCHANGED)|104|Rohan Das|Savings|800.00
+AFTER BATCH (UNCHANGED)|105|Priya Menon|Current|400.00
+
+(5 rows affected)
+
+(1 rows affected)
+demo_id|counter|last_note
+-------|-------|---------
+1|1|Stopped cleanly at nest level 1
+
+(1 rows affected)

@@ -1,0 +1,34 @@
+> mongosh --quiet --file "mongo_view.js"
+vw_unread_counts_per_subscriber:
+[
+  {
+    unreadCount: 4,
+    latestAlert: ISODate('2026-12-23T07:00:00.000Z'),
+    subscriberId: 8,
+    mobileNumber: '9800000008'
+  },
+  {
+    unreadCount: 3,
+    latestAlert: ISODate('2026-12-22T09:30:00.000Z'),
+    subscriberId: 1,
+    mobileNumber: '9800000001'
+  },
+  {
+    unreadCount: 2,
+    latestAlert: ISODate('2026-12-21T18:05:00.000Z'),
+    subscriberId: 4,
+    mobileNumber: '9800000004'
+  },
+  {
+    unreadCount: 1,
+    latestAlert: ISODate('2026-12-21T07:45:00.000Z'),
+    subscriberId: 2,
+    mobileNumber: '9800000002'
+  },
+  {
+    unreadCount: 1,
+    latestAlert: ISODate('2026-12-17T10:00:00.000Z'),
+    subscriberId: 10,
+    mobileNumber: '9800000010'
+  }
+]

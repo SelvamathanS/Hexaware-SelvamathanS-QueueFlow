@@ -1,0 +1,64 @@
+> sqlcmd -S localhost -E -C -W -s "|" -i "views.sql"
+Changed database context to 'Day9TelecomBalanceDB'.
+
+(4 rows affected)
+--- Subscriber counts by account type ---
+account_type|subscriber_count
+------------|----------------
+Postpaid|500
+Prepaid|1000
+--- vw_prepaid_subscribers (top 5) ---
+subscriber_id|mobile_number|full_name|plan_name|balance|validity_end_date|status
+-------------|-------------|---------|---------|-------|-----------------|------
+1|9800000001|Subscriber 1|Prepaid Starter 199|24.50|2027-01-02|Active
+2|9800000002|Subscriber 2|Prepaid Starter 199|5.00|2026-12-26|Active
+4|9800000004|Subscriber 4|Prepaid Starter 199|7.00|2026-12-28|Active
+5|9800000005|Subscriber 5|Prepaid Value 399|125.00|2027-01-02|Active
+7|9800000007|Subscriber 7|Prepaid Value 399|127.00|2027-01-04|Active
+--- vw_recharge_summary ---
+subscriber_id|mobile_number|account_type|recharge_count|total_recharged|last_recharged_at
+-------------|-------------|------------|--------------|---------------|-----------------
+1|9800000001|Prepaid|7|1543.00|2026-12-18 21:02:41.2846691
+5|9800000005|Prepaid|2|798.00|2026-12-20 21:02:41.2846691
+2|9800000002|Prepaid|2|398.00|2026-12-19 21:02:41.2846691
+4|9800000004|Prepaid|1|199.00|2026-12-11 21:02:41.2846691
+
+> sqlcmd -S localhost -E -C -W -s "|" -i "procedures.sql"
+Changed database context to 'Day9TelecomBalanceDB'.
+--- Valid recharge test (subscriber_id = 1) ---
+subscriber_id|new_balance|validity_days_left
+-------------|-----------|------------------
+1|223.50|10
+
+(1 rows affected)
+--- Invalid amount failure test ---
+Expected invalid-amount error: Recharge amount must be greater than zero.
+--- Inactive plan failure test (subscriber_id = 10) ---
+Expected inactive-plan error: Recharge blocked: subscriber plan is inactive.
+--- Scalar fn_ValidityDaysLeft ---
+subscriber_id|mobile_number|balance|validity_end_date|days_left
+-------------|-------------|-------|-----------------|---------
+1|9800000001|223.50|2027-01-02|10
+2|9800000002|5.00|2026-12-26|3
+10|9800000010|32.00|2026-12-21|0
+
+(3 rows affected)
+--- Inline TVF fn_LastFiveRecharges(1) ---
+recharge_id|plan_id|plan_name|amount|channel|recharged_at
+-----------|-------|---------|------|-------|------------
+13|1|Prepaid Starter 199|199.00|UPI|2026-12-23 21:02:41.5725086
+7|1|Prepaid Starter 199|149.00|Card|2026-12-18 21:02:41.2846691
+6|1|Prepaid Starter 199|199.00|App|2026-11-23 21:02:41.2846691
+5|2|Prepaid Value 399|399.00|UPI|2026-10-24 21:02:41.2846691
+4|1|Prepaid Starter 199|199.00|App|2026-09-24 21:02:41.2846691
+
+(5 rows affected)
+
+> sqlcmd -S localhost -E -C -W -s "|" -i "cursor.sql"
+Changed database context to 'Day9TelecomBalanceDB'.
+Cursor   -> rows: 500, elapsed: 175 ms
+SetBased -> rows: 500, elapsed: 18 ms
+method|rows_inserted|elapsed_ms
+------|-------------|----------
+Cursor|500|175
+SetBased|500|18

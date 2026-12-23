@@ -1,0 +1,4 @@
+> mongosh --quiet --file "watch_changes.js"
+Watching day10_retail_price_audit.products for price changes (Ctrl+C to stop)...
+
+MongoServerError: The $changeStream stage is only supported on replica sets or mongos

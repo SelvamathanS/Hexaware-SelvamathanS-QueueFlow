@@ -1,0 +1,4 @@
+> mongosh --quiet --file "watch_wards.js"
+Watching day10_hospital_beds.ward_alerts for critical alerts (Ctrl+C to stop)...
+
+MongoServerError: The $changeStream stage is only supported on replica sets or mongos
