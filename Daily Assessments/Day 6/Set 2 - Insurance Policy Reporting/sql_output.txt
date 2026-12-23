@@ -1,0 +1,106 @@
+> sqlcmd -S localhost -E -C -W -s "|" -i "reports.sql"
+Changed database context to 'InsuranceReportDB'.
+
+(8 rows affected)
+
+(6 rows affected)
+
+(4 rows affected)
+
+(12 rows affected)
+
+(14 rows affected)
+
+(5 rows affected)
+policy_number|customer_name|product_name|end_date|days_to_expiry
+-------------|-------------|------------|--------|--------------
+POL-2025-100001|Kavya Raman|Term Life Shield|2026-10-25|11
+POL-2025-100002|Nikhil Rao|Family Health Plus|2026-11-05|22
+POL-2025-100003|Sonia Desai|Motor Comprehensive|2026-11-12|29
+
+(3 rows affected)
+product_id|product_name|total_premium_collected
+----------|------------|-----------------------
+20|Family Health Plus|154000.00
+30|Motor Comprehensive|48000.00
+40|Home Protect Max|30000.00
+10|Term Life Shield|27000.00
+
+(4 rows affected)
+customer_id|full_name|active_policy_count|total_annual_premium
+-----------|---------|-------------------|--------------------
+4|Rajeshwari Iyer|2|46000.00
+2|Nikhil Rao|2|39000.00
+1|Kavya Raman|2|30000.00
+
+(3 rows affected)
+product_name|total_premium|total_claims|claim_ratio_pct
+------------|-------------|------------|---------------
+Family Health Plus|154000.00|72000.00|46.750000
+Motor Comprehensive|48000.00|20000.00|41.670000
+Home Protect Max|30000.00|.00|.000000
+Term Life Shield|27000.00|.00|.000000
+
+(4 rows affected)
+policy_number|customer_name|product_name|status
+-------------|-------------|------------|------
+POL-2025-100001|Kavya Raman|Term Life Shield|Active
+POL-2026-200004|Nikhil Rao|Term Life Shield|Active
+POL-2026-200006|Harish Kulkarni|Home Protect Max|Active
+POL-2026-200008|Rajeshwari Iyer|Motor Comprehensive|Active
+POL-2026-200010|Vivek Malhotra|Family Health Plus|Active
+POL-2025-100011|Sonia Desai|Home Protect Max|Expired
+POL-2026-200012|Kavya Raman|Family Health Plus|Active
+
+(7 rows affected)
+age_band|policy_count|avg_annual_premium
+--------|------------|------------------
+18-29|3|14666.670000
+30-44|4|16750.000000
+45-59|3|22000.000000
+60+|2|41000.000000
+
+(4 rows affected)
+start_month|new_policies|written_premium
+-----------|------------|---------------
+2025-09|1|10000.00
+2025-10|1|12000.00
+2025-11|2|42000.00
+2026-07|2|45000.00
+2026-08|2|62000.00
+2026-09|2|30000.00
+2026-10|2|58000.00
+
+(7 rows affected)
+agent_id|agent_name|region|total_premium_collected
+--------|----------|------|-----------------------
+1|Deepak Nair|South|78000.00
+4|Anjali Verma|North|60000.00
+3|Ramesh Babu|South|44000.00
+5|Suresh Patil|West|34000.00
+2|Swati Sharma|West|33000.00
+
+(5 rows affected)
+masked_policy_number|full_name|policy_age_days|policy_age_band|status
+--------------------|---------|---------------|---------------|------
+POL-2025-****01|Kavya Raman|354|Seasoned (90-364d)|Active
+POL-2025-****02|Nikhil Rao|343|Seasoned (90-364d)|Active
+POL-2025-****03|Sonia Desai|336|Seasoned (90-364d)|Active
+POL-2026-****04|Nikhil Rao|96|Seasoned (90-364d)|Active
+POL-2026-****05|Rajeshwari Iyer|84|New (<90d)|Active
+POL-2026-****06|Harish Kulkarni|70|New (<90d)|Active
+POL-2026-****07|Gopalakrishnan S|56|New (<90d)|Active
+POL-2026-****08|Rajeshwari Iyer|40|New (<90d)|Active
+POL-2026-****09|Aarti Joshi|26|New (<90d)|Active
+POL-2026-****10|Vivek Malhotra|12|New (<90d)|Active
+POL-2025-****11|Sonia Desai|408|Renewal Cohort (365d+)|Expired
+POL-2026-****12|Kavya Raman|6|New (<90d)|Active
+
+(12 rows affected)
+agent_name|active_policies_sold|active_annual_premium
+----------|--------------------|---------------------
+Deepak Nair|3|78000.00
+Anjali Verma|2|60000.00
+Ramesh Babu|2|44000.00
+
+(3 rows affected)

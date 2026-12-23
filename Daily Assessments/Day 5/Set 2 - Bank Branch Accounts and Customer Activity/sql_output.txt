@@ -1,0 +1,96 @@
+> sqlcmd -S localhost -E -C -W -s "|" -i "schema.sql"
+Changed database context to 'BankBranchDB'.
+
+(3 rows affected)
+phase|current_identity|row_count
+-----|----------------|---------
+Initial|3|3
+
+(1 rows affected)
+
+(3 rows affected)
+phase|current_identity|row_count
+-----|----------------|---------
+DELETE (before rollback)|3|0
+
+(1 rows affected)
+phase|current_identity|row_count
+-----|----------------|---------
+DELETE (after rollback)|3|3
+
+(1 rows affected)
+
+(3 rows affected)
+
+(1 rows affected)
+phase|log_id|event_note
+-----|------|----------
+Post-DELETE insert|4|After committed DELETE
+
+(1 rows affected)
+phase|current_identity|row_count
+-----|----------------|---------
+TRUNCATE (before rollback)|1|0
+
+(1 rows affected)
+phase|current_identity|row_count
+-----|----------------|---------
+TRUNCATE (after rollback)|4|1
+
+(1 rows affected)
+
+(1 rows affected)
+phase|log_id|event_note
+-----|------|----------
+Post-TRUNCATE insert|1|After committed TRUNCATE
+
+(1 rows affected)
+phase|table_object_id
+-----|---------------
+DROP (before rollback)|NULL
+
+(1 rows affected)
+phase|table_object_id
+-----|---------------
+DROP (after rollback)|226099846
+
+(1 rows affected)
+phase|table_object_id
+-----|---------------
+Post-DROP check|NULL
+
+(1 rows affected)
+
+> sqlcmd -S localhost -E -C -W -s "|" -i "seed_data.sql"
+Changed database context to 'BankBranchDB'.
+
+(10 rows affected)
+
+(10 rows affected)
+
+(10 rows affected)
+
+(12 rows affected)
+
+(12 rows affected)
+
+(1 rows affected)
+
+(12 rows affected)
+
+(1 rows affected)
+
+(1 rows affected)
+
+(1 rows affected)
+account_number|account_type|branch_name|relationship_manager|balance|opened_date|status
+--------------|------------|-----------|--------------------|-------|-----------|------
+HX0001000005|FixedDeposit|Pune Koregaon Park|Priya Joshi|500000.00|2026-07-29|Active
+HX0001000009|Current|Ahmedabad Navrangpura|Meera Patel|320000.00|2026-09-03|Active
+HX0001000006|Savings|New Delhi Connaught|Vikram Malhotra|210000.00|2026-09-25|Active
+HX0001000001|Savings|Chennai Anna Nagar|Kavitha Raman|155000.00|2026-07-18|Active
+HX0001000008|Savings|Coimbatore Race Course|Karthik Subramanian|96000.00|2026-08-22|Active
+HX0001000002|Salary|Bengaluru Indiranagar|Rohan Kulkarni|82500.00|2026-08-05|Active
+HX0001000004|Savings|Hyderabad Banjara Hills|Siddharth Reddy|42000.00|2026-09-10|Active
+
+(7 rows affected)

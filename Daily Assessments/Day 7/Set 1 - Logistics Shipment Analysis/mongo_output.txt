@@ -1,0 +1,285 @@
+> mongosh --quiet --file "reports.js"
+=== Pipeline 1: Shipments with Delivery Events ===
+[
+  {
+    _id: 101,
+    origin: 'Mumbai',
+    dest: 'Delhi',
+    status: 'Delivered',
+    event_count: 3,
+    events: [
+      {
+        _id: 1,
+        shipment_id: 101,
+        event_time: ISODate('2026-10-01T08:00:00.000Z'),
+        event_type: 'Dispatched',
+        location: 'Mumbai Central'
+      },
+      {
+        _id: 2,
+        shipment_id: 101,
+        event_time: ISODate('2026-10-04T14:30:00.000Z'),
+        event_type: 'Delayed',
+        location: 'Jaipur Transit'
+      },
+      {
+        _id: 3,
+        shipment_id: 101,
+        event_time: ISODate('2026-10-06T10:15:00.000Z'),
+        event_type: 'Delivered',
+        location: 'Delhi North'
+      }
+    ]
+  },
+  {
+    _id: 102,
+    origin: 'Mumbai',
+    dest: 'Bengaluru',
+    status: 'Delivered',
+    event_count: 0,
+    events: []
+  },
+  {
+    _id: 103,
+    origin: 'Mumbai',
+    dest: 'Chennai',
+    status: 'Delivered',
+    event_count: 0,
+    events: []
+  },
+  {
+    _id: 104,
+    origin: 'Delhi',
+    dest: 'Kochi',
+    status: 'Delivered',
+    event_count: 2,
+    events: [
+      {
+        _id: 4,
+        shipment_id: 104,
+        event_time: ISODate('2026-10-04T09:00:00.000Z'),
+        event_type: 'Dispatched',
+        location: 'Delhi North'
+      },
+      {
+        _id: 5,
+        shipment_id: 104,
+        event_time: ISODate('2026-10-12T16:00:00.000Z'),
+        event_type: 'Delivered',
+        location: 'Kochi Coastal'
+      }
+    ]
+  },
+  {
+    _id: 105,
+    origin: 'Delhi',
+    dest: 'Mumbai',
+    status: 'Delivered',
+    event_count: 0,
+    events: []
+  },
+  {
+    _id: 106,
+    origin: 'Delhi',
+    dest: 'Bengaluru',
+    status: 'Delivered',
+    event_count: 0,
+    events: []
+  },
+  {
+    _id: 107,
+    origin: 'Bengaluru',
+    dest: 'Chennai',
+    status: 'Delivered',
+    event_count: 0,
+    events: []
+  },
+  {
+    _id: 108,
+    origin: 'Bengaluru',
+    dest: 'Mumbai',
+    status: 'Delivered',
+    event_count: 0,
+    events: []
+  },
+  {
+    _id: 109,
+    origin: 'Bengaluru',
+    dest: 'Delhi',
+    status: 'Delivered',
+    event_count: 0,
+    events: []
+  },
+  {
+    _id: 110,
+    origin: 'Chennai',
+    dest: 'Mumbai',
+    status: 'Delivered',
+    event_count: 0,
+    events: []
+  },
+  {
+    _id: 111,
+    origin: 'Chennai',
+    dest: 'Bengaluru',
+    status: 'Delivered',
+    event_count: 0,
+    events: []
+  },
+  {
+    _id: 112,
+    origin: 'Chennai',
+    dest: 'Delhi',
+    status: 'In Transit',
+    event_count: 1,
+    events: [
+      {
+        _id: 6,
+        shipment_id: 112,
+        event_time: ISODate('2026-10-10T07:45:00.000Z'),
+        event_type: 'Dispatched',
+        location: 'Chennai Port'
+      }
+    ]
+  },
+  {
+    _id: 113,
+    origin: 'Mumbai',
+    dest: 'Kochi',
+    status: 'Pending',
+    event_count: 0,
+    events: []
+  },
+  {
+    _id: 114,
+    origin: 'Delhi',
+    dest: 'Chennai',
+    status: 'Delayed',
+    event_count: 2,
+    events: [
+      {
+        _id: 7,
+        shipment_id: 114,
+        event_time: ISODate('2026-10-12T08:30:00.000Z'),
+        event_type: 'Dispatched',
+        location: 'Delhi North'
+      },
+      {
+        _id: 8,
+        shipment_id: 114,
+        event_time: ISODate('2026-10-14T11:00:00.000Z'),
+        event_type: 'Delayed',
+        location: 'Hyderabad'
+      }
+    ]
+  }
+]
+=== Pipeline 2: Customers with Their Shipments ===
+[
+  {
+    _id: 1,
+    customer_name: 'Apex Retail',
+    tier: 'Enterprise',
+    shipment_count: 5,
+    total_spend: 20500,
+    shipment_ids: [
+      101,
+      102,
+      103,
+      104,
+      105
+    ]
+  },
+  {
+    _id: 3,
+    customer_name: 'GreenMart',
+    tier: 'SMB',
+    shipment_count: 3,
+    total_spend: 13400,
+    shipment_ids: [
+      108,
+      109,
+      114
+    ]
+  },
+  {
+    _id: 4,
+    customer_name: 'Zenith Auto',
+    tier: 'Enterprise',
+    shipment_count: 3,
+    total_spend: 10100,
+    shipment_ids: [
+      110,
+      111,
+      112
+    ]
+  },
+  {
+    _id: 2,
+    customer_name: 'Nova Pharma',
+    tier: 'Enterprise',
+    shipment_count: 3,
+    total_spend: 9100,
+    shipment_ids: [
+      106,
+      107,
+      113
+    ]
+  },
+  {
+    _id: 5,
+    customer_name: 'Quiet Traders',
+    tier: 'SMB',
+    shipment_count: 0,
+    total_spend: 0,
+    shipment_ids: []
+  }
+]
+=== Pipeline 3: Carriers with Delay Statistics ===
+[
+  {
+    _id: 4,
+    carrier_name: 'CoastalLine',
+    service_tier: 'Economy',
+    shipment_count: 3,
+    avg_delay_days: 3.67,
+    max_delay_days: 4,
+    delayed_over_2_days: 3
+  },
+  {
+    _id: 1,
+    carrier_name: 'FastFreight',
+    service_tier: 'Express',
+    shipment_count: 4,
+    avg_delay_days: 2.25,
+    max_delay_days: 4,
+    delayed_over_2_days: 3
+  },
+  {
+    _id: 2,
+    carrier_name: 'SwiftHaul',
+    service_tier: 'Standard',
+    shipment_count: 3,
+    avg_delay_days: 1.33,
+    max_delay_days: 3,
+    delayed_over_2_days: 1
+  },
+  {
+    _id: 3,
+    carrier_name: 'MetroExpress',
+    service_tier: 'Express',
+    shipment_count: 3,
+    avg_delay_days: 0.33,
+    max_delay_days: 1,
+    delayed_over_2_days: 0
+  },
+  {
+    _id: 5,
+    carrier_name: 'ReserveAir',
+    service_tier: 'Express',
+    shipment_count: 0,
+    avg_delay_days: null,
+    max_delay_days: null,
+    delayed_over_2_days: 0
+  }
+]

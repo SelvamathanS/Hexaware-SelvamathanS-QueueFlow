@@ -1,0 +1,18 @@
+Issue Key,Issue Type,Epic Link,Epic Name,Summary,Priority,Story Points,Status,Sprint
+INS-E1,Epic,,Claim Registration,Verify policy register claim save draft and view receipt,Must Have,,In Progress,
+INS-E2,Epic,,Document Upload,Upload preview delete and submit extra claim documents,Must Have,,In Progress,
+INS-E3,Epic,,Claim Tracking,View claim list timeline and adjuster remarks,Must Have,,In Progress,
+INS-E4,Epic,,Settlement Notifications,Email SMS alerts and settlement payout breakdown,Should Have,,To Do,
+INS-01,Story,INS-E1,Claim Registration,Verify active policy before starting a claim (Ref Story),Must Have,3,Done,Sprint 1
+INS-02,Story,INS-E1,Claim Registration,Submit incident details to register a claim,Must Have,5,In Review,Sprint 1
+INS-03,Story,INS-E1,Claim Registration,Save and resume a draft claim,Should Have,3,In Progress,Sprint 2
+INS-04,Story,INS-E1,Claim Registration,View claim acknowledgement summary and reference number,Must Have,2,To Do,Sprint 1
+INS-05,Story,INS-E2,Document Upload,Upload supporting documents (PDF JPG PNG up to 10 MB),Must Have,5,In Progress,Sprint 2
+INS-06,Story,INS-E2,Document Upload,Preview and remove uploaded documents before review,Should Have,3,To Do,Sprint 2
+INS-07,Story,INS-E2,Document Upload,Upload additional requested documents after review starts,Must Have,5,To Do,Sprint 3
+INS-08,Story,INS-E3,Claim Tracking,View list of my submitted claims,Must Have,3,Done,Sprint 1
+INS-09,Story,INS-E3,Claim Tracking,View claim status timeline with timestamps,Must Have,5,To Do,Sprint 2
+INS-10,Story,INS-E3,Claim Tracking,View adjuster remarks and rejection reasons,Should Have,3,To Do,Sprint 3
+INS-11,Story,INS-E4,Settlement Notifications,Receive email notification on status changes,Must Have,3,To Do,Sprint 3
+INS-12,Story,INS-E4,Settlement Notifications,Receive SMS alert for final settlement decision,Should Have,5,To Do,Sprint 3
+INS-13,Story,INS-E4,Settlement Notifications,View payout breakdown and settlement confirmation,Must Have,8,To Do,Sprint 3

@@ -1,0 +1,16 @@
+Issue Key,Issue Type,Epic Link,Epic Name,Summary,Priority,Story Points,Status,Sprint
+GRO-E1,Epic,,Browse and Search,Browse and Search catalogue and product details,Must Have,,In Progress,
+GRO-E2,Epic,,Cart and Checkout,Shopping cart promo codes slot picking and payment,Must Have,,In Progress,
+GRO-E3,Epic,,Delivery Tracking,Order tracking alerts rider ETA and cancellation,Should Have,,To Do,
+GRO-01,Story,GRO-E1,Browse and Search,Browse groceries by category,Must Have,3,Done,Sprint 1
+GRO-02,Story,GRO-E1,Browse and Search,View product details (Reference Story),Must Have,2,Done,Sprint 1
+GRO-03,Story,GRO-E1,Browse and Search,Search products by keyword,Must Have,3,In Review,Sprint 1
+GRO-04,Story,GRO-E1,Browse and Search,Filter search results by price and dietary tags,Could Have,5,To Do,Sprint 3
+GRO-05,Story,GRO-E2,Cart and Checkout,Add update and remove item quantities in cart,Must Have,3,Done,Sprint 1
+GRO-06,Story,GRO-E2,Cart and Checkout,Apply a promo code at checkout,Could Have,3,To Do,Sprint 3
+GRO-07,Story,GRO-E2,Cart and Checkout,Choose a saved delivery address and time slot,Must Have,5,In Progress,Sprint 2
+GRO-08,Story,GRO-E2,Cart and Checkout,Place order with UPI or card payment,Must Have,8,To Do,Sprint 2
+GRO-09,Story,GRO-E3,Delivery Tracking,View live order status stages,Must Have,5,In Progress,Sprint 2
+GRO-10,Story,GRO-E3,Delivery Tracking,Receive dispatch and delivery notifications,Should Have,3,To Do,Sprint 3
+GRO-11,Story,GRO-E3,Delivery Tracking,View assigned delivery partner masked contact and ETA,Should Have,5,To Do,Sprint 3
+GRO-12,Story,GRO-E3,Delivery Tracking,Cancel an order before packing starts,Should Have,3,To Do,Sprint 3

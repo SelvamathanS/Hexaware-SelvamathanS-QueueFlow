@@ -1,0 +1,33 @@
+> mongosh --quiet --file "collections.js"
+--- Verified reviews for SKU-EL-101 ---
+{
+  sku: 'SKU-EL-101',
+  customer_id: 'CUST-1001',
+  rating: 5,
+  title: 'Superb noise cancellation',
+  helpful_votes: 12
+}
+{
+  sku: 'SKU-EL-101',
+  customer_id: 'CUST-1004',
+  rating: 4,
+  title: 'Comfortable for long calls',
+  helpful_votes: 4
+}
+
+--- updateOne result ---
+{
+  acknowledged: true,
+  insertedId: null,
+  matchedCount: 1,
+  modifiedCount: 1,
+  upsertedCount: 0
+}
+
+--- deleteOne result ---
+{
+  acknowledged: true,
+  deletedCount: 1
+}
+
+Remaining reviews count: 4

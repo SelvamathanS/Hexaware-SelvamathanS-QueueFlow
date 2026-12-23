@@ -1,10 +1,10 @@
 -- Day 8 - Set 3: Retail inventory reservation and rollback test
 
-IF DB_ID(N'RetailInventoryDB') IS NULL
-    CREATE DATABASE RetailInventoryDB;
+IF DB_ID(N'RetailReservationDB') IS NULL
+    CREATE DATABASE RetailReservationDB;
 GO
 
-USE RetailInventoryDB;
+USE RetailReservationDB;
 GO
 
 -- Reset objects

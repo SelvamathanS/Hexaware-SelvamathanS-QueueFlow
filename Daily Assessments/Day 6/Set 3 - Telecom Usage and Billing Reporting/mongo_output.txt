@@ -1,0 +1,39 @@
+> mongosh --quiet --file "reports.js"
+--- Pipeline 1: Hourly Usage ---
+{
+  _id: 8,
+  event_count: 3,
+  total_data_mb: 370,
+  total_session_sec: 1320
+}
+{
+  _id: 9,
+  event_count: 4,
+  total_data_mb: 890,
+  total_session_sec: 2340
+}
+{
+  _id: 10,
+  event_count: 5,
+  total_data_mb: 640,
+  total_session_sec: 1740
+}
+
+--- Pipeline 2: Average Session Length (Seconds) ---
+{
+  events: 9,
+  event_type: 'DATA',
+  avg_session_sec: 506.67
+}
+{
+  events: 3,
+  event_type: 'VOICE',
+  avg_session_sec: 280
+}
+
+--- Pipeline 3: Busiest Cell Tower ---
+{
+  _id: 'TWR-CHN-01',
+  event_count: 5,
+  total_data_mb: 770
+}

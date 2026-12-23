@@ -1,0 +1,61 @@
+> sqlcmd -S localhost -E -C -W -s "|" -i "schema.sql"
+Changed database context to 'RetailInventoryDB'.
+
+> sqlcmd -S localhost -E -C -W -s "|" -i "seed_data.sql"
+Changed database context to 'RetailInventoryDB'.
+
+(10 rows affected)
+
+(10 rows affected)
+
+(10 rows affected)
+
+(12 rows affected)
+
+(14 rows affected)
+
+(0 rows affected)
+Expected Failure 1 (Duplicate PK) - Error 2627: Violation of PRIMARY KEY constraint 'PK_Products'. Cannot insert duplicate key in object 'dbo.Products'. The duplicate key value is (SKU-EL-101).
+
+(0 rows affected)
+Expected Failure 2 (Missing Parent FK) - Error 547: The INSERT statement conflicted with the FOREIGN KEY constraint "FK_Products_Suppliers". The conflict occurred in database "RetailInventoryDB", table "dbo.Suppliers", column 'supplier_id'.
+
+(0 rows affected)
+Expected Failure 3 (Negative Quantity CHECK) - Error 547: The INSERT statement conflicted with the CHECK constraint "CK_Inventory_Quantity_NonNegative". The conflict occurred in database "RetailInventoryDB", table "dbo.Inventory", column 'quantity'.
+
+(0 rows affected)
+Expected Failure 4 (NULL in NOT NULL column) - Error 515: Cannot insert the value NULL into column 'product_name', table 'RetailInventoryDB.dbo.Products'; column does not allow nulls. INSERT fails.
+supplier_id|supplier_name|supplier_phone
+-----------|-------------|--------------
+1|VoltEdge Distributors|+91-44-28101001
+
+(1 rows affected)
+
+(1 rows affected)
+supplier_id|supplier_name|supplier_phone
+-----------|-------------|--------------
+1|VoltEdge Distributors|+91-44-28109999
+
+(1 rows affected)
+sku|product_name|is_discontinued|warehouse_id|quantity
+---|------------|---------------|------------|--------
+SKU-BK-1001|SQL Server 2025 Internals Handbook|1|1|0
+SKU-EL-199|Legacy Micro-USB Travel Cable|1|3|0
+
+(2 rows affected)
+
+(2 rows affected)
+sku|product_name|is_discontinued
+---|------------|---------------
+
+(0 rows affected)
+remaining_products
+------------------
+10
+
+(1 rows affected)
+remaining_inventory_rows
+------------------------
+12
+
+(1 rows affected)

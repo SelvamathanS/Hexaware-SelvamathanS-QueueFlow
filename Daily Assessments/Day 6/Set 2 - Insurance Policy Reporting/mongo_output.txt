@@ -1,0 +1,38 @@
+> mongosh --quiet --file "reports.js"
+--- Pipeline 1: Claims per Status ---
+{
+  _id: 'Settled',
+  claim_count: 5
+}
+{
+  _id: 'UnderReview',
+  claim_count: 2
+}
+{
+  _id: 'Approved',
+  claim_count: 1
+}
+{
+  _id: 'Rejected',
+  claim_count: 1
+}
+
+--- Pipeline 2: Average Settlement Time (Days) ---
+{
+  settled_claims: 5,
+  avg_settlement_days: 10
+}
+
+--- Pipeline 3: Top 3 Damage Categories ---
+{
+  _id: 'Hospitalisation',
+  claim_count: 4
+}
+{
+  _id: 'Collision',
+  claim_count: 2
+}
+{
+  _id: 'Theft',
+  claim_count: 1
+}

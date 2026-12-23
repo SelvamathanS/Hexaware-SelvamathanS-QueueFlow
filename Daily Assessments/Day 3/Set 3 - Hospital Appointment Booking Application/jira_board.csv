@@ -1,0 +1,18 @@
+Issue Key,Issue Type,Epic Link,Epic Name,Summary,Priority,Story Points,Status,Sprint
+HSP-E1,Epic,,Booking,Search doctors view slots book appointment and get confirmation,High (Quick Win),,In Progress,
+HSP-E2,Epic,,Rescheduling and Cancellation,View reschedule and cancel upcoming appointments,High (Core),,In Progress,
+HSP-E3,Epic,,Reminders,24h and 2h appointment reminders and channel settings,Medium (Fill-In),,To Do,
+HSP-E4,Epic,,Doctor Schedule Management,Doctor weekly hours leave blocks and admin profiles,High (Core),,In Progress,
+HSP-01,Story,HSP-E1,Booking,Search doctors by specialty and hospital branch,High (Quick Win),3,Done,Sprint 1
+HSP-02,Story,HSP-E1,Booking,View doctor profile and available slots (Ref Story),High (Quick Win),2,Done,Sprint 1
+HSP-03,Story,HSP-E1,Booking,Book an appointment slot with double-book protection,High (Core),5,In Review,Sprint 1
+HSP-04,Story,HSP-E1,Booking,Receive booking confirmation ID and summary,High (Quick Win),2,To Do,Sprint 1
+HSP-05,Story,HSP-E2,Rescheduling and Cancellation,View upcoming and past appointments,High (Quick Win),3,In Progress,Sprint 2
+HSP-06,Story,HSP-E2,Rescheduling and Cancellation,Reschedule an appointment to another open slot,High (Core),5,To Do,Sprint 2
+HSP-07,Story,HSP-E2,Rescheduling and Cancellation,Cancel an appointment with optional reason,High (Quick Win),3,To Do,Sprint 2
+HSP-08,Story,HSP-E3,Reminders,Send 24-hour appointment reminder notification,High (Core),5,To Do,Sprint 3
+HSP-09,Story,HSP-E3,Reminders,Send 2-hour push reminder before visit,Medium (Fill-In),3,To Do,Sprint 3
+HSP-10,Story,HSP-E3,Reminders,Choose preferred reminder channel (SMS Email Push),Medium (Fill-In),2,To Do,Sprint 3
+HSP-11,Story,HSP-E4,Doctor Schedule Management,Doctor defines weekly clinic availability,High (Core),5,In Progress,Sprint 2
+HSP-12,Story,HSP-E4,Doctor Schedule Management,Doctor blocks leave dates or emergency unavailability,High (Core),5,To Do,Sprint 3
+HSP-13,Story,HSP-E4,Doctor Schedule Management,Admin adds or edits doctor profile and consultation fee,Medium (Fill-In),3,To Do,Sprint 3

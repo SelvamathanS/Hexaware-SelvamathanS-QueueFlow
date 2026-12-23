@@ -1,22 +1,20 @@
-# Day 2 - Problem Solving Techniques and Data Structures - II
+# Day 2 - Problem Solving and Data Structures (Part 2)
 
-Python 3.11.9, standard library only, `SEED = 42`.
+Covers BSTs, hashing/collisions, graphs (BFS/DFS/cycle detection), sliding windows, and two pointers in plain Python. Each set has `output.txt` and `output.png` from running the script.
 
 ## Sets
 
-| Set | Scenario | Script | Output | Notes |
+| Set | Topic | Script | Output | Notes |
 | --- | --- | --- | --- | --- |
-| Set 1 | E-Commerce Catalogue and Traffic Analysis | [set1_ecommerce.py](Set%201%20-%20E-Commerce%20Catalogue%20and%20Traffic%20Analysis/set1_ecommerce.py) | [output.txt](Set%201%20-%20E-Commerce%20Catalogue%20and%20Traffic%20Analysis/output.txt) | [notes.md](Set%201%20-%20E-Commerce%20Catalogue%20and%20Traffic%20Analysis/notes.md) |
-| Set 2 | Insurance Claims Processing | [set2_insurance_claims.py](Set%202%20-%20Insurance%20Claims%20Processing/set2_insurance_claims.py) | [output.txt](Set%202%20-%20Insurance%20Claims%20Processing/output.txt) | [notes.md](Set%202%20-%20Insurance%20Claims%20Processing/notes.md) |
-| Set 3 | Logistics Network and Delivery Windows | [set3_logistics_network.py](Set%203%20-%20Logistics%20Network%20and%20Delivery%20Windows/set3_logistics_network.py) | [output.txt](Set%203%20-%20Logistics%20Network%20and%20Delivery%20Windows/output.txt) | [notes.md](Set%203%20-%20Logistics%20Network%20and%20Delivery%20Windows/notes.md) |
+| Set 1 | E-Commerce Catalogue and Traffic Analysis | [set1_ecommerce.py](Set%201%20-%20E-Commerce%20Catalogue%20and%20Traffic%20Analysis/set1_ecommerce.py) | [output.txt](Set%201%20-%20E-Commerce%20Catalogue%20and%20Traffic%20Analysis/output.txt) · [output.png](Set%201%20-%20E-Commerce%20Catalogue%20and%20Traffic%20Analysis/output.png) | [notes.md](Set%201%20-%20E-Commerce%20Catalogue%20and%20Traffic%20Analysis/notes.md) |
+| Set 2 | Insurance Claims Processing | [set2_insurance_claims.py](Set%202%20-%20Insurance%20Claims%20Processing/set2_insurance_claims.py) | [output.txt](Set%202%20-%20Insurance%20Claims%20Processing/output.txt) · [output.png](Set%202%20-%20Insurance%20Claims%20Processing/output.png) | [notes.md](Set%202%20-%20Insurance%20Claims%20Processing/notes.md) |
+| Set 3 | Logistics Network and Delivery Windows | [set3_logistics_network.py](Set%203%20-%20Logistics%20Network%20and%20Delivery%20Windows/set3_logistics_network.py) | [output.txt](Set%203%20-%20Logistics%20Network%20and%20Delivery%20Windows/output.txt) · [output.png](Set%203%20-%20Logistics%20Network%20and%20Delivery%20Windows/output.png) | [notes.md](Set%203%20-%20Logistics%20Network%20and%20Delivery%20Windows/notes.md) |
 
-## Quick Highlights
+## Quick Takeaways
 
-- **Set 1 Task 2 (100k SKUs, 10k lookups):** Built-in `dict` `9.70 ms` vs custom `HashTable` `110.74 ms` (**11.4x faster**). Small table shows collision on `SKU-101` & `SKU-106` (`bucket[4]`).
-- **Set 1 Task 3 (Microservices DAG):** Valid deploy orders from both Kahn's BFS and DFS; cycle `cart -> inventory -> pricing -> cart` caught.
-- **Set 2 Task 2 (Claims Hashing):** Normalizing spaces/case catches both exact and near-duplicate claims.
-- **Set 3 Task 1 (Hub BST Skew):** Normal order height `4` (3 steps for `PNQ`); sorted order height `9` (`n - 1`, 10 steps for `PNQ`).
-- **Set 3 Task 3 (10-Hub Network):** Mermaid graph, adjacency list, BFS fewest-hop paths, DFS reachability (`10/10` hubs from `DEL`).
+- In Set 1, Python's built-in `dict` beat my custom chaining `HashTable` (`9.70 ms` vs `110.74 ms` for 10k lookups on 100k SKUs).
+- Set 2 handles case/space differences when catching near-duplicate claims and covers empty/boundary tests.
+- In Set 3, inserting hub codes in sorted order skewed the BST height from `4` up to `9`.
 
 ## How to Run
 

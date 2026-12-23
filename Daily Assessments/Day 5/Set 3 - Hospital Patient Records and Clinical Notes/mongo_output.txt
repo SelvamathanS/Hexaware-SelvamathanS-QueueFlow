@@ -1,0 +1,28 @@
+> mongosh --quiet --file "collections.js"
+--- Clinical notes for diagnosis: Hypertension Stage 1 ---
+{
+  visit_id: 9,
+  mrn: 'MRN-2026-009',
+  note_type: 'DISCHARGE_SUMMARY',
+  diagnosis: 'Hypertension Stage 1',
+  discharge_info: {
+    ward: 'Observation Ward 1A',
+    length_of_stay_days: 1,
+    medications_on_discharge: [
+      'Aspirin 75mg OD',
+      'Telmisartan 40mg OD'
+    ],
+    follow_up_date: ISODate('2026-10-15T10:00:00.000Z')
+  }
+}
+{
+  visit_id: 1,
+  mrn: 'MRN-2026-001',
+  note_type: 'OUTPATIENT_SOAP',
+  diagnosis: 'Hypertension Stage 1',
+  vitals: {
+    bp: '142/90 mmHg',
+    pulse_bpm: 78,
+    spo2_pct: 99
+  }
+}

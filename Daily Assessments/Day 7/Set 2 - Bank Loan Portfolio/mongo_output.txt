@@ -1,0 +1,306 @@
+> mongosh --quiet --file "reports.js"
+=== Pipeline 1: Loans with Customer Details ===
+[
+  {
+    _id: 1001,
+    branch: 'MG Road Branch',
+    loan_type: 'Home',
+    principal_amount: 5000000,
+    status: 'Active',
+    customer_name: 'Aarav Sharma',
+    credit_score: 760
+  },
+  {
+    _id: 1002,
+    branch: 'Anna Salai Branch',
+    loan_type: 'Personal',
+    principal_amount: 600000,
+    status: 'Delinquent',
+    customer_name: 'Aarav Sharma',
+    credit_score: 760
+  },
+  {
+    _id: 1003,
+    branch: 'Anna Salai Branch',
+    loan_type: 'Auto',
+    principal_amount: 1200000,
+    status: 'Active',
+    customer_name: 'Diya Krishnan',
+    credit_score: 710
+  },
+  {
+    _id: 1004,
+    branch: 'Anna Salai Branch',
+    loan_type: 'Business',
+    principal_amount: 2500000,
+    status: 'Delinquent',
+    customer_name: 'Kabir Malhotra',
+    credit_score: 680
+  },
+  {
+    _id: 1005,
+    branch: 'Connaught Place',
+    loan_type: 'Home',
+    principal_amount: 4200000,
+    status: 'Active',
+    customer_name: 'Kabir Malhotra',
+    credit_score: 680
+  },
+  {
+    _id: 1006,
+    branch: 'BKC Branch',
+    loan_type: 'Home',
+    principal_amount: 6500000,
+    status: 'Active',
+    customer_name: 'Meera Joshi',
+    credit_score: 790
+  },
+  {
+    _id: 1007,
+    branch: 'Connaught Place',
+    loan_type: 'Personal',
+    principal_amount: 450000,
+    status: 'Delinquent',
+    customer_name: 'Ritesh Gupta',
+    credit_score: 650
+  },
+  {
+    _id: 1008,
+    branch: 'MG Road Branch',
+    loan_type: 'Auto',
+    principal_amount: 900000,
+    status: 'Active',
+    customer_name: 'Ananya Menon',
+    credit_score: 730
+  },
+  {
+    _id: 1009,
+    branch: 'BKC Branch',
+    loan_type: 'Business',
+    principal_amount: 3000000,
+    status: 'Active',
+    customer_name: 'Sanjay Patel',
+    credit_score: 810
+  }
+]
+=== Pipeline 2: Loans with Customer & Repayment History ===
+[
+  {
+    _id: 1001,
+    principal_amount: 5000000,
+    repayments: [
+      {
+        _id: 1,
+        loan_id: 1001,
+        payment_date: ISODate('2026-09-05T00:00:00.000Z'),
+        amount_paid: 45000,
+        payment_mode: 'AutoDebit'
+      },
+      {
+        _id: 2,
+        loan_id: 1001,
+        payment_date: ISODate('2026-10-05T00:00:00.000Z'),
+        amount_paid: 45000,
+        payment_mode: 'AutoDebit'
+      }
+    ],
+    customer_name: 'Aarav Sharma',
+    repayment_count: 2,
+    total_repaid: 90000
+  },
+  {
+    _id: 1002,
+    principal_amount: 600000,
+    repayments: [
+      {
+        _id: 3,
+        loan_id: 1002,
+        payment_date: ISODate('2026-06-10T00:00:00.000Z'),
+        amount_paid: 18000,
+        payment_mode: 'UPI'
+      }
+    ],
+    customer_name: 'Aarav Sharma',
+    repayment_count: 1,
+    total_repaid: 18000
+  },
+  {
+    _id: 1003,
+    principal_amount: 1200000,
+    repayments: [
+      {
+        _id: 4,
+        loan_id: 1003,
+        payment_date: ISODate('2026-09-20T00:00:00.000Z'),
+        amount_paid: 25000,
+        payment_mode: 'NEFT'
+      }
+    ],
+    customer_name: 'Diya Krishnan',
+    repayment_count: 1,
+    total_repaid: 25000
+  },
+  {
+    _id: 1004,
+    principal_amount: 2500000,
+    repayments: [
+      {
+        _id: 5,
+        loan_id: 1004,
+        payment_date: ISODate('2026-05-15T00:00:00.000Z'),
+        amount_paid: 52000,
+        payment_mode: 'NEFT'
+      }
+    ],
+    customer_name: 'Kabir Malhotra',
+    repayment_count: 1,
+    total_repaid: 52000
+  },
+  {
+    _id: 1005,
+    principal_amount: 4200000,
+    repayments: [
+      {
+        _id: 6,
+        loan_id: 1005,
+        payment_date: ISODate('2026-10-01T00:00:00.000Z'),
+        amount_paid: 38000,
+        payment_mode: 'AutoDebit'
+      }
+    ],
+    customer_name: 'Kabir Malhotra',
+    repayment_count: 1,
+    total_repaid: 38000
+  },
+  {
+    _id: 1006,
+    principal_amount: 6500000,
+    repayments: [
+      {
+        _id: 7,
+        loan_id: 1006,
+        payment_date: ISODate('2026-09-28T00:00:00.000Z'),
+        amount_paid: 58000,
+        payment_mode: 'AutoDebit'
+      }
+    ],
+    customer_name: 'Meera Joshi',
+    repayment_count: 1,
+    total_repaid: 58000
+  },
+  {
+    _id: 1007,
+    principal_amount: 450000,
+    repayments: [],
+    customer_name: 'Ritesh Gupta',
+    repayment_count: 0,
+    total_repaid: 0
+  },
+  {
+    _id: 1008,
+    principal_amount: 900000,
+    repayments: [
+      {
+        _id: 8,
+        loan_id: 1008,
+        payment_date: ISODate('2026-10-10T00:00:00.000Z'),
+        amount_paid: 19500,
+        payment_mode: 'UPI'
+      }
+    ],
+    customer_name: 'Ananya Menon',
+    repayment_count: 1,
+    total_repaid: 19500
+  },
+  {
+    _id: 1009,
+    principal_amount: 3000000,
+    repayments: [
+      {
+        _id: 9,
+        loan_id: 1009,
+        payment_date: ISODate('2026-09-12T00:00:00.000Z'),
+        amount_paid: 62000,
+        payment_mode: 'RTGS'
+      }
+    ],
+    customer_name: 'Sanjay Patel',
+    repayment_count: 1,
+    total_repaid: 62000
+  }
+]
+=== Pipeline 3: Loans with Last (Most Recent) Repayment ===
+[
+  {
+    _id: 1001,
+    status: 'Active',
+    customer_name: 'Aarav Sharma',
+    last_payment_date: ISODate('2026-10-05T00:00:00.000Z'),
+    last_amount_paid: 45000,
+    last_payment_mode: 'AutoDebit'
+  },
+  {
+    _id: 1002,
+    status: 'Delinquent',
+    customer_name: 'Aarav Sharma',
+    last_payment_date: ISODate('2026-06-10T00:00:00.000Z'),
+    last_amount_paid: 18000,
+    last_payment_mode: 'UPI'
+  },
+  {
+    _id: 1003,
+    status: 'Active',
+    customer_name: 'Diya Krishnan',
+    last_payment_date: ISODate('2026-09-20T00:00:00.000Z'),
+    last_amount_paid: 25000,
+    last_payment_mode: 'NEFT'
+  },
+  {
+    _id: 1004,
+    status: 'Delinquent',
+    customer_name: 'Kabir Malhotra',
+    last_payment_date: ISODate('2026-05-15T00:00:00.000Z'),
+    last_amount_paid: 52000,
+    last_payment_mode: 'NEFT'
+  },
+  {
+    _id: 1005,
+    status: 'Active',
+    customer_name: 'Kabir Malhotra',
+    last_payment_date: ISODate('2026-10-01T00:00:00.000Z'),
+    last_amount_paid: 38000,
+    last_payment_mode: 'AutoDebit'
+  },
+  {
+    _id: 1006,
+    status: 'Active',
+    customer_name: 'Meera Joshi',
+    last_payment_date: ISODate('2026-09-28T00:00:00.000Z'),
+    last_amount_paid: 58000,
+    last_payment_mode: 'AutoDebit'
+  },
+  {
+    _id: 1007,
+    status: 'Delinquent',
+    customer_name: 'Ritesh Gupta',
+    last_payment_date: null,
+    last_amount_paid: 0,
+    last_payment_mode: 'None'
+  },
+  {
+    _id: 1008,
+    status: 'Active',
+    customer_name: 'Ananya Menon',
+    last_payment_date: ISODate('2026-10-10T00:00:00.000Z'),
+    last_amount_paid: 19500,
+    last_payment_mode: 'UPI'
+  },
+  {
+    _id: 1009,
+    status: 'Active',
+    customer_name: 'Sanjay Patel',
+    last_payment_date: ISODate('2026-09-12T00:00:00.000Z'),
+    last_amount_paid: 62000,
+    last_payment_mode: 'RTGS'
+  }
+]

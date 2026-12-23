@@ -1,0 +1,153 @@
+> sqlcmd -S localhost -E -C -W -s "|" -i "advanced_reports.sql"
+Changed database context to 'RetailReturnsDB'.
+
+(5 rows affected)
+
+(7 rows affected)
+
+(6 rows affected)
+
+(6 rows affected)
+
+(10 rows affected)
+
+(9 rows affected)
+product_id|product_name|units_sold|total_returned|return_rate_pct
+----------|------------|----------|--------------|---------------
+10|Wireless Earbuds|100|14|14.00
+11|Smart Watch|50|7|14.00
+
+(2 rows affected)
+return_id|customer_name|product_name|reason
+---------|-------------|------------|------
+9|Riya Sen|Wireless Earbuds|Changed mind
+10|Lakshmi Nair|Cotton Kurta|Stitching
+
+(2 rows affected)
+store_id|store_name|region|total_refunds
+--------|----------|------|-------------
+4|Delhi Galleria|North|38400.00
+3|Kochi Arcade|South|24000.00
+1|Flagship South|South|22100.00
+2|Marina Mall|South|21600.00
+5|Jaipur Plaza|North|7200.00
+
+(5 rows affected)
+emp_id|emp_name|role|manager_name
+------|--------|----|------------
+1|Rakesh Menon|Regional Manager|None (Top Level)
+2|Divya Sood|Store Manager|Rakesh Menon
+3|Kiran Rao|Store Manager|Rakesh Menon
+4|Sneha Bose|Store Manager|Rakesh Menon
+5|Amit Joshi|Returns Associate|Divya Sood
+6|Pooja Nair|Returns Associate|Kiran Rao
+7|Tarun Khanna|Returns Associate|Sneha Bose
+
+(7 rows affected)
+region|reason|return_count|units_returned
+------|------|------------|--------------
+North|Color fade|1|6
+North|Battery drain|1|4
+North|Comfort|1|2
+South|Audio issue|1|8
+South|Defective|1|5
+South|Stitching|1|4
+South|Wrong size|1|3
+South|Dead pixel|1|3
+South|Cracked|1|2
+South|Changed mind|1|1
+
+(10 rows affected)
+product_id|product_name|category
+----------|------------|--------
+15|Laptop Stand|Electronics
+
+(1 rows affected)
+store_id|store_name|total_returns|refunded_returns|refund_completion_pct
+--------|----------|-------------|----------------|---------------------
+1|Flagship South|3|2|66.67
+2|Marina Mall|2|2|100.00
+3|Kochi Arcade|2|1|50.00
+4|Delhi Galleria|2|2|100.00
+5|Jaipur Plaza|1|1|100.00
+
+(5 rows affected)
+customer_id|customer_name|store_1|store_2
+-----------|-------------|-------|-------
+
+(0 rows affected)
+return_id|reason|refund_id|refund_status|refund_amount
+---------|------|---------|-------------|-------------
+1|Defective|1|Completed|12500.00
+2|Audio issue|2|Completed|20000.00
+3|Battery drain|3|Completed|32000.00
+4|Dead pixel|4|Completed|24000.00
+5|Wrong size|5|Completed|9600.00
+6|Color fade|6|Completed|7200.00
+7|Cracked|7|Completed|1600.00
+8|Comfort|8|Completed|6400.00
+9|Changed mind|NULL|NULL|NULL
+10|Stitching|NULL|NULL|NULL
+NULL|NULL|9|Goodwill|1500.00
+
+(11 rows affected)
+emp_id|emp_name|refund_id|refund_amount
+------|--------|---------|-------------
+4|Sneha Bose|3|32000.00
+3|Kiran Rao|4|24000.00
+3|Kiran Rao|2|20000.00
+
+(3 rows affected)
+return_id|customer_name
+---------|-------------
+1|Nikhil Verma
+2|Shruti Iyer
+3|Manish Kapoor
+4|Lakshmi Nair
+5|Nikhil Verma
+6|Vivek Arora
+7|Shruti Iyer
+8|Manish Kapoor
+
+(8 rows affected)
+return_id|customer_name
+---------|-------------
+
+(0 rows affected)
+return_id|customer_name
+---------|-------------
+9|Riya Sen
+10|Lakshmi Nair
+
+(2 rows affected)
+return_id|customer_name
+---------|-------------
+9|Riya Sen
+10|Lakshmi Nair
+
+(2 rows affected)
+store_id|store_name|region|store_refunds
+--------|----------|------|-------------
+4|Delhi Galleria|North|38400.00
+3|Kochi Arcade|South|24000.00
+
+(2 rows affected)
+store_id|store_name|region|store_refunds
+--------|----------|------|-------------
+4|Delhi Galleria|North|38400.00
+3|Kochi Arcade|South|24000.00
+1|Flagship South|South|22100.00
+
+(3 rows affected)
+product_id|product_name|total_refund
+----------|------------|------------
+11|Smart Watch|56000.00
+10|Wireless Earbuds|32500.00
+
+(2 rows affected)
+region|store_id|store_name|store_refunds
+------|--------|----------|-------------
+North|4|Delhi Galleria|38400.00
+South|3|Kochi Arcade|24000.00
+
+(2 rows affected)

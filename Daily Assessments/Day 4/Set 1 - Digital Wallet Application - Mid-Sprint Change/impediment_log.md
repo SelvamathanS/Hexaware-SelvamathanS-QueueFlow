@@ -1,0 +1,10 @@
+# Set 1 - Impediment Log (Digital Wallet Application)
+
+Tracks active and resolved blockers for Sprint 4, including the Day 4 mid-sprint `refund-to-wallet` dependency.
+
+| ID | Raised | Description | Affected Story | Impact | Owner | Resolution / Action Taken | Status |
+| --- | :---: | --- | --- | --- | --- | --- | :---: |
+| IMP-101 | Day 4 | Missing webhook payload specification and sample error codes for the urgent `refund-to-wallet` request from the Order Service team. | WAL-111 | Delayed backend integration and caused the Day 5 burndown plateau; risked missing Day 10 recovery. | Ananya (Backend) & Scrum Master | SM set up a 20-minute sync with Order Service lead on Day 4 afternoon. Draft OpenAPI schema and sample JSON payloads were signed off by Day 5 morning, letting dev code against a local stub until staging connected on Day 7. | Resolved (Day 7) |
+| IMP-102 | Day 3 | Shared UPI sandbox returns intermittent HTTP 504 timeouts after 5 seconds during top-up testing. | WAL-101 | Slowed local debugging and caused 2 flaky QA test runs. | Meera (QA) | Team switched automated CI runs to a deterministic local WireMock stub; logged ticket with DevOps to inspect outbound proxy timeout. Full fix scheduled in Sprint 5 retro action #2. | Mitigated (Open for Sprint 5) |
+| IMP-103 | Day 3 | Product rule ambiguity on P2P PIN lockout limit (lock after 3 wrong tries vs 5 wrong tries). | WAL-102 | QA could not finalize negative test cases for PIN failure handling. | Product Owner | PO confirmed **3 failed attempts → 15-minute cooldown** after checking with Risk/Compliance lead on Day 3 afternoon. Updated acceptance criteria on the ticket. | Resolved (Day 3) |
+| IMP-104 | Day 6 | CI runner queue wait time spiked to ~12 minutes during afternoon PR rush. | WAL-101, WAL-104 | Delayed PR merges slightly and slowed quick feedback loops. | Vikram (Dev) | Temporarily enabled dependency caching and moved long integration tests to parallel job matrix; average run dropped from 12 min to 4.5 min. | Resolved (Day 7) |

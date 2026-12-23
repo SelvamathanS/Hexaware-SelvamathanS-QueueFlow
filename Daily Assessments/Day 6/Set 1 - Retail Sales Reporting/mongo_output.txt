@@ -1,0 +1,81 @@
+> mongosh --quiet --file "reports.js"
+--- Pipeline 1: Month-wise Sales ---
+{
+  _id: '2026-07',
+  paid_orders: 3,
+  total_sales: 13900
+}
+{
+  _id: '2026-08',
+  paid_orders: 4,
+  total_sales: 21000
+}
+{
+  _id: '2026-09',
+  paid_orders: 3,
+  total_sales: 11500
+}
+{
+  _id: '2026-10',
+  paid_orders: 2,
+  total_sales: 7300
+}
+
+--- Pipeline 2: Top 5 Products by Revenue ---
+{
+  _id: {
+    product_id: 103,
+    product_name: 'Mechanical Keyboard'
+  },
+  units_sold: 4,
+  revenue: 14000
+}
+{
+  _id: {
+    product_id: 101,
+    product_name: 'Noise-Cancelling Headphones'
+  },
+  units_sold: 3,
+  revenue: 12000
+}
+{
+  _id: {
+    product_id: 106,
+    product_name: 'Smart Fitness Band'
+  },
+  units_sold: 3,
+  revenue: 7500
+}
+{
+  _id: {
+    product_id: 104,
+    product_name: 'Electric Kettle 1.5L'
+  },
+  units_sold: 4,
+  revenue: 7200
+}
+{
+  _id: {
+    product_id: 102,
+    product_name: 'USB-C Fast Charger 65W'
+  },
+  units_sold: 4,
+  revenue: 6000
+}
+
+--- Pipeline 3: Average Basket Value per City ---
+{
+  paid_orders: 2,
+  city: 'Mumbai',
+  avg_basket_value: 7000
+}
+{
+  paid_orders: 6,
+  city: 'Chennai',
+  avg_basket_value: 4300
+}
+{
+  paid_orders: 4,
+  city: 'Bengaluru',
+  avg_basket_value: 3475
+}

@@ -1,0 +1,61 @@
+> sqlcmd -S localhost -E -C -W -s "|" -i "transfer.sql"
+Changed database context to 'BankTransferDB'.
+
+(4 rows affected)
+account_id|balance|status
+----------|-------|------
+A101|50000.00|Active
+A102|20000.00|Active
+A103|15000.00|Frozen
+A104|500.00|Active
+
+(4 rows affected)
+Transfer committed successfully.
+account_id|balance|status
+----------|-------|------
+A101|45000.00|Active
+A102|25000.00|Active
+A103|15000.00|Frozen
+A104|500.00|Active
+
+(4 rows affected)
+Test 2 caught expected error: Source account is not Active.
+Test 3 caught expected crash: Simulated system failure immediately after debit!
+account_id|balance|status
+----------|-------|------
+A101|45000.00|Active
+A102|25000.00|Active
+A103|15000.00|Frozen
+A104|500.00|Active
+
+(4 rows affected)
+Fee posting failed and was rolled back to savepoint. Transfer retained. Reason: Simulated fee-service failure; rolling back fee step only.
+Transfer committed successfully.
+account_id|balance|status
+----------|-------|------
+A101|43000.00|Active
+A102|27000.00|Active
+A103|15000.00|Frozen
+A104|500.00|Active
+
+(4 rows affected)
+fee_id|txn_ref|account_id|fee_amount|fee_status|posted_at
+------|-------|----------|----------|----------|---------
+
+(0 rows affected)
+
+> sqlcmd -S localhost -E -C -W -s "|" -i "statement_cte.sql"
+Changed database context to 'BankTransferDB'.
+
+(7 rows affected)
+account_id|row_num|txn_date|txn_type|amount|prev_balance|balance_after|description
+----------|-------|--------|--------|------|------------|-------------|-----------
+A101|1|2026-10-01|Credit|50000.00|.00|50000.00|Opening Balance
+A101|2|2026-10-03|Debit|4000.00|50000.00|46000.00|Rent Payment
+A101|3|2026-10-07|Credit|12000.00|46000.00|58000.00|Consulting Fee
+A101|4|2026-10-10|Debit|8000.00|58000.00|50000.00|Card Bill
+A102|1|2026-10-01|Credit|20000.00|.00|20000.00|Opening Balance
+A102|2|2026-10-05|Debit|3500.00|20000.00|16500.00|Utilities
+A102|3|2026-10-09|Credit|3500.00|16500.00|20000.00|Reimbursement
+
+(7 rows affected)

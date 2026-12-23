@@ -1,0 +1,66 @@
+> mongosh --quiet --file "reports.js"
+=== Pipeline 1: returns_feedback joined with returns ===
+[
+  {
+    _id: 'FB-3',
+    rating: 1,
+    sentiment: 'Negative',
+    comment: 'Battery dies within 4 hours.',
+    customer: 'Manish Kapoor',
+    store: 'Delhi Galleria',
+    reason: 'Battery drain',
+    refund_amount: 32000
+  },
+  {
+    _id: 'FB-1',
+    rating: 2,
+    sentiment: 'Negative',
+    comment: 'Left earbud stopped charging.',
+    customer: 'Nikhil Verma',
+    store: 'Flagship South',
+    reason: 'Defective',
+    refund_amount: 12500
+  },
+  {
+    _id: 'FB-6',
+    rating: 2,
+    sentiment: 'Negative',
+    comment: 'Still waiting for refund update.',
+    customer: 'Riya Sen',
+    store: 'Flagship South',
+    reason: 'Changed mind',
+    refund_amount: null
+  },
+  {
+    _id: 'FB-2',
+    rating: 3,
+    sentiment: 'Neutral',
+    comment: 'Replacement refund was quick.',
+    customer: 'Shruti Iyer',
+    store: 'Marina Mall',
+    reason: 'Audio issue',
+    refund_amount: 20000
+  },
+  {
+    _id: 'FB-4',
+    rating: 4,
+    sentiment: 'Positive',
+    comment: 'Store staff handled swap politely.',
+    customer: 'Lakshmi Nair',
+    store: 'Kochi Arcade',
+    reason: 'Dead pixel',
+    refund_amount: 24000
+  },
+  {
+    _id: 'FB-5',
+    rating: 5,
+    sentiment: 'Positive',
+    comment: 'Easy size exchange process.',
+    customer: 'Nikhil Verma',
+    store: 'Flagship South',
+    reason: 'Wrong size',
+    refund_amount: 9600
+  }
+]
+=== Pipeline 2: returns_feedback -> returns -> products ===
+MongoServerError: The $round accumulator is a unary operator

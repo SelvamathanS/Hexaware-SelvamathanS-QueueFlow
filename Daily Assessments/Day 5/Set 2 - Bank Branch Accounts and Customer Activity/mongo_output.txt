@@ -1,0 +1,39 @@
+> mongosh --quiet --file "collections.js"
+Total documents in capped collection: 20
+
+--- Last 5 LOGIN events for C-5001 ---
+{
+  customer_code: 'C-5001',
+  channel: 'Web',
+  ip: '103.21.45.30',
+  status: 'SUCCESS',
+  event_time: ISODate('2026-10-14T07:55:00.000Z')
+}
+{
+  customer_code: 'C-5001',
+  channel: 'Mobile',
+  ip: '103.21.45.29',
+  status: 'SUCCESS',
+  event_time: ISODate('2026-10-13T20:15:00.000Z')
+}
+{
+  customer_code: 'C-5001',
+  channel: 'Web',
+  ip: '103.21.45.25',
+  status: 'SUCCESS',
+  event_time: ISODate('2026-10-12T09:00:00.000Z')
+}
+{
+  customer_code: 'C-5001',
+  channel: 'Mobile',
+  ip: '103.21.45.21',
+  status: 'SUCCESS',
+  event_time: ISODate('2026-10-09T08:30:00.000Z')
+}
+{
+  customer_code: 'C-5001',
+  channel: 'ATM',
+  ip: '10.0.4.12',
+  status: 'SUCCESS',
+  event_time: ISODate('2026-10-07T18:00:00.000Z')
+}

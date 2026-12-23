@@ -1,0 +1,57 @@
+> sqlcmd -S localhost -E -C -W -s "|" -i "schema.sql"
+Changed database context to 'HospitalRecordsDB'.
+Caution: Changing any part of an object name could break scripts and stored procedures.
+COLUMN_NAME|DATA_TYPE|CHARACTER_MAXIMUM_LENGTH|IS_NULLABLE
+-----------|---------|------------------------|-----------
+insurance_id|varchar|30|YES
+
+(1 rows affected)
+table_name
+----------
+Invoices
+
+(1 rows affected)
+remaining_visit_check_constraints
+---------------------------------
+CK_Visits_ValidDate
+CK_Visits_Status
+
+(2 rows affected)
+
+> sqlcmd -S localhost -E -C -W -s "|" -i "seed_data.sql"
+Changed database context to 'HospitalRecordsDB'.
+
+(10 rows affected)
+
+(10 rows affected)
+
+(10 rows affected)
+
+(12 rows affected)
+
+(12 rows affected)
+
+(1 rows affected)
+
+(1 rows affected)
+
+(1 rows affected)
+
+(1 rows affected)
+mrn|patient_name|visit_date|diagnosis|doctor_name|visit_status
+---|------------|----------|---------|-----------|------------
+MRN-2026-001|Vignesh Kumar|2026-09-03|Hypertension Stage 1|Dr. Sundar Narayanan|Completed
+MRN-2026-002|Anitha Rajendran|2026-09-07|Migraine with Aura|Dr. Mahesh Iyer|Completed
+MRN-2026-003|Manoj Tiwari|2026-09-12|Knee Osteoarthritis|Dr. Farhan Ahmed|FollowUp
+MRN-2026-004|Keerthi Balaji|2026-09-15|Seasonal Viral Fever|Dr. Preeti Nair|Completed
+MRN-2026-005|Suresh Babu|2026-09-21|Atrial Fibrillation|Dr. Revathi Subramanian|Open
+MRN-2026-006|Nandini Sharma|2026-09-28|Contact Dermatitis|Dr. Shalini Rao|Completed
+MRN-2026-009|Raghavendra Rao|2026-09-29|Chest Discomfort Evaluation|Dr. Sundar Narayanan|Open
+
+(7 rows affected)
+doctor_code|doctor_name|specialty|dept_name
+-----------|-----------|---------|---------
+DR-102|Dr. Revathi Subramanian|Electrophysiology|Cardiology
+DR-101|Dr. Sundar Narayanan|Interventional Cardiology|Cardiology
+
+(2 rows affected)

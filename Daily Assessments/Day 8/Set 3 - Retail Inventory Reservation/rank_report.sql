@@ -1,6 +1,6 @@
 -- Day 8 - Set 3: Top 3 products per category CTE and LAG/LEAD MoM report
 
-USE RetailInventoryDB;
+USE RetailReservationDB;
 GO
 
 -- Task 3: top 3 products by total revenue per category

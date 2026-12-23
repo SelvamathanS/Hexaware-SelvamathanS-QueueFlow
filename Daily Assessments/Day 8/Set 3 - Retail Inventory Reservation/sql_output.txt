@@ -1,0 +1,96 @@
+> sqlcmd -S localhost -E -C -W -s "|" -i "reservation.sql"
+Changed database context to 'RetailReservationDB'.
+
+(3 rows affected)
+
+(12 rows affected)
+
+(36 rows affected)
+Order reserved successfully.
+product_id|sku|stock_qty
+----------|---|---------
+1|SKU-101|8
+2|SKU-102|4
+5|SKU-201|5
+
+(3 rows affected)
+Caught expected error: Insufficient stock for line 2 product; rolling back entire order.
+product_id|sku|stock_qty
+----------|---|---------
+1|SKU-101|8
+2|SKU-102|4
+5|SKU-201|5
+
+(3 rows affected)
+order_id|customer_name|order_status|total_amount|created_at
+--------|-------------|------------|------------|----------
+1|Rohan Mehta|Reserved|137500.00|2026-12-23 20:39:39.2522720
+
+(1 rows affected)
+product_id|category_name|product_name|stock_qty|category_avg_stock
+----------|-------------|------------|---------|------------------
+9|Apparel|Denim Jacket|5|19.00
+11|Apparel|Chino Pants|14|19.00
+2|Electronics|Noise Headphones|4|11.50
+1|Electronics|Laptop Air|8|11.50
+4|Electronics|Webcam HD|9|11.50
+5|Home|Air Fryer|5|15.75
+8|Home|Coffee Press|10|15.75
+
+(7 rows affected)
+
+> sqlcmd -S localhost -E -C -W -s "|" -i "rank_report.sql"
+Changed database context to 'RetailReservationDB'.
+category_name|rn|product_id|product_name|total_revenue
+-------------|--|----------|------------|-------------
+Apparel|1|9|Denim Jacket|245000.00
+Apparel|2|10|Linen Shirt|170000.00
+Apparel|3|11|Chino Pants|136800.00
+Electronics|1|1|Laptop Air|1170000.00
+Electronics|2|2|Noise Headphones|600000.00
+Electronics|3|3|USB-C Hub|292500.00
+Home|1|5|Air Fryer|480000.00
+Home|2|6|Blender Pro|202500.00
+Home|3|7|Desk Lamp|139500.00
+
+(9 rows affected)
+product_name|sales_month|revenue|prev_month_revenue|mom_change|next_month_revenue|next_month_change
+------------|-----------|-------|------------------|----------|------------------|-----------------
+Laptop Air|2026-08|325000.00|NULL|NULL|455000.00|130000.00
+Laptop Air|2026-09|455000.00|325000.00|130000.00|390000.00|-65000.00
+Laptop Air|2026-10|390000.00|455000.00|-65000.00|NULL|NULL
+Noise Headphones|2026-08|160000.00|NULL|NULL|200000.00|40000.00
+Noise Headphones|2026-09|200000.00|160000.00|40000.00|240000.00|40000.00
+Noise Headphones|2026-10|240000.00|200000.00|40000.00|NULL|NULL
+USB-C Hub|2026-08|100000.00|NULL|NULL|87500.00|-12500.00
+USB-C Hub|2026-09|87500.00|100000.00|-12500.00|105000.00|17500.00
+USB-C Hub|2026-10|105000.00|87500.00|17500.00|NULL|NULL
+Webcam HD|2026-08|40000.00|NULL|NULL|48000.00|8000.00
+Webcam HD|2026-09|48000.00|40000.00|8000.00|32000.00|-16000.00
+Webcam HD|2026-10|32000.00|48000.00|-16000.00|NULL|NULL
+Air Fryer|2026-08|135000.00|NULL|NULL|165000.00|30000.00
+Air Fryer|2026-09|165000.00|135000.00|30000.00|180000.00|15000.00
+Air Fryer|2026-10|180000.00|165000.00|15000.00|NULL|NULL
+Blender Pro|2026-08|67500.00|NULL|NULL|72000.00|4500.00
+Blender Pro|2026-09|72000.00|67500.00|4500.00|63000.00|-9000.00
+Blender Pro|2026-10|63000.00|72000.00|-9000.00|NULL|NULL
+Desk Lamp|2026-08|45000.00|NULL|NULL|42000.00|-3000.00
+Desk Lamp|2026-09|42000.00|45000.00|-3000.00|52500.00|10500.00
+Desk Lamp|2026-10|52500.00|42000.00|10500.00|NULL|NULL
+Coffee Press|2026-08|26400.00|NULL|NULL|22000.00|-4400.00
+Coffee Press|2026-09|22000.00|26400.00|-4400.00|24200.00|2200.00
+Coffee Press|2026-10|24200.00|22000.00|2200.00|NULL|NULL
+Denim Jacket|2026-08|70000.00|NULL|NULL|84000.00|14000.00
+Denim Jacket|2026-09|84000.00|70000.00|14000.00|91000.00|7000.00
+Denim Jacket|2026-10|91000.00|84000.00|7000.00|NULL|NULL
+Linen Shirt|2026-08|50000.00|NULL|NULL|56000.00|6000.00
+Linen Shirt|2026-09|56000.00|50000.00|6000.00|64000.00|8000.00
+Linen Shirt|2026-10|64000.00|56000.00|8000.00|NULL|NULL
+Chino Pants|2026-08|43200.00|NULL|NULL|48000.00|4800.00
+Chino Pants|2026-09|48000.00|43200.00|4800.00|45600.00|-2400.00
+Chino Pants|2026-10|45600.00|48000.00|-2400.00|NULL|NULL
+Wool Scarf|2026-08|16500.00|NULL|NULL|13200.00|-3300.00
+Wool Scarf|2026-09|13200.00|16500.00|-3300.00|19800.00|6600.00
+Wool Scarf|2026-10|19800.00|13200.00|6600.00|NULL|NULL
+
+(36 rows affected)

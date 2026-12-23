@@ -1,0 +1,23 @@
+> mongosh --quiet --file "transaction.js"
+--- Initial Balances ---
+[
+  {
+    _id: 'A101',
+    holder_name: 'Arun Kumar',
+    balance: 50000,
+    status: 'Active'
+  },
+  {
+    _id: 'A102',
+    holder_name: 'Meera Devi',
+    balance: 20000,
+    status: 'Active'
+  },
+  {
+    _id: 'A103',
+    holder_name: 'Frozen Corp',
+    balance: 15000,
+    status: 'Frozen'
+  }
+]
+TypeError: session.inTransaction is not a function

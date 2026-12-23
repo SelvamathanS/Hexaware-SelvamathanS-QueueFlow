@@ -1,0 +1,37 @@
+> sqlcmd -S localhost -E -C -W -s "|" -i "booking_transaction.sql"
+Changed database context to 'AirlineBookingDB'.
+
+(2 rows affected)
+
+(8 rows affected)
+
+(9 rows affected)
+
+(8 rows affected)
+
+> sqlcmd -S localhost -E -C -W -s "|" -i "ranking_report.sql"
+Changed database context to 'AirlineBookingDB'.
+flight_no|booking_id|full_name|fare_paid|fare_rank|fare_dense_rank
+---------|----------|---------|---------|---------|---------------
+AI101|101|Asha|15000.00|1|1
+AI101|102|Bala|7500.00|2|2
+AI101|103|Chitra|7500.00|2|2
+AI101|104|Dev|5000.00|4|3
+AI204|201|Esha|12000.00|1|1
+AI204|202|Farhan|5200.00|2|2
+AI204|203|Gita|5200.00|2|2
+AI204|204|Hari|4800.00|4|3
+
+(8 rows affected)
+flight_no|booking_id|full_name|fare_paid|fare_rank|fare_dense_rank|running_revenue
+---------|----------|---------|---------|---------|---------------|---------------
+AI101|101|Asha|15000.00|1|1|15000.00
+AI101|102|Bala|7500.00|2|2|22500.00
+AI101|103|Chitra|7500.00|2|2|30000.00
+AI101|104|Dev|5000.00|4|3|35000.00
+AI204|201|Esha|12000.00|1|1|12000.00
+AI204|202|Farhan|5200.00|2|2|17200.00
+AI204|203|Gita|5200.00|2|2|22400.00
+AI204|204|Hari|4800.00|4|3|27200.00
+
+(8 rows affected)

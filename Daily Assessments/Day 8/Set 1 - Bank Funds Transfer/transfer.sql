@@ -118,6 +118,8 @@ BEGIN
         -- Optional fee step wrapped in a savepoint
         IF @FeeAmount > 0
         BEGIN
+            -- XACT_ABORT OFF lets THROW roll back only to the savepoint instead of dooming the txn
+            SET XACT_ABORT OFF;
             SAVE TRANSACTION FeePostingSavepoint;
 
             BEGIN TRY
@@ -128,12 +130,13 @@ BEGIN
                     THROW 50088, 'Simulated fee-service failure; rolling back fee step only.', 1;
             END TRY
             BEGIN CATCH
-                -- rollback only the fee step
-                IF @@TRANCOUNT > 0
+                -- rollback only the fee step if transaction is still committable
+                IF XACT_STATE() = 1
                     ROLLBACK TRANSACTION FeePostingSavepoint;
 
                 PRINT 'Fee posting failed and was rolled back to savepoint. Transfer retained. Reason: ' + ERROR_MESSAGE();
             END CATCH
+            SET XACT_ABORT ON;
         END
 
         COMMIT TRANSACTION;

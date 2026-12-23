@@ -1,42 +1,36 @@
 # Hexaware-SelvamathanS-QueueFlow
 
-Daily assessments and project repo for Mavericks Segue 2026 (Python Track).
+My daily assessments and project work for Mavericks Segue 2026 (Python Track).
 
-## Folder Structure
+All 8 days are organized below with separate folders for Set 1, Set 2, and Set 3. The Python scripts were run directly in the terminal, the SQL scripts were tested on local SQL Server 2025, and the MongoDB scripts were tested on local MongoDB 9.0.9 using `mongosh`.
 
-```text
-Daily Assessments/
-├── Day 1/   # Problem Solving & Data Structures - I (Python)
-├── Day 2/   # Problem Solving & Data Structures - II (Python)
-├── Day 5/   # Databases, Normalisation & DDL (SQL Server + MongoDB)
-├── Day 6/   # Functions, Aggregation, Grouping & Joins (SQL Server + MongoDB)
-├── Day 7/   # Joins, Subqueries & $lookup (SQL Server + MongoDB)
-└── Day 8/   # CTEs, Window Functions & Transactions (SQL Server + MongoDB)
-Project/
-```
-
-Each day folder has separate subfolders for Set 1, Set 2, and Set 3.
-
-## Assessments
+## Days
 
 | Day | Topic | Sets |
 | --- | --- | --- |
-| [Day 1](Daily%20Assessments/Day%201/Readme.md) | Problem Solving & Data Structures – I | [Set 1](Daily%20Assessments/Day%201/Set%201%20-%20Retail%20Order%20Desk/notes.md) · [Set 2](Daily%20Assessments/Day%201/Set%202%20-%20Retail%20Banking%20Transaction%20Review/notes.md) · [Set 3](Daily%20Assessments/Day%201/Set%203%20-%20Hospital%20Appointment%20Desk/notes.md) |
-| [Day 2](Daily%20Assessments/Day%202/Readme.md) | Problem Solving & Data Structures – II | [Set 1](Daily%20Assessments/Day%202/Set%201%20-%20E-Commerce%20Catalogue%20and%20Traffic%20Analysis/notes.md) · [Set 2](Daily%20Assessments/Day%202/Set%202%20-%20Insurance%20Claims%20Processing/notes.md) · [Set 3](Daily%20Assessments/Day%202/Set%203%20-%20Logistics%20Network%20and%20Delivery%20Windows/notes.md) |
-| [Day 5](Daily%20Assessments/Day%205/Readme.md) | Normalisation & DDL | [Set 1](Daily%20Assessments/Day%205/Set%201%20-%20Retail%20Inventory%20and%20Product%20Reviews/notes.md) · [Set 2](Daily%20Assessments/Day%205/Set%202%20-%20Bank%20Branch%20Accounts%20and%20Customer%20Activity/notes.md) · [Set 3](Daily%20Assessments/Day%205/Set%203%20-%20Hospital%20Patient%20Records%20and%20Clinical%20Notes/notes.md) |
-| [Day 6](Daily%20Assessments/Day%206/Readme.md) | Functions, Aggregation, Grouping & Joins | [Set 1](Daily%20Assessments/Day%206/Set%201%20-%20Retail%20Sales%20Reporting/output.md) · [Set 2](Daily%20Assessments/Day%206/Set%202%20-%20Insurance%20Policy%20Reporting/output.md) · [Set 3](Daily%20Assessments/Day%206/Set%203%20-%20Telecom%20Usage%20and%20Billing%20Reporting/output.md) |
-| [Day 7](Daily%20Assessments/Day%207/Readme.md) | Joins, Subqueries & Lookups | [Set 1](Daily%20Assessments/Day%207/Set%201%20-%20Logistics%20Shipment%20Analysis/notes.md) · [Set 2](Daily%20Assessments/Day%207/Set%202%20-%20Bank%20Loan%20Portfolio/notes.md) · [Set 3](Daily%20Assessments/Day%207/Set%203%20-%20Retail%20Returns%20and%20Refunds/notes.md) |
-| [Day 8](Daily%20Assessments/Day%208/Readme.md) | CTEs, Window Functions & Transactions | [Set 1](Daily%20Assessments/Day%208/Set%201%20-%20Bank%20Funds%20Transfer/notes.md) · [Set 2](Daily%20Assessments/Day%208/Set%202%20-%20Airline%20Seat%20Booking/notes.md) · [Set 3](Daily%20Assessments/Day%208/Set%203%20-%20Retail%20Inventory%20Reservation/notes.md) |
+| [Day 1](Daily%20Assessments/Day%201/Readme.md) | Problem Solving & Data Structures – I (Python) | [Set 1](Daily%20Assessments/Day%201/Set%201%20-%20Retail%20Order%20Desk/notes.md) · [Set 2](Daily%20Assessments/Day%201/Set%202%20-%20Retail%20Banking%20Transaction%20Review/notes.md) · [Set 3](Daily%20Assessments/Day%201/Set%203%20-%20Hospital%20Appointment%20Desk/notes.md) |
+| [Day 2](Daily%20Assessments/Day%202/Readme.md) | Problem Solving & Data Structures – II (Python) | [Set 1](Daily%20Assessments/Day%202/Set%201%20-%20E-Commerce%20Catalogue%20and%20Traffic%20Analysis/notes.md) · [Set 2](Daily%20Assessments/Day%202/Set%202%20-%20Insurance%20Claims%20Processing/notes.md) · [Set 3](Daily%20Assessments/Day%202/Set%203%20-%20Logistics%20Network%20and%20Delivery%20Windows/notes.md) |
+| [Day 3](Daily%20Assessments/Day%203/Readme.md) | Agile & Scrum – Backlog Workshop | [Set 1](Daily%20Assessments/Day%203/Set%201%20-%20Online%20Grocery%20Delivery%20Application/backlog.md) · [Set 2](Daily%20Assessments/Day%203/Set%202%20-%20Insurance%20Claims%20Portal/backlog.md) · [Set 3](Daily%20Assessments/Day%203/Set%203%20-%20Hospital%20Appointment%20Booking%20Application/backlog.md) |
+| [Day 4](Daily%20Assessments/Day%204/Readme.md) | Doing Scrum – Sprint Simulation | [Set 1](Daily%20Assessments/Day%204/Set%201%20-%20Digital%20Wallet%20Application%20-%20Mid-Sprint%20Change/sprint_simulation.md) · [Set 2](Daily%20Assessments/Day%204/Set%202%20-%20Airline%20Web%20Check-in%20-%20Blocked%20Dependency/sprint_plan.md) · [Set 3](Daily%20Assessments/Day%204/Set%203%20-%20E-Learning%20Platform%20-%20Scope%20Change%20Handling/sprint_plan.md) |
+| [Day 5](Daily%20Assessments/Day%205/Readme.md) | Databases, Normalisation & DDL (MSSQL + MongoDB) | [Set 1](Daily%20Assessments/Day%205/Set%201%20-%20Retail%20Inventory%20and%20Product%20Reviews/notes.md) · [Set 2](Daily%20Assessments/Day%205/Set%202%20-%20Bank%20Branch%20Accounts%20and%20Customer%20Activity/notes.md) · [Set 3](Daily%20Assessments/Day%205/Set%203%20-%20Hospital%20Patient%20Records%20and%20Clinical%20Notes/notes.md) |
+| [Day 6](Daily%20Assessments/Day%206/Readme.md) | Functions, Aggregation, Grouping & Joins (MSSQL + MongoDB) | [Set 1](Daily%20Assessments/Day%206/Set%201%20-%20Retail%20Sales%20Reporting/output.md) · [Set 2](Daily%20Assessments/Day%206/Set%202%20-%20Insurance%20Policy%20Reporting/output.md) · [Set 3](Daily%20Assessments/Day%206/Set%203%20-%20Telecom%20Usage%20and%20Billing%20Reporting/output.md) |
+| [Day 7](Daily%20Assessments/Day%207/Readme.md) | Joins, Subqueries & Lookups (MSSQL + MongoDB) | [Set 1](Daily%20Assessments/Day%207/Set%201%20-%20Logistics%20Shipment%20Analysis/notes.md) · [Set 2](Daily%20Assessments/Day%207/Set%202%20-%20Bank%20Loan%20Portfolio/notes.md) · [Set 3](Daily%20Assessments/Day%207/Set%203%20-%20Retail%20Returns%20and%20Refunds/notes.md) |
+| [Day 8](Daily%20Assessments/Day%208/Readme.md) | CTEs, Window Functions & Transactions (MSSQL + MongoDB) | [Set 1](Daily%20Assessments/Day%208/Set%201%20-%20Bank%20Funds%20Transfer/notes.md) · [Set 2](Daily%20Assessments/Day%208/Set%202%20-%20Airline%20Seat%20Booking/notes.md) · [Set 3](Daily%20Assessments/Day%208/Set%203%20-%20Retail%20Inventory%20Reservation/notes.md) |
 
-## Running the Files
+## Quick Commands
 
 ```powershell
 # Python (Days 1 & 2)
 python "Daily Assessments/Day 1/Set 1 - Retail Order Desk/set1_retail_order_desk.py"
 
-# SQL Server 2025
-sqlcmd -S localhost -E -i "Daily Assessments/Day 5/Set 1 - Retail Inventory and Product Reviews/schema.sql"
+# SQL Server 2025 (Days 5-8)
+sqlcmd -S localhost -E -C -i "Daily Assessments/Day 5/Set 1 - Retail Inventory and Product Reviews/schema.sql"
 
-# MongoDB 8.0
+# MongoDB (Days 5-8)
 mongosh --file "Daily Assessments/Day 5/Set 1 - Retail Inventory and Product Reviews/collections.js"
 ```
+
+## Notes
+- Every Python and SQL folder has real output saved (`output.txt`, `sql_output.txt`) along with a PNG screenshot of the run (`output.png`, `sql_output.png`).
+- MongoDB scripts were kept as-is and their real `mongosh` outputs are saved in `mongo_output.txt`.
+- Day 3 includes rendered board images (`jira_board.png`) built from each `jira_board.csv`, and Day 4 Set 1 includes `burndown_chart.png` plotted from `burndown.csv`.

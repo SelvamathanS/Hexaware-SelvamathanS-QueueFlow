@@ -1,0 +1,18 @@
+> mongosh --quiet --file "stock_update.js"
+RESERVED: 2 unit(s) of SKU-101.
+REJECTED: Insufficient stock or unknown SKU for SKU-102 (requested 10).
+--- Final Product Stock ---
+[
+  {
+    sku: 'SKU-101',
+    product_name: 'Laptop Air',
+    category: 'Electronics',
+    stock_qty: 8
+  },
+  {
+    sku: 'SKU-102',
+    product_name: 'Noise Headphones',
+    category: 'Electronics',
+    stock_qty: 4
+  }
+]

@@ -1,0 +1,137 @@
+> sqlcmd -S localhost -E -C -W -s "|" -i "advanced_reports.sql"
+Changed database context to 'BankLoanDB'.
+
+(5 rows affected)
+
+(7 rows affected)
+
+(9 rows affected)
+
+(9 rows affected)
+
+(5 rows affected)
+loan_id|full_name|branch_name|overdue_instalments|principal_amount
+-------|---------|-----------|-------------------|----------------
+1007|Ritesh Gupta|Connaught Place|6|450000.00
+1004|Kabir Malhotra|Anna Salai Branch|5|2500000.00
+1002|Aarav Sharma|Anna Salai Branch|4|600000.00
+
+(3 rows affected)
+customer_id|full_name|branch_count
+-----------|---------|------------
+1|Aarav Sharma|2
+3|Kabir Malhotra|2
+
+(2 rows affected)
+loan_id|guarantor_name|borrower_name|relationship|guarantee_amount
+-------|--------------|-------------|------------|----------------
+1002|Diya Krishnan|Aarav Sharma|Colleague|600000.00
+1004|Aarav Sharma|Kabir Malhotra|Business Partner|1500000.00
+1005|Sanjay Patel|Kabir Malhotra|Brother|2000000.00
+1007|Kabir Malhotra|Ritesh Gupta|Friend|450000.00
+1009|Meera Joshi|Sanjay Patel|Co-Director|1500000.00
+
+(5 rows affected)
+branch_id|branch_name|city
+---------|-----------|----
+5|Madurai Main|Madurai
+
+(1 rows affected)
+branch_id|branch_name|loan_count|total_exposure
+---------|-----------|----------|--------------
+4|BKC Branch|2|9500000.00
+1|MG Road Branch|2|5900000.00
+3|Connaught Place|2|4650000.00
+2|Anna Salai Branch|3|4300000.00
+5|Madurai Main|0|.00
+
+(5 rows affected)
+loan_id|full_name|principal_amount|status
+-------|---------|----------------|------
+1007|Ritesh Gupta|450000.00|Delinquent
+
+(1 rows affected)
+branch_id|cust_1|cust_2
+---------|------|------
+1|Aarav Sharma|Ananya Menon
+2|Aarav Sharma|Diya Krishnan
+2|Aarav Sharma|Kabir Malhotra
+2|Diya Krishnan|Kabir Malhotra
+3|Kabir Malhotra|Ritesh Gupta
+4|Meera Joshi|Sanjay Patel
+
+(6 rows affected)
+loan_id|full_name|principal_amount|total_repaid|repaid_pct
+-------|---------|----------------|------------|----------
+1002|Aarav Sharma|600000.00|18000.00|3.00
+1008|Ananya Menon|900000.00|19500.00|2.17
+1003|Diya Krishnan|1200000.00|25000.00|2.08
+1004|Kabir Malhotra|2500000.00|52000.00|2.08
+1009|Sanjay Patel|3000000.00|62000.00|2.07
+1001|Aarav Sharma|5000000.00|90000.00|1.80
+1005|Kabir Malhotra|4200000.00|38000.00|.90
+1006|Meera Joshi|6500000.00|58000.00|.89
+1007|Ritesh Gupta|450000.00|.00|.00
+
+(9 rows affected)
+loan_id|branch_name|borrower_name|guarantor_name|guarantee_amount
+-------|-----------|-------------|--------------|----------------
+1001|MG Road Branch|Aarav Sharma|Unsecured / None|.00
+1002|Anna Salai Branch|Aarav Sharma|Diya Krishnan|600000.00
+1003|Anna Salai Branch|Diya Krishnan|Unsecured / None|.00
+1004|Anna Salai Branch|Kabir Malhotra|Aarav Sharma|1500000.00
+1005|Connaught Place|Kabir Malhotra|Sanjay Patel|2000000.00
+1006|BKC Branch|Meera Joshi|Unsecured / None|.00
+1007|Connaught Place|Ritesh Gupta|Kabir Malhotra|450000.00
+1008|MG Road Branch|Ananya Menon|Unsecured / None|.00
+1009|BKC Branch|Sanjay Patel|Meera Joshi|1500000.00
+
+(9 rows affected)
+branch_id|branch_name|loan_id|loan_type|principal_amount
+---------|-----------|-------|---------|----------------
+1|MG Road Branch|1001|Home|5000000.00
+1|MG Road Branch|1008|Auto|900000.00
+2|Anna Salai Branch|1002|Personal|600000.00
+2|Anna Salai Branch|1003|Auto|1200000.00
+2|Anna Salai Branch|1004|Business|2500000.00
+3|Connaught Place|1005|Home|4200000.00
+3|Connaught Place|1007|Personal|450000.00
+4|BKC Branch|1006|Home|6500000.00
+4|BKC Branch|1009|Business|3000000.00
+5|Madurai Main|NULL|NULL|NULL
+
+(10 rows affected)
+branch_id|branch_name|customer_id|full_name|customer_branch_exposure
+---------|-----------|-----------|---------|------------------------
+1|MG Road Branch|1|Aarav Sharma|5000000.00
+2|Anna Salai Branch|3|Kabir Malhotra|2500000.00
+3|Connaught Place|3|Kabir Malhotra|4200000.00
+4|BKC Branch|4|Meera Joshi|6500000.00
+
+(4 rows affected)
+customer_id|full_name|total_exposure
+-----------|---------|--------------
+3|Kabir Malhotra|6700000.00
+4|Meera Joshi|6500000.00
+1|Aarav Sharma|5600000.00
+7|Sanjay Patel|3000000.00
+
+(4 rows affected)
+customer_id|full_name
+-----------|---------
+5|Ritesh Gupta
+
+(1 rows affected)
+loan_id|full_name|status
+-------|---------|------
+1002|Aarav Sharma|Delinquent
+1004|Kabir Malhotra|Delinquent
+1007|Ritesh Gupta|Delinquent
+
+(3 rows affected)
+branch_id|branch_name|max_loan
+---------|-----------|--------
+4|BKC Branch|6500000.00
+1|MG Road Branch|5000000.00
+
+(2 rows affected)
