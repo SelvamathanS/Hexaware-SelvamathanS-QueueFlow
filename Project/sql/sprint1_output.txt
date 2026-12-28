@@ -1,0 +1,66 @@
+> sqlcmd -S localhost -E -C -W -s "|" -i schema.sql
+Changed database context to 'QueueFlowDB'.
+
+> sqlcmd -S localhost -E -C -W -s "|" -i seed_data.sql
+Changed database context to 'QueueFlowDB'.
+
+(15 rows affected)
+
+(10 rows affected)
+
+(30 rows affected)
+
+(20 rows affected)
+
+> sqlcmd -S localhost -E -C -W -s "|" -i verify_schema.sql
+Changed database context to 'QueueFlowDB'.
+TableName|TotalRows
+---------|---------
+Agent|15
+Skill|10
+AgentSkill|30
+Customer|20
+Request|220
+RoutingDecision|200
+
+(6 rows affected)
+
+(1 rows affected)
+FirstName|LastName|Status
+---------|--------|------
+Test|Agent|Offline
+
+(1 rows affected)
+
+(1 rows affected)
+FirstName|LastName|Tier
+---------|--------|----
+Test|Customer|Standard
+
+(1 rows affected)
+
+(1 rows affected)
+UNIQUE valid insert: OK
+
+(0 rows affected)
+UNIQUE invalid blocked: Violation of UNIQUE KEY constraint 'UQ_Skill_SkillName'. Cannot insert duplicate key in object 'dbo.Skill'. The duplicate key value is (Billing).
+
+(1 rows affected)
+CHECK valid insert: OK
+
+(0 rows affected)
+CHECK invalid blocked: The INSERT statement conflicted with the CHECK constraint "CK_AgentSkill_Proficiency". The conflict occurred in database "QueueFlowDB", table "dbo.AgentSkill", column 'ProficiencyLevel'.
+
+(1 rows affected)
+FK valid insert: OK
+
+(0 rows affected)
+FK invalid blocked: The INSERT statement conflicted with the FOREIGN KEY constraint "FK_RoutingDecision_Agent". The conflict occurred in database "QueueFlowDB", table "dbo.Agent", column 'AgentID'.
+IndexName|type_desc|ColumnName|key_ordinal
+---------|---------|----------|-----------
+IX_Request_Skill_Status|NONCLUSTERED|Priority|0
+IX_Request_Skill_Status|NONCLUSTERED|ReceivedAt|0
+IX_Request_Skill_Status|NONCLUSTERED|RequiredSkillID|1
+IX_Request_Skill_Status|NONCLUSTERED|Status|2
+
+(4 rows affected)
