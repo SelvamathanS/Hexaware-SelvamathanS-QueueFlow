@@ -1,14 +1,14 @@
 # Day 2 - Problem Solving and Data Structures (Part 2)
 
-Covers BSTs, hashing/collisions, graphs (BFS/DFS/cycle detection), sliding windows, and two pointers in plain Python. Each set has `output.txt` and `output.png` from running the script.
+Covers BSTs, hashing/collisions, graphs (BFS/DFS/cycle detection), sliding windows, and two pointers in plain Python. Each set has `output.txt` from running the script.
 
 ## Sets
 
 | Set | Topic | Script | Output | Notes |
 | --- | --- | --- | --- | --- |
-| Set 1 | E-Commerce Catalogue and Traffic Analysis | [set1_ecommerce.py](Set%201%20-%20E-Commerce%20Catalogue%20and%20Traffic%20Analysis/set1_ecommerce.py) | [output.txt](Set%201%20-%20E-Commerce%20Catalogue%20and%20Traffic%20Analysis/output.txt) · [output.png](Set%201%20-%20E-Commerce%20Catalogue%20and%20Traffic%20Analysis/output.png) | [notes.md](Set%201%20-%20E-Commerce%20Catalogue%20and%20Traffic%20Analysis/notes.md) |
-| Set 2 | Insurance Claims Processing | [set2_insurance_claims.py](Set%202%20-%20Insurance%20Claims%20Processing/set2_insurance_claims.py) | [output.txt](Set%202%20-%20Insurance%20Claims%20Processing/output.txt) · [output.png](Set%202%20-%20Insurance%20Claims%20Processing/output.png) | [notes.md](Set%202%20-%20Insurance%20Claims%20Processing/notes.md) |
-| Set 3 | Logistics Network and Delivery Windows | [set3_logistics_network.py](Set%203%20-%20Logistics%20Network%20and%20Delivery%20Windows/set3_logistics_network.py) | [output.txt](Set%203%20-%20Logistics%20Network%20and%20Delivery%20Windows/output.txt) · [output.png](Set%203%20-%20Logistics%20Network%20and%20Delivery%20Windows/output.png) | [notes.md](Set%203%20-%20Logistics%20Network%20and%20Delivery%20Windows/notes.md) |
+| Set 1 | E-Commerce Catalogue and Traffic Analysis | [set1_ecommerce.py](Set%201%20-%20E-Commerce%20Catalogue%20and%20Traffic%20Analysis/set1_ecommerce.py) | [output.txt](Set%201%20-%20E-Commerce%20Catalogue%20and%20Traffic%20Analysis/output.txt) | [notes.md](Set%201%20-%20E-Commerce%20Catalogue%20and%20Traffic%20Analysis/notes.md) |
+| Set 2 | Insurance Claims Processing | [set2_insurance_claims.py](Set%202%20-%20Insurance%20Claims%20Processing/set2_insurance_claims.py) | [output.txt](Set%202%20-%20Insurance%20Claims%20Processing/output.txt) | [notes.md](Set%202%20-%20Insurance%20Claims%20Processing/notes.md) |
+| Set 3 | Logistics Network and Delivery Windows | [set3_logistics_network.py](Set%203%20-%20Logistics%20Network%20and%20Delivery%20Windows/set3_logistics_network.py) | [output.txt](Set%203%20-%20Logistics%20Network%20and%20Delivery%20Windows/output.txt) | [notes.md](Set%203%20-%20Logistics%20Network%20and%20Delivery%20Windows/notes.md) |
 
 ## Quick Takeaways
 

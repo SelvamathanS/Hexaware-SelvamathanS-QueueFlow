@@ -1,14 +1,14 @@
 # Day 1 - Problem Solving and Data Structures (Part 1)
 
-All three sets are written in plain Python (no `main()` wrapper, no extra libraries) and run directly in the terminal. Each folder has the real output saved in `output.txt` and a screenshot in `output.png`.
+All three sets are written in plain Python (no `main()` wrapper, no extra libraries) and run directly in the terminal. Each folder has the real output saved in `output.txt`.
 
 ## Sets
 
 | Set | Topic | Script | Output | Notes |
 | --- | --- | --- | --- | --- |
-| Set 1 | Retail Order Desk | [set1_retail_order_desk.py](Set%201%20-%20Retail%20Order%20Desk/set1_retail_order_desk.py) | [output.txt](Set%201%20-%20Retail%20Order%20Desk/output.txt) · [output.png](Set%201%20-%20Retail%20Order%20Desk/output.png) | [notes.md](Set%201%20-%20Retail%20Order%20Desk/notes.md) |
-| Set 2 | Retail Banking Transaction Review | [set2_retail_banking.py](Set%202%20-%20Retail%20Banking%20Transaction%20Review/set2_retail_banking.py) | [output.txt](Set%202%20-%20Retail%20Banking%20Transaction%20Review/output.txt) · [output.png](Set%202%20-%20Retail%20Banking%20Transaction%20Review/output.png) | [notes.md](Set%202%20-%20Retail%20Banking%20Transaction%20Review/notes.md) |
-| Set 3 | Hospital Appointment Desk | [set3_hospital_appointments.py](Set%203%20-%20Hospital%20Appointment%20Desk/set3_hospital_appointments.py) | [output.txt](Set%203%20-%20Hospital%20Appointment%20Desk/output.txt) · [output.png](Set%203%20-%20Hospital%20Appointment%20Desk/output.png) | [notes.md](Set%203%20-%20Hospital%20Appointment%20Desk/notes.md) |
+| Set 1 | Retail Order Desk | [set1_retail_order_desk.py](Set%201%20-%20Retail%20Order%20Desk/set1_retail_order_desk.py) | [output.txt](Set%201%20-%20Retail%20Order%20Desk/output.txt) | [notes.md](Set%201%20-%20Retail%20Order%20Desk/notes.md) |
+| Set 2 | Retail Banking Transaction Review | [set2_retail_banking.py](Set%202%20-%20Retail%20Banking%20Transaction%20Review/set2_retail_banking.py) | [output.txt](Set%202%20-%20Retail%20Banking%20Transaction%20Review/output.txt) | [notes.md](Set%202%20-%20Retail%20Banking%20Transaction%20Review/notes.md) |
+| Set 3 | Hospital Appointment Desk | [set3_hospital_appointments.py](Set%203%20-%20Hospital%20Appointment%20Desk/set3_hospital_appointments.py) | [output.txt](Set%203%20-%20Hospital%20Appointment%20Desk/output.txt) | [notes.md](Set%203%20-%20Hospital%20Appointment%20Desk/notes.md) |
 
 ## What Stands Out from the Runs
 

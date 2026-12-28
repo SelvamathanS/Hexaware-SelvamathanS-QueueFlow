@@ -12,7 +12,7 @@ Console-based Python + SQL Server 2025 project for Helios Customer Experience.
 
 ```text
 Project/
-├── sql/          # er_diagram.md, schema.sql, seed_data.sql, verify_schema.sql, sprint1_output.txt/.png
+├── sql/          # er_diagram.md, schema.sql, seed_data.sql, verify_schema.sql, sprint1_output.txt, ER Diagram - dbdiagram.io.png
 ├── entity/       # Sprint 2
 ├── dao/          # Sprint 3 & 4
 ├── exception/    # Sprint 3
@@ -29,4 +29,4 @@ sqlcmd -S localhost -E -C -i "Project/sql/seed_data.sql"
 sqlcmd -S localhost -E -C -i "Project/sql/verify_schema.sql"
 ```
 
-See [er_diagram.md](sql/er_diagram.md), [sprint1_output.txt](sql/sprint1_output.txt), and [sprint1_output.png](sql/sprint1_output.png).
+See [er_diagram.md](sql/er_diagram.md), [ER Diagram - dbdiagram.io.png](sql/ER%20Diagram%20-%20dbdiagram.io.png), and [sprint1_output.txt](sql/sprint1_output.txt).

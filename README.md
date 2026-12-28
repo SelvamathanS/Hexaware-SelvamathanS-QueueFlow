@@ -33,6 +33,6 @@ mongosh --file "Daily Assessments/Day 9/Set 1 - Retail Order Fulfilment/mongo_vi
 ```
 
 ## Notes
-- Every Python and SQL folder has real output saved (`output.txt`, `sql_output.txt`) along with a PNG screenshot (`output.png`, `sql_output.png`).
+- Every Python and SQL folder has real terminal output saved (`output.txt`, `sql_output.txt`).
 - MongoDB outputs are saved in `mongo_output.txt` (change streams in Day 10 and multi-doc transactions in Day 8 require a replica set).
-- Day 3 includes rendered board images (`jira_board.png`) built from each `jira_board.csv`, and Day 4 Set 1 includes `burndown_chart.png` plotted from `burndown.csv`.
+- Day 3 and Day 4 include live Jira board screenshots (`Day3-Set1.png`–`Day3-Set3.png`, `Day4-Set1.png`–`Day4-Set3.png`), and `Project/sql/` includes `ER Diagram - dbdiagram.io.png`.

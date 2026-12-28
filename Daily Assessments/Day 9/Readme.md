@@ -9,15 +9,15 @@ Each set uses its own SQL Server database and MongoDB database so nothing collid
 - [Set 1 – Retail Order Fulfilment](Set%201%20-%20Retail%20Order%20Fulfilment/)
   - DBs: `Day9RetailFulfilmentDB` / `day9_retail_fulfilment`
   - Files: [views.sql](Set%201%20-%20Retail%20Order%20Fulfilment/views.sql), [procedures.sql](Set%201%20-%20Retail%20Order%20Fulfilment/procedures.sql), [cursor.sql](Set%201%20-%20Retail%20Order%20Fulfilment/cursor.sql), [mongo_view.js](Set%201%20-%20Retail%20Order%20Fulfilment/mongo_view.js), [notes.md](Set%201%20-%20Retail%20Order%20Fulfilment/notes.md)
-  - Outputs: [sql_output.txt](Set%201%20-%20Retail%20Order%20Fulfilment/sql_output.txt) · [sql_output.png](Set%201%20-%20Retail%20Order%20Fulfilment/sql_output.png) · [mongo_output.txt](Set%201%20-%20Retail%20Order%20Fulfilment/mongo_output.txt)
+  - Outputs: [sql_output.txt](Set%201%20-%20Retail%20Order%20Fulfilment/sql_output.txt) · [mongo_output.txt](Set%201%20-%20Retail%20Order%20Fulfilment/mongo_output.txt)
 - [Set 2 – Insurance Premium Processing](Set%202%20-%20Insurance%20Premium%20Processing/)
   - DBs: `Day9InsuranceRenewalDB` / `day9_insurance_renewal`
   - Files: [views.sql](Set%202%20-%20Insurance%20Premium%20Processing/views.sql), [procedures.sql](Set%202%20-%20Insurance%20Premium%20Processing/procedures.sql), [cursor.sql](Set%202%20-%20Insurance%20Premium%20Processing/cursor.sql), [mongo_view.js](Set%202%20-%20Insurance%20Premium%20Processing/mongo_view.js), [notes.md](Set%202%20-%20Insurance%20Premium%20Processing/notes.md)
-  - Outputs: [sql_output.txt](Set%202%20-%20Insurance%20Premium%20Processing/sql_output.txt) · [sql_output.png](Set%202%20-%20Insurance%20Premium%20Processing/sql_output.png) · [mongo_output.txt](Set%202%20-%20Insurance%20Premium%20Processing/mongo_output.txt)
+  - Outputs: [sql_output.txt](Set%202%20-%20Insurance%20Premium%20Processing/sql_output.txt) · [mongo_output.txt](Set%202%20-%20Insurance%20Premium%20Processing/mongo_output.txt)
 - [Set 3 – Telecom Low-Balance Follow-up](Set%203%20-%20Telecom%20Low-Balance%20Follow-up/)
   - DBs: `Day9TelecomBalanceDB` / `day9_telecom_balance`
   - Files: [views.sql](Set%203%20-%20Telecom%20Low-Balance%20Follow-up/views.sql), [procedures.sql](Set%203%20-%20Telecom%20Low-Balance%20Follow-up/procedures.sql), [cursor.sql](Set%203%20-%20Telecom%20Low-Balance%20Follow-up/cursor.sql), [mongo_view.js](Set%203%20-%20Telecom%20Low-Balance%20Follow-up/mongo_view.js), [notes.md](Set%203%20-%20Telecom%20Low-Balance%20Follow-up/notes.md)
-  - Outputs: [sql_output.txt](Set%203%20-%20Telecom%20Low-Balance%20Follow-up/sql_output.txt) · [sql_output.png](Set%203%20-%20Telecom%20Low-Balance%20Follow-up/sql_output.png) · [mongo_output.txt](Set%203%20-%20Telecom%20Low-Balance%20Follow-up/mongo_output.txt)
+  - Outputs: [sql_output.txt](Set%203%20-%20Telecom%20Low-Balance%20Follow-up/sql_output.txt) · [mongo_output.txt](Set%203%20-%20Telecom%20Low-Balance%20Follow-up/mongo_output.txt)
 
 ## How to Run
 
